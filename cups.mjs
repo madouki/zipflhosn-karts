@@ -1,17 +1,20 @@
 // Wiesn Kart R61: Grand-Prix-Cups - je vier Strecken, dazu der Wiesn-Marathon ueber alle Strecken.
 // Reine Funktionen, im Spiel und in Tests (cups.test.mjs) genutzt. Eigene Namen (Wiesn-Gebaeck und -Krug).
 export const CUPS = Object.freeze([
-  {id: 'brezn', name: 'Brezn-Cup', icon: '🥨', tracks: [0, 1, 2, 3]},
-  {id: 'mass', name: 'Maßkrug-Cup', icon: '🍺', tracks: [4, 5, 6, 7]},
-  {id: 'herz', name: 'Lebkuchen-Cup', icon: '💝', tracks: [8, 9, 10, 11]},
+  {id: 'brezn', name: 'Brezn-Cup', icon: '🥨', tracks: [0, 6, 8, 5]},
+  {id: 'mass', name: 'Maßkrug-Cup', icon: '🍺', tracks: [9, 3, 11, 2]},
+  {id: 'herz', name: 'Lebkuchen-Cup', icon: '💝', tracks: [10, 4, 1, 7]},
   // tracks null = alle Strecken der Reihe nach (der alte Grand Prix; behaelt seine Pokal-Schluessel)
   {id: 'alle', name: 'Wiesn-Marathon', icon: '🎡', tracks: null},
 ]);
+/** R97: Reihenfolge in Menue und Marathon - Cup fuer Cup, die staerksten Strecken zuerst (Nutzerwunsch).
+ *  Die Strecken-Nummern selbst bleiben, damit Bestzeiten, Geister und Bestenlisten gueltig sind. */
+export const TRACK_ORDER = Object.freeze(CUPS.flatMap(c => c.tracks || []));
 const byId = id => CUPS.find(c => c.id === id) || CUPS[0];
 export const cupById = byId;
 /** Strecken eines Cups (nur vorhandene Indizes < n). */
 export function cupTracks(id, n) {
-  const c = byId(id), list = c.tracks ? c.tracks : Array.from({length: n}, (_, i) => i);
+  const c = byId(id), list = c.tracks || [...TRACK_ORDER, ...Array.from({length: Math.max(0, n - TRACK_ORDER.length)}, (_, i) => i + TRACK_ORDER.length)];
   return list.filter(i => Number.isInteger(i) && i >= 0 && i < n);
 }
 /** Erster Vierer-Cup, in dem eine Strecke liegt (fuer "Karte antippen waehlt den Cup"). */

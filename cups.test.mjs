@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CUPS, cupTracks, cupOf, trophyKey, trophyIcon, cupById, weekCup, WEEK_CC} from './cups.mjs';
+import {CUPS, TRACK_ORDER, cupTracks, cupOf, trophyKey, trophyIcon, cupById, weekCup, WEEK_CC} from './cups.mjs';
 
 test('drei Vierer-Cups decken die zwoelf Strecken genau einmal ab', () => {
   const four = CUPS.filter(c => c.tracks);
@@ -11,16 +11,16 @@ test('drei Vierer-Cups decken die zwoelf Strecken genau einmal ab', () => {
 });
 
 test('Marathon faehrt alle vorhandenen Strecken, Cups kappen fehlende Strecken', () => {
-  assert.deepEqual(cupTracks('alle', 5), [0, 1, 2, 3, 4]);
-  assert.deepEqual(cupTracks('herz', 11), [8, 9, 10]);
-  assert.deepEqual(cupTracks('brezn', 12), [0, 1, 2, 3]);
-  assert.deepEqual(cupTracks('gibtsnicht', 12), [0, 1, 2, 3]);
+  assert.deepEqual(cupTracks('alle', 13), [...TRACK_ORDER, 12]);
+  assert.deepEqual(cupTracks('herz', 7), [4, 1]);
+  assert.deepEqual(cupTracks('brezn', 12), [0, 6, 8, 5]);
+  assert.deepEqual(cupTracks('gibtsnicht', 12), [0, 6, 8, 5]);
 });
 
 test('Strecke waehlt ihren Cup', () => {
   assert.equal(cupOf(0), 'brezn');
-  assert.equal(cupOf(6), 'mass');
-  assert.equal(cupOf(11), 'herz');
+  assert.equal(cupOf(9), 'mass');
+  assert.equal(cupOf(10), 'herz');
   assert.equal(cupOf(99), 'alle');
 });
 

@@ -14,8 +14,10 @@ def mat(n, c, r=.6, m=0., e=None, es=0):
     x = bpy.data.materials.new(n); x.use_nodes = True; b = x.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = m
     if e: b.inputs['Emission Color'].default_value = (*e, 1); b.inputs['Emission Strength'].default_value = es
     S[n] = x
+PD = [None]                                          # Koerperteil fuer Mimik/Gestik (mimik.mjs): 0 Rumpf, 1 Kopf, 2/3 Brauen, 4 Mund, 5/6 Augen, 7/8 Arme (links = x<0); None = nach Hoehe
+def pd(k): PD[0] = k
 def obj(me, m, smooth=True):
-    o = bpy.data.objects.new('p', me); bpy.context.scene.collection.objects.link(o); me.materials.clear(); me.materials.append(S[m])
+    o = bpy.data.objects.new('p', me); o['pid'] = -1 if PD[0] is None else PD[0]; bpy.context.scene.collection.objects.link(o); me.materials.clear(); me.materials.append(S[m])
     for f in me.polygons: f.use_smooth = smooth
     return o
 def mesh(v, f, m, smooth=True):
@@ -74,13 +76,17 @@ def torus(m, c, R, r, ro=None, seg=22, s2=7, sc=(1, 1)):
 def box(m, c, s, ro=None, bev=.02):
     x, y, z = (q / 2 for q in s); v = [rot((a * x, b * y, d * z), ro) + Vector(c) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]
     o = clean(mesh(v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m)); b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 2; return o
-def save(name):
+def save(name, cut=.9):
     bpy.context.view_layer.update(); obs = [o for o in bpy.data.objects if o.type == 'MESH']; dg = bpy.context.evaluated_depsgraph_get()
     for o in obs: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
+    for o in obs:
+        k = o['pid']; n = len(o.data.vertices)
+        if k < 0: k = 1 if sum(v.co.z for v in o.data.vertices) / max(1, n) > cut else 0
+        o.data.attributes.new('_PID', 'FLOAT', 'POINT').data.foreach_set('value', [float(k)] * n)
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs: o.select_set(True)
     bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = name
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'driver_{name.lower()}.glb'), export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False, export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'driver_{name.lower()}.glb'), export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False, export_attributes=True, export_yup=True)
     print(name, len(o.data.polygons), 'Flaechen', len(o.data.materials), 'Materialien')
 def base():
     mat('Skin', (.95, .60, .43), .55); mat('Cheek', (.95, .30, .27), .65); mat('Eye', (.012, .012, .02), .12); mat('White', (.97, .97, .96), .3); mat('Dark', (.10, .035, .03), .5)
@@ -95,25 +101,28 @@ def head(skin='Skin', iris='IrisB', smile=.5, lash=False, brow='Hair', by=0, ban
     ball(skin, (0, HY, 0), HR, 28, 20, fn=shape)
     for s in (-1, 1):
         ex, ey, ez = s * .168, HY + .045, .385
-        ball('White', (ex, ey, ez), (.115, .142, .066), 16, 12, (0, s * .36, 0)); ball(iris, (ex - s * .012, ey - .006, ez + .038), (.074, .096, .042), 14, 10, (0, s * .3, 0))
+        pd(5 if s < 0 else 6); ball('White', (ex, ey, ez), (.115, .142, .066), 16, 12, (0, s * .36, 0)); ball(iris, (ex - s * .012, ey - .006, ez + .038), (.074, .096, .042), 14, 10, (0, s * .3, 0))
         ball('Eye', (ex - s * .016, ey - .004, ez + .058), (.046, .064, .032), 12, 8, (0, s * .28, 0)); ball('White', (ex - s * .016 + .026, ey + .038, ez + .083), (.022, .026, .013), 8, 6); ball('White', (ex - s * .016 - .02, ey - .036, ez + .083), (.011, .013, .008), 6, 5)
-        tube(brow, [(s * .27, ey + .165 + by - bang * .05, .345), (s * .175, ey + .2 + by, .405), (s * .08, ey + .175 + by - bang * .0 + (-.07 if bang else 0), .43)], [.018, .03, .022], 7, 4)
-        ball('Cheek', (s * .285, HY - .115, .335), (.075, .05, .028), 12, 8, (0, s * .7, 0))
+        pd(2 if s < 0 else 3); tube(brow, [(s * .27, ey + .165 + by - bang * .05, .345), (s * .175, ey + .2 + by, .405), (s * .08, ey + .175 + by - bang * .0 + (-.07 if bang else 0), .43)], [.018, .03, .022], 7, 4)
+        pd(1); ball('Cheek', (s * .285, HY - .115, .335), (.075, .05, .028), 12, 8, (0, s * .7, 0))
         ball(skin, (s * .475, HY - .01, -.01), (.06, .105, .085), 12, 9); ball('Cheek', (s * .505, HY - .015, .015), (.03, .055, .045), 8, 6)
         if lash:
+            pd(5 if s < 0 else 6)
             for k in (-1, 0, 1): tube('Eye', [(ex + s * (.06 + .035 * (k + 1)), ey + .1 - .035 * (k + 1), ez + .02 - .015 * (k + 1)), (ex + s * (.1 + .045 * (k + 1)), ey + .15 - .045 * (k + 1), ez + .012 - .02 * (k + 1))], [.012, .004], 5, 2)
-    ball(skin, (0, HY - .06, .475), (.07, .06, .065), 14, 10)
+    pd(1); ball(skin, (0, HY - .06, .475), (.07, .06, .065), 14, 10)
     if smile: # offenes Lachen: dunkle Mundhoehle, Zahnreihe, Zunge
         w = .15 * smile * 2
         def mouth(x, y, z): return x, (y if y < 0 else y * .18), z
-        ball('Dark', (0, HY - .165, .418), (w, .115 * smile * 2, .05), 16, 10, (.16, 0, 0), mouth); ball('White', (0, HY - .168, .44), (w * .8, .032, .034), 12, 6, (.16, 0, 0), mouth); ball('Lip', (0, HY - .165 - .075 * smile * 2, .428), (w * .5, .035, .034), 10, 6)
+        pd(4); ball('Dark', (0, HY - .165, .418), (w, .115 * smile * 2, .05), 16, 10, (.16, 0, 0), mouth); ball('White', (0, HY - .168, .44), (w * .8, .032, .034), 12, 6, (.16, 0, 0), mouth); ball('Lip', (0, HY - .165 - .075 * smile * 2, .428), (w * .5, .035, .034), 10, 6)
+    pd(None)
 def hand(m, c, s): # Faust am Lenkrad mit Daumen und vier Knoecheln
     ball(m, c, (.105, .095, .11), 14, 10); ball(m, (c[0] - s * .07, c[1] + .06, c[2] - .01), (.04, .065, .045), 8, 6, (0, 0, s * .5))
     for k in range(4): ball(m, (c[0] + s * .06, c[1] + .055 - k * .036, c[2] + .065), (.038, .026, .038), 8, 5)
 def arms(sleeve, skin='Skin', r=.115, glove=None, cuff=None):
     for s in (-1, 1):
-        tube(sleeve, [(s * .3, .72, -.02), (s * .43, .62, .1), (s * .4, .5, .3)], [r * 1.15, r * 1.08, r * .92], 12, 5); tube(skin, [(s * .4, .5, .29), (s * .33, .46, .43), (s * .24, .45, .54)], [.078, .074, .068], 10, 4); hand(glove or skin, (s * .21, .45, .6), s)
+        pd(7 if s < 0 else 8); tube(sleeve, [(s * .3, .72, -.02), (s * .43, .62, .1), (s * .4, .5, .3)], [r * 1.15, r * 1.08, r * .92], 12, 5); tube(skin, [(s * .4, .5, .29), (s * .33, .46, .43), (s * .24, .45, .54)], [.078, .074, .068], 10, 4); hand(glove or skin, (s * .21, .45, .6), s)
         if cuff: torus(cuff, (s * .4, .5, .3), .088, .03, (1.1, s * .5, 0), 14, 6)
+    pd(None)
 def legs(up, low, shoe, sole='Sole', r=.165, knee=None):
     for s in (-1, 1):
         tube(up, [(s * .17, .1, -.02), (s * .21, .15, .3), (s * .22, .1, .53)], [r, r * 1.02, r * .86], 12, 5); tube(low, [(s * .22, .08, .55), (s * .225, -.15, .62), (s * .225, -.4, .64)], [.11, .125, .09], 12, 5)
@@ -160,11 +169,12 @@ for k in range(3):
     for s in (-1, 1): ball('Gold', (s * .085, y, .29 + k * .012), (.02, .02, .014), 8, 5)
     tube('Gold', [(-.085, y, .3 + k * .012), (0, y + .05, .312 + k * .012), (.085, y, .3 + k * .012)], .008, 5, 3)
 for s in (-1, 1):
-    tube('Skin', [(s * .42, .63, .07), (s * .42, .5, .28), (s * .24, .45, .54)], [.08, .078, .068], 10, 5); hand('Skin', (s * .21, .45, .6), s)
-    tube('Sock', [(s * .19, .02, .5), (s * .2, -.18, .62), (s * .2, -.4, .64)], [.1, .115, .085], 12, 5); torus('Blouse', (s * .2, -.32, .635), .1, .025, None, 14, 5); ball('Shoe', (s * .2, -.5, .73), (.11, .095, .19), 16, 10); box('Sole', (s * .2, -.56, .73), (.165, .04, .3), None, .018); tube('Shoe', [(s * .2 - .09, -.45, .68), (s * .2, -.395, .72), (s * .2 + .09, -.45, .68)], .02, 6, 4)
+    pd(7 if s < 0 else 8); tube('Skin', [(s * .42, .63, .07), (s * .42, .5, .28), (s * .24, .45, .54)], [.08, .078, .068], 10, 5); hand('Skin', (s * .21, .45, .6), s)
+    pd(None); tube('Sock', [(s * .19, .02, .5), (s * .2, -.18, .62), (s * .2, -.4, .64)], [.1, .115, .085], 12, 5); torus('Blouse', (s * .2, -.32, .635), .1, .025, None, 14, 5); ball('Shoe', (s * .2, -.5, .73), (.11, .095, .19), 16, 10); box('Sole', (s * .2, -.56, .73), (.165, .04, .3), None, .018); tube('Shoe', [(s * .2 - .09, -.45, .68), (s * .2, -.395, .72), (s * .2 + .09, -.45, .68)], .02, 6, 4)
 torus('Blouse', (0, .72, .03), .225, .035, (.25, 0, 0), 24, 6, (1, .9)); torus('Shoe', (0, .79, .02), .165, .016, (.1, 0, 0), 20, 5); ball('Gold', (0, .755, .185), (.035, .04, .02), 10, 7)
 head(lash=True, brow='HairD', smile=.46)
 ball('Hair', (0, HY + .085, -.075), (.505, .465, .46), 28, 16, (-.3, 0, 0), lambda x, y, z: (x, max(y, -.45), z if z < .62 else .62))
+pd(1)
 for s in (-1, 1): # Pony und Zoepfe
     tube('Hair', [(s * .02, HY + .42, .27), (s * .2, HY + .33, .39), (s * .37, HY + .16, .31), (s * .44, HY - .04, .19)], [.075, .1, .085, .03], 10, 6)
     P = [(s * .42, HY - .1, -.12), (s * .52, HY - .28, -.1), (s * .54, HY - .46, -.02), (s * .52, HY - .62, .06)]
@@ -176,12 +186,12 @@ for k, (a, m) in enumerate(((1.0, 'White'), (1.5, 'CapPaint'), (2.0, 'White'))):
     c = rot((math.cos(a) * .4, .44, math.sin(a) * .4), (-.2, 0, 0)) + Vector((0, HY, -.02))
     for j in range(6): b = j * math.pi / 3; ball(m, c + Vector((math.cos(b) * .045, math.sin(b) * .045, .02)), (.034, .034, .02), 8, 5)
     ball('Hem', c + Vector((0, 0, .04)), .026, 8, 6); ball('Leaf', c + Vector((.07, -.03, -.01)), (.05, .022, .02), 8, 5, (0, 0, -.5))
-save('Vroni')
+pd(None); save('Vroni')
 
 # ------------------------------------------------------------------ Lebi
 reset(); base(); mat('Ginger', (.42, .15, .035), .72); mat('GingerD', (.25, .075, .02), .8); mat('Icing', (.98, .95, .92), .35); mat('Pink', (.98, .22, .48), .35); mat('Blue', (.12, .48, .95), .35); mat('Yel', (1, .72, .1), .35); mat('IrisB', (.20, .07, .03), .25)
 def heart(t, s): x = 16 * math.sin(t) ** 3; y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t); return x / 17 * s, y / 17 * s
-CY = 1.0; HS = .8; n = 56
+pd(1); CY = 1.0; HS = .8; n = 56
 def slab(m, s, prof): # Herz mit gewoelbten Flaechen und rundem Rand: prof = [(Skalierung, z)]
     v = []; f = []
     for k, z in prof:
@@ -198,15 +208,15 @@ for s in (-1, 1): # Herzerl auf der Rueckseite
     tube('Icing', [(0, CY + .1, -.215), (s * .1, CY + .2, -.21), (s * .19, CY + .1, -.21), (s * .1, CY - .06, -.215), (0, CY - .16, -.215)], .028, 7, 5)
 for s in (-1, 1):
     ex, ey, ez = s * .2, CY + .13, .19
-    ball('White', (ex, ey, ez), (.13, .16, .06), 16, 12); ball('IrisB', (ex - s * .02, ey - .005, ez + .036), (.08, .1, .04), 14, 10); ball('Eye', (ex - s * .024, ey - .003, ez + .054), (.05, .068, .032), 12, 8); ball('White', (ex - s * .024 + .028, ey + .04, ez + .08), (.024, .028, .014), 8, 6); ball('White', (ex - s * .024 - .02, ey - .035, ez + .08), (.012, .014, .008), 6, 5)
-    tube('Icing', [(s * .33, ey + .19, .2), (s * .21, ey + .235, .21), (s * .1, ey + .205, .215)], [.016, .026, .02], 7, 4); ball('Pink', (s * .4, CY - .05, .175), (.08, .06, .03), 12, 8)
-    tube('Ginger', [(s * .62, CY - .06, 0), (s * .62, .66, .2), (s * .42, .5, .42), (s * .25, .45, .54)], [.09, .1, .09, .075], 12, 5); torus('Icing', (s * .34, .475, .485), .088, .026, (1.2, s * .8, 0), 14, 6); hand('Icing', (s * .21, .45, .6), s)
-    tube('Ginger', [(s * .17, .24, .02), (s * .21, .2, .3), (s * .22, .06, .53), (s * .22, -.2, .63), (s * .22, -.42, .65)], [.1, .115, .11, .105, .09], 12, 5); torus('Icing', (s * .22, -.3, .64), .108, .024, None, 14, 6); ball('Icing', (s * .22, -.5, .73), (.12, .1, .2), 14, 10); ball('Pink', (s * .22, -.45, .86), .036, 8, 6)
+    pd(5 if s < 0 else 6); ball('White', (ex, ey, ez), (.13, .16, .06), 16, 12); ball('IrisB', (ex - s * .02, ey - .005, ez + .036), (.08, .1, .04), 14, 10); ball('Eye', (ex - s * .024, ey - .003, ez + .054), (.05, .068, .032), 12, 8); ball('White', (ex - s * .024 + .028, ey + .04, ez + .08), (.024, .028, .014), 8, 6); ball('White', (ex - s * .024 - .02, ey - .035, ez + .08), (.012, .014, .008), 6, 5)
+    pd(2 if s < 0 else 3); tube('Icing', [(s * .33, ey + .19, .2), (s * .21, ey + .235, .21), (s * .1, ey + .205, .215)], [.016, .026, .02], 7, 4); pd(1); ball('Pink', (s * .4, CY - .05, .175), (.08, .06, .03), 12, 8)
+    pd(7 if s < 0 else 8); tube('Ginger', [(s * .62, CY - .06, 0), (s * .62, .66, .2), (s * .42, .5, .42), (s * .25, .45, .54)], [.09, .1, .09, .075], 12, 5); torus('Icing', (s * .34, .475, .485), .088, .026, (1.2, s * .8, 0), 14, 6); hand('Icing', (s * .21, .45, .6), s)
+    pd(0); tube('Ginger', [(s * .17, .24, .02), (s * .21, .2, .3), (s * .22, .06, .53), (s * .22, -.2, .63), (s * .22, -.42, .65)], [.1, .115, .11, .105, .09], 12, 5); torus('Icing', (s * .22, -.3, .64), .108, .024, None, 14, 6); ball('Icing', (s * .22, -.5, .73), (.12, .1, .2), 14, 10); ball('Pink', (s * .22, -.45, .86), .036, 8, 6)
 def mouth(x, y, z): return x, (y if y < 0 else y * .18), z
-ball('Dark', (0, CY - .1, .195), (.15, .13, .035), 16, 10, None, mouth); ball('Icing', (0, CY - .104, .215), (.12, .034, .026), 12, 6, None, mouth); ball('Pink', (0, CY - .19, .205), (.075, .04, .026), 10, 6)
-tube('CapPaint', [(-.3, CY + .58, -.02), (-.2, CY + .8, -.04), (0, CY + .9, -.05), (.2, CY + .8, -.04), (.3, CY + .58, -.02)], .03, 8, 6)
+pd(4); ball('Dark', (0, CY - .1, .195), (.15, .13, .035), 16, 10, None, mouth); ball('Icing', (0, CY - .104, .215), (.12, .034, .026), 12, 6, None, mouth); ball('Pink', (0, CY - .19, .205), (.075, .04, .026), 10, 6)
+pd(1); tube('CapPaint', [(-.3, CY + .58, -.02), (-.2, CY + .8, -.04), (0, CY + .9, -.05), (.2, CY + .8, -.04), (.3, CY + .58, -.02)], .03, 8, 6)
 for s in (-1, 1): ball('CapPaint', (s * .12, CY + .55, .06), (.13, .085, .05), 12, 8, (0, 0, s * .4)); tube('CapPaint', [(s * .03, CY + .52, .1), (s * .09, CY + .4, .2), (s * .13, CY + .33, .21)], [.03, .04, .02], 7, 4)
-ball('CapPaint', (0, CY + .54, .08), .055, 10, 8); save('Lebi')
+ball('CapPaint', (0, CY + .54, .08), .055, 10, 8); pd(None); save('Lebi')
 
 # ------------------------------------------------------------------ Braumeister Finster
 reset(); base(); mat('Pale', (.72, .52, .46), .55); mat('Black', (.022, .02, .032), .5); mat('BlackH', (.05, .045, .07), .75); mat('Cape', (.035, .02, .05), .75); mat('CapeIn', (.42, .015, .03), .6); mat('Silver', (.75, .78, .84), .25, .95); mat('Hair', (.03, .025, .03), .6); mat('Grey', (.45, .44, .48), .7); mat('Sole', (.01, .01, .012), .8); mat('IrisB', (1, .10, .03), .3, 0, (1, .09, .02), 3.); mat('Glow', (1, .45, .08), .3, 0, (1, .36, .05), 2.6)
@@ -223,19 +233,19 @@ for i in range(q - 1):
     for j in range(n - 1): f.append((i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j))
 for m, k in (('Cape', 1.0), ('CapeIn', .955)):
     o = mesh([(x * k, y, (z + .05) * k - .05) for x, y, z in v], f, m); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .018; so.offset = 0
-v = []; f = [] # hochgestellter Kragen
+pd(0); v = []; f = [] # hochgestellter Kragen
 for i in range(4):
     t = i / 3
     for j in range(17): u = j / 16 - .5; a = -math.pi / 2 + u * 4.1; r = .3 + .2 * t; v.append((math.cos(a) * r, .76 + .3 * t * (1 - .25 * math.cos(u * 6.28)), math.sin(a) * r * .9 - .02))
 for i in range(3):
     for j in range(16): f.append((i * 17 + j, i * 17 + j + 1, (i + 1) * 17 + j + 1, (i + 1) * 17 + j))
 for m, k in (('Cape', 1.03), ('CapeIn', .98)): o = mesh([(x * k, y, z * k) for x, y, z in v], f, m); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .018; so.offset = 0
-arms('Black', 'Black', glove='BlackH', cuff='Silver'); legs('Black', 'Black', 'BlackH'); head('Pale', smile=0, brow='Hair', by=-.035, bang=1)
+pd(None); arms('Black', 'Black', glove='BlackH', cuff='Silver'); legs('Black', 'Black', 'BlackH'); head('Pale', smile=0, brow='Hair', by=-.035, bang=1)
 for s in (-1, 1):
     tube('Hair', [(s * .01, HY - .13, .5), (s * .14, HY - .155, .47), (s * .27, HY - .1, .41), (s * .33, HY + .03, .4), (s * .27, HY + .07, .42)], [.04, .05, .034, .02, .008], 9, 5) # gezwirbelter Schnauzer
     tube('Grey', [(s * .45, HY + .17, .08), (s * .475, HY + .02, .08), (s * .45, HY - .13, .11)], [.06, .055, .02], 8, 4)
-tube('Hair', [(0, HY - .29, .4), (0, HY - .42, .43), (0, HY - .56, .5)], [.11, .08, .012], 10, 5); tube('Lip', [(-.09, HY - .215, .435), (0, HY - .235, .45), (.12, HY - .195, .425)], .014, 6, 4); ball('White', (.075, HY - .222, .44), (.018, .024, .01), 6, 5)
-ball('Hair', (0, HY + .07, -.07), (.5, .46, .455), 24, 14, (-.25, 0, 0), lambda x, y, z: (x, max(y, -.45), z if z < .5 else .5))
+tube('Hair', [(0, HY - .29, .4), (0, HY - .42, .43), (0, HY - .56, .5)], [.11, .08, .012], 10, 5); pd(4); tube('Lip', [(-.09, HY - .215, .435), (0, HY - .235, .45), (.12, HY - .195, .425)], .014, 6, 4); ball('White', (.075, HY - .222, .44), (.018, .024, .01), 6, 5)
+pd(None); ball('Hair', (0, HY + .07, -.07), (.5, .46, .455), 24, 14, (-.25, 0, 0), lambda x, y, z: (x, max(y, -.45), z if z < .5 else .5))
 hc = (0, HY + .27, -.02); T = (-.06, 0, -.08)
 lathe('Black', [(.0, .0), (.44, .0), (.68, .03), (.7, .055), (.68, .08), (.44, .06), (.0, .06)], hc, 32, ro=T, fn=lambda a, r, y: (r, y + (.1 * abs(math.cos(a)) ** 3 if r > .5 else 0))); lathe('Black', [(.395, .03), (.37, .16), (.375, .42), (.41, .6), (.405, .635), (.0, .63)], hc, 28, ro=T); lathe('CapPaint', [(.4, .05), (.415, .06), (.392, .165), (.375, .17)], hc, 28, ro=T); box('Silver', rot((0, .11, .4), T) + Vector(hc), (.13, .11, .03), T, .02)
 c = (.5, .2, .02) # gluehender Masskrug am Guertel
