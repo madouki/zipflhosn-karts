@@ -485,7 +485,7 @@ function createPrototypeRecovery(names,prototypes,onRecovered){
    handled=true;onRecovered();return true;}};
 }
 // Leicht-Modus: Low-Poly-Fassungen aus art/r44/make_lod.py (Blender Decimate, gleiche Objekt- und Materialnamen)
-const LO_FILES=new Set(['balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
+const LO_FILES=new Set(['driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
 function loadProto(name){return new Promise(resolve=>{
  const tryLoad=attempt=>{new GLTFLoader().load(`assets/${LITE&&LO_FILES.has(name)?'lo/':''}${name}.glb`,g=>{PRE_MERGE[name]?.(g.scene);let root=NO_MERGE.has(name)?g.scene:mergeByMaterial(g.scene);if(PREP[name])root=PREP[name](root);const merged=liteRoot(root);markShared(merged);P[name]=merged;progress();resolve();},undefined,
   ()=>{if(attempt<2){setTimeout(()=>tryLoad(attempt+1),1200);}else{P[name]=null;progress();resolve();}});};
@@ -886,7 +886,7 @@ const kartProtos=new Map();
 // R56 Karosserien (art/r56/create_kartbodies.py): Keilflitzer (Standard) und Tourenwagen - fuer das eigene Kart waehlbar
 let kartStyle=store.get('kartStyle','fass');const KSTYLES=[['fass','Fass'],['keil','Keil'],['tourer','Tourer'],['klassik','Klassik'],['drache','Drache']];
 function kartProto(t,style){if(!P.kart)return null;if(style==='drache')return dinoProto();
- if(style&&style!=='klassik'){const src=P.kartbodies?.getObjectByName(style==='tourer'?'KB_Tourer':style==='fass'?'KB_Fass':'KB_Keil');if(src){let q=kartProtos.get('S'+style);if(!q){const root=new T.Group();root.add(src.clone(true));q=mergeByMaterial(root);markShared(q);kartProtos.set('S'+style,q);}return q;}}
+ if(style&&style!=='klassik'){const src=P.kartbodies?.getObjectByName(style==='tourer'?'KB_Tourer':style==='fass'?'KB_Fass':'KB_Keil');if(src){let q=kartProtos.get('S'+style);if(!q){const root=new T.Group();root.add(src.clone(true));if(style==='fass')root.traverse(o=>{if(!o.isMesh||o.material.name!=='Foam')return;const g=o.geometry=o.geometry.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*.85,1.79+(p.getY(i)-1.825)*.42,1.62+(p.getZ(i)-1.23)*.8);p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();});/* R97: Schaumkrone flacher und weiter vorn, sie verdeckte das Gesicht */q=mergeByMaterial(root);markShared(q);kartProtos.set('S'+style,q);}return q;}}
  const k=DRIVERS[t]?t:0,kit=P.kartkit?.getObjectByName('KX_'+k);if(!kit)return P.kart;
  let p=kartProtos.get(k);if(p)return p;const root=new T.Group();root.add(P.kart.clone(true),kit.clone(true));
  p=mergeByMaterial(root);markShared(p);kartProtos.set(k,p);return p;}
@@ -4006,10 +4006,10 @@ for(const [name,ms] of Object.entries(FX_INTERVAL)){const play=SFX[name];SFX[nam
 // R61: eigene Chiptune-Stuecke je Strecke (art/r61/chiptune.mjs -> Blender-Mixdown), die alten drei bleiben fuer Pilz, Canyon, Neon
 // R65: eigene Chiptune-Stuecke auch fuer Menue, Pilz-Promenade, Sonnen-Canyon, Neon-Pilzwald und Lobby-Welt (art/r61/chiptune.mjs, ffmpeg-MP3)
 // R72: dreizehn Stuecke (alle Strecken und die Lobby) laufen als lokal erzeugte, gemasterte Mixe (assets/audio/drive/, art/audio-20261002/music-v3.mjs) mit exakt kopiertem Loop-Anfang
-const BGM_SRC={menu:'bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
-const BGM_LOOP=Object.freeze({"gothic8":70.24390022675738,"polka":75.78945578231293,"space":66.20689342403628,"beach":83.47825396825397,"ice":66.20689342403628,"dome":64,"choco":78.90410430839002,"lava":62.60868480725624,"kirmes":62.60868480725624,"alm":68.57142857142857,"canyon":73.84614512471656,"neon":83.47825396825397,"lobby":81.12675736961451});
-// Die gemasterten Mixe sind schon auf gleiche Lautheit gebracht, nur die uebrigen Stuecke brauchen ihre alten Pegel
-const TRACK_GAIN={menu:.75,alm:1,canyon:1,neon:1,lobby:1,race:1,gothic8:1,polka:1,space:1,beach:1,ice:1,dome:1,choco:1,lava:1,kirmes:1};
+const BGM_SRC={menu:'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
+const BGM_LOOP=Object.freeze({"menu":69.152542,"alm":73.846154,"polka":58.181818,"canyon":80.0,"neon":60.0,"lobby":58.181818,"gothic8":75.789474,"space":72.0,"beach":66.206897,"ice":73.846154,"dome":80.0,"choco":60.952381,"lava":66.976744,"kirmes":68.571429});
+// R97: alle vierzehn Stuecke neu mit echten Instrumenten arrangiert (art/r97/band.py: FluidSynth + FluidR3 GM, MIT). Die Pegel gleichen die gemessene Lautheit auf -14,3 LUFS an (Menue -15,5)
+const TRACK_GAIN={alm:0.989,beach:0.989,canyon:0.989,choco:0.989,dome:0.989,gothic8:0.989,ice:1.0,kirmes:0.989,lava:0.989,lobby:0.989,menu:0.861,neon:0.989,polka:1.0,space:0.989,race:1};
 const bgm={current:null,ready:{},failed:{},tracks:{},rate:1};
 for(const [name,src] of Object.entries(BGM_SRC)){const els=[0,1].map(()=>{const a=new Audio('assets/audio/'+src);a.preload=name==='menu'?'auto':'metadata';a.volume=0;return a;});els[0].addEventListener('canplaythrough',()=>bgm.ready[name]=true);els[0].addEventListener('error',()=>bgm.failed[name]=true);bgm.tracks[name]={els,gains:null,active:0,xf:-1,xfReady:false,xfToken:0,t0:0};}
 const raceTrack=()=>{const m=courseAt(selected).music;return bgm.failed[m]?'race':m;};
@@ -5038,14 +5038,14 @@ function syncTrackButtons(){$('tracks').querySelectorAll('button').forEach((x,j)
 let thumbRT=null;
 function driverThumbs(){ensureR60Protos();const btns=[...document.querySelectorAll('#drivers button')];if(!btns.length||!P.driver)return;
  const S=176;if(!thumbRT)thumbRT=new T.WebGLRenderTarget(S,S);thumbRT.texture.colorSpace=T.SRGBColorSpace;
- const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.4,24);cam.position.set(.5,1.45,3.0);cam.lookAt(0,.66,0);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.4,24);
  sc.add(new T.HemisphereLight(0xffffff,0x5a6472,2.4));const dl=new T.DirectionalLight(0xfff2dc,2.6);dl.position.set(2.5,4,3);sc.add(dl);
  const dl2=new T.DirectionalLight(0x9fc7ff,.9);dl2.position.set(-3,2,-2);sc.add(dl2);
  const buf=new Uint8Array(S*S*4),oldC=new T.Color();renderer.getClearColor(oldC);const oldA=renderer.getClearAlpha();renderer.setClearColor(0x000000,0);
  btns.forEach((b,i)=>{const proto=P[(DRIVERS[i]||DRIVERS[0]).k];if(!proto)return;
   const g=cloneProto(proto);applyTint(g,'CapPaint',KART_COLORS[colorIndex].c);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
   for(const c of g.children.slice())if(c.isGroup&&!c.isMesh)g.remove(c);   // Heckteile gehoeren ans Kart, nicht in die Figurvorschau
-  g.rotation.y=-.42;sc.add(g);
+  g.rotation.y=-.42;sc.add(g);{const bb=new T.Box3().setFromObject(g),h=bb.max.y-bb.min.y,w=Math.max(bb.max.x-bb.min.x,h),m=(bb.max.y+bb.min.y)/2;cam.position.set((bb.max.x+bb.min.x)/2+.25,m+.42,w*1.86+.5);cam.lookAt((bb.max.x+bb.min.x)/2,m,0);}   // R97: Bildausschnitt nach Figurgroesse
   renderer.setRenderTarget(thumbRT);renderer.clear();renderer.render(sc,cam);renderer.setRenderTarget(null);
   renderer.readRenderTargetPixels(thumbRT,0,0,S,S,buf);sc.remove(g);
   let cv=b.querySelector('canvas');if(!cv){cv=document.createElement('canvas');cv.width=cv.height=S;b.textContent='';b.append(cv);}
@@ -5181,15 +5181,15 @@ menuToppers();
 // sobald sich etwas aendert (oder ein Modell fertig geladen ist)
 let garageKey='',garageScene=null,garageCam=null;
 function garageTick(){if(state!=='menu'||!renderer||!P.kart||document.hidden)return;const dk=(DRIVERS[driverIndex]||DRIVERS[0]).k,key=[driverIndex,colorIndex,kartStyle,myTopper()||'',!!P[dk],!!P.kartwheel,!!P.kartbodies].join('|');if(key===garageKey)return;garageKey=key;
- const W=360,H=220;if(!garageScene){garageScene=new T.Scene();garageScene.add(new T.HemisphereLight(0xffffff,0x5a6472,2.2));const dl=new T.DirectionalLight(0xfff2dc,2.6);dl.position.set(3,5,4);garageScene.add(dl);const d2=new T.DirectionalLight(0x9fc7ff,1.1);d2.position.set(-3,2,-3);garageScene.add(d2);
-  garageCam=new T.PerspectiveCamera(27,W/H,.1,60);garageCam.position.set(4.5,2.6,5.6);garageCam.lookAt(0,1.3,0);}
+ const W=640,H=520;if(!garageScene){garageScene=new T.Scene();garageScene.add(new T.HemisphereLight(0xffffff,0x5a6472,2.2));const dl=new T.DirectionalLight(0xfff2dc,2.6);dl.position.set(3,5,4);garageScene.add(dl);const d2=new T.DirectionalLight(0x9fc7ff,1.1);d2.position.set(-3,2,-3);garageScene.add(d2);
+  garageCam=new T.PerspectiveCamera(29,W/H,.1,60);garageCam.position.set(3.9,3.5,6.1);garageCam.lookAt(0,1.5,0);}
  let k;try{k=kart(KART_COLORS[colorIndex].c,!!KART_COLORS[colorIndex].gold,driverIndex,kartStyle);}catch(e){return;}k.rotation.y=.45;garageScene.add(k);
  const tid=myTopper();let top=null;if(tid){top=voxObj('top_'+tid);top.position.set(0,3.05,-.35);top.rotation.y=.6;garageScene.add(top);}
  const rt=new T.WebGLRenderTarget(W,H,{samples:4});rt.texture.colorSpace=T.SRGBColorSpace;const buf=new Uint8Array(W*H*4),oc=new T.Color();renderer.getClearColor(oc);const oa=renderer.getClearAlpha();
  renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.clear();renderer.render(garageScene,garageCam);renderer.readRenderTargetPixels(rt,0,0,W,H,buf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);rt.dispose();
  garageScene.remove(k);if(top)garageScene.remove(top);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d'),img=q.createImageData(W,H);for(let y=0;y<H;y++)img.data.set(buf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);q.putImageData(img,0,0);
- const el=$('garage');if(el)el.src=cv.toDataURL('image/png');}
+ const url=cv.toDataURL('image/png');for(const id of ['garage','heroImg']){const el=$(id);if(el)el.src=url;}driverCard();}
 setInterval(garageTick,450);
 // R66: Taegliche Gluecksbrezn - Pixel-Brezn im einfachen Menue, einmal am Tag aufbrechen
 function pixelCanvas(rows,pal,px=4){const w=Math.max(...rows.map(r=>r.length)),c=document.createElement('canvas');c.width=w*px;c.height=rows.length*px;const q=c.getContext('2d');
@@ -5244,20 +5244,45 @@ function wcRefresh(){const el=$('wcup');if(!el)return;const wc=weekCup(weekKey()
  el.innerHTML=`<i>🏆</i><span><small>WOCHEN-CUP ${wc.week.slice(-3)}${n?` · ×${n} gefahren`:''}</small><b>${cup.icon} ${cup.name}</b><em>${ccName(wc.cc)} · 4 Rennen${done?` · deine Zeit ${format(best)}`:` · noch ${left} ${left===1?'Tag':'Tage'}`}</em></span><u>${done?'↻':'▶'}</u>`;}
 $('wcup').onclick=()=>{const wc=weekCup(weekKey());SFX.select();pickMode('gp');document.querySelector(`#classes [data-cc="${wc.cc}"]`)?.click();setCup(wc.cup);gp=newGp(true);toast(`🏆 Wochen-Cup: ${cupById(wc.cup).name} · ${ccName(wc.cc)}`,1.8,'good');start();};
 wcRefresh();
-function menuSimple(on){document.body.classList.toggle('menu-simple',on);store.set('menuFull',!on);quickRefresh();}
+// ---------- R97: Menue mit einem Startbildschirm und vier Themen (Nutzerwunsch: weniger Komplexitaet)
+// Start: Fahrer gross im Bild, zwei Hauptknoepfe, vier Kacheln. Jede Kachel zeigt nur ihr Thema - statt einer langen Seite mit allem.
+const MENU_TABS=[['race','🏁','Strecken'],['garage','🔧','Garage'],['prize','🎁','Bonus'],['opt','⚙️','Optionen']];
+let menuTabNow='home';
+(function buildMenuTabs(){const panel=document.querySelector('.menu-panel'),q=s=>document.querySelector(s),el=(tag,cls,html='')=>{const e=document.createElement(tag);if(cls)e.className=cls;e.innerHTML=html;return e;};
+ const pane=(k,...kids)=>{const d=el('div','mpane');d.dataset.pane=k;d.append(...kids.filter(Boolean));panel.append(d);return d;};
+ const head=el('div','m-head');head.id='mHead';$('qBack').textContent='←';$('qBack').setAttribute('aria-label','Zurück zum Start');head.append($('qBack'));
+ const tabs=el('div','m-tabs');tabs.setAttribute('role','tablist');for(const [k,i,n] of MENU_TABS){const b=el('button','m-tab',`<i>${i}</i><b>${n}</b>`);b.type='button';b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{SFX.select();menuTab(k);};tabs.append(b);}
+ head.append(tabs);panel.append(head);
+ const hero=el('button','m-hero','<span class="m-rays"></span><img id="heroImg" alt=""><span class="m-plate"><b id="heroName"></b><small id="heroKart"></small></span>');hero.type='button';hero.id='heroBtn';hero.setAttribute('aria-label','Fahrer und Kart wählen');hero.onclick=()=>{SFX.select();menuTab('garage');};
+ const tiles=el('div','m-tiles');for(const [k,i,n] of MENU_TABS){const b=el('button','m-tile',`<i>${i}</i><b>${n}</b>`);b.type='button';b.dataset.tab=k;b.onclick=()=>{SFX.select();menuTab(k);};tiles.append(b);}
+ const col=el('div','m-main');col.append($('qRace'),$('qOnline'),tiles);$('quick').prepend(hero,col);$('qMore').hidden=true;
+ q('#qRace b').textContent="Los geht's!";
+ const go=el('div','m-go');go.append($('classes'),$('start'));pane('race',$('modes'),$('cups'),$('tracks'),go);
+ const picks=[...document.querySelectorAll('.menu-picks .pick')],box=q('.menu-picks');const st=el('div','d-stats');st.id='dStats';$('garage').after(st);box.append(picks[0],picks[1]);const tr=q('.top-row');if(tr)picks[1].append(tr);pane('garage',box);
+ pane('prize',$('lucky'),$('tourBtn'),$('daily'),$('wcup'),$('weekly'),$('season'),(()=>{const f=el('div','m-foot');f.append($('achBtn'),$('trophies'),$('qStreak'),$('qHint'));return f;})());
+ const optBox=el('div','menu-picks m-opts');optBox.append(picks[2],picks[3]);pane('opt',optBox,q('.menu-meta'));})();
+function driverCard(){const d=DRIVERS[driverIndex]||DRIVERS[0];setText('heroName',d.n);setText('heroKart',d.kart+' · '+d.tip);const box=$('dStats');if(!box)return;
+ const bar=(n,v,lo,hi)=>`<span><small>${n}</small><u><i style="width:${Math.round(18+82*clamp((v-lo)/(hi-lo),0,1))}%"></i></u></span>`;
+ const html=`<b>${d.n}</b><em>${d.tip}</em>`+bar('Tempo',d.top,.95,1.09)+bar('Antritt',d.acc,.87,1.18)+bar('Grip',d.grip,.95,1.07)+bar('Lenkung',d.turn,.93,1.15);if(box.dataset.k!==html){box.dataset.k=html;box.innerHTML=html;}}
+function menuTab(t){menuTabNow=t;const home=t==='home';document.body.classList.toggle('menu-simple',home);document.body.dataset.mtab=t;
+ document.querySelectorAll('.m-tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
+ if(t==='race'&&mode==='online'){pickMode('single');syncModeUi();}
+ document.querySelector('.m-tile[data-tab=prize]')?.classList.toggle('dot',!!$('lucky')&&!$('lucky').hidden);
+ quickRefresh();driverCard();const m=$('menu'),p=document.querySelector('.menu-panel');m.scrollTop=0;p.scrollTop=0;}
+function menuSimple(on){menuTab(on?'home':'race');}
 function pickMode(m){const b=document.querySelector(`#modes .mode[data-mode="${m}"]`);if(b&&mode!==m)b.click();}
 function quickRefresh(){menuToppers();luckyRefresh();weeklyRefresh();seasonRefresh();wcRefresh();tourRefresh();const c=courseAt(selected);if(c&&!c.openWorld)setText('qRaceSub',`${c.icon} ${c.name} · ${ccName(cc)}`);
  const onl=onlRaces(),nx=onlineNext(onl),first=store.get('onlDay','')!==dayKey();
  setText('qOnlineBadge',first?`+${ONLINE_DAILY_XP} XP heute`:`×${ONLINE_MUL} XP`);
  {const st=store.get('streak',{}),y=dayKey(new Date(Date.now()-864e5)),d=streakIfToday(st,dayKey(),y);setText('qStreak',st.last===dayKey()?`🔥 Wiesn-Serie: ${st.days} ${st.days===1?'Tag':'Tage'} – morgen wieder fahren!`:`🔥 Erstes Rennen heute: +${streakXP(d)} XP${d>1?` (Serie Tag ${d})`:''}`);}
  setText('qHint',nx?`🌐 Noch ${nx.n-onl} Online-Rennen bis zur ${nx.what}`:hasCrown()?'👑 Du trägst die Pixel-Krone – verteidige sie online!':'👑 Gewinne online gegen einen Menschen und hol dir die Pixel-Krone');}
-$('menu').addEventListener('pointerdown',e=>{const b=e.target.closest?.('button');if(b&&!b.matches('.q-btn,.q-more,.lucky,#weekly,#qBack,#start'))SFX.tick();});
+$('menu').addEventListener('pointerdown',e=>{const b=e.target.closest?.('button');if(b&&!b.matches('.q-btn,.m-tab,.m-tile,.m-hero,.lucky,#weekly,#qBack,#start'))SFX.tick();});
 // R70: Easter Egg - fuenfmal schnell auf den Titel tippen oeffnet den SOUND TEST (alle Chiptune-Stuecke und Klaenge)
-const SONG_TITLES={menu8:'Wiesn-Ouvertüre',alm:'Almwiesen-Galopp',canyon:'Wüstenritt',neon:'Leuchtpilz-Beat',lobby:'Festzelt-Boogie',polka:'Maßkrug-Polka',gothic8:'Kerzen im Nordturm',space:'Sturzflug',beach:'Lagunen-Calypso',ice:'Walzer auf dem Eis',dome:'Choral der Wächter',choco:'Schokoladen-Swing',lava:'Magma-Galopp',kirmes:'Rummelwalzer'};
+const SONG_TITLES={menu8:'Zipflhosn-Marsch',alm:'Almwiesen-Galopp',canyon:'Wüstenritt',neon:'Leuchtpilz-Beat',lobby:'Festzelt-Boogie',polka:'Maßkrug-Polka',gothic8:'Kerzen im Nordturm',space:'Sturzflug',beach:'Lagunen-Calypso',ice:'Walzer auf dem Eis',dome:'Choral der Wächter',choco:'Schokoladen-Swing',lava:'Magma-Galopp',kirmes:'Rummelwalzer'};
 let titleTaps=[];
 function soundTest(){let box=$('soundTest');if(!box){box=document.createElement('section');box.id='soundTest';box.className='modal';box.hidden=true;document.body.append(box);}
  const bgms=Object.keys(SONG_TITLES).filter(k=>k==='menu8'||BGM_SRC[k]),sfx=['coin','item','lap','mt1','mt2','mt3','boost','trick','ring','levelup','unlock','star','crown','bonus','throw','fake','fakepop','spiky','crush','spin','flat','unflat','win','lose','moo','whistle','bell','glock','horn0','horn1','horn2','horn3','horn4'];
- box.innerHTML=`<div class="st-card"><h2>SOUND TEST</h2><p class="st-sub">Alle Stücke und Klänge – eigene Chiptune-Kompositionen</p><h3>♪ MUSIK</h3><ol class="st-list">${bgms.map((k,i)=>`<li><button type="button" data-bgm="${k}">${String(i+1).padStart(2,'0')}</button><span>${SONG_TITLES[k]}</span></li>`).join('')}</ol>
+ box.innerHTML=`<div class="st-card"><h2>SOUND TEST</h2><p class="st-sub">Alle Stücke und Klänge – eigene Kompositionen</p><h3>♪ MUSIK</h3><ol class="st-list">${bgms.map((k,i)=>`<li><button type="button" data-bgm="${k}">${String(i+1).padStart(2,'0')}</button><span>${SONG_TITLES[k]}</span></li>`).join('')}</ol>
   <h3>✦ KLÄNGE</h3><div class="st-sfx">${sfx.map((k,i)=>`<button type="button" data-sfx="${k}">${String(i+1).padStart(2,'0')} ${k.toUpperCase()}</button>`).join('')}</div><button type="button" class="st-close">ENDE</button></div>`;
  box.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{audioInit();if(!soundOn)setSound();const k=b.dataset.bgm==='menu8'?'menu':b.dataset.bgm;bgm.current=null;playBgm(k);box.querySelectorAll('[data-bgm]').forEach(x=>x.classList.toggle('on',x===b));});
  box.querySelectorAll('[data-sfx]').forEach(b=>b.onclick=()=>{audioInit();playClip('s_c_'+b.dataset.sfx,sfxGain,.9);});
@@ -5265,9 +5290,8 @@ function soundTest(){let box=$('soundTest');if(!box){box=document.createElement(
 document.querySelector('.menu-title')?.addEventListener('click',()=>{const t=performance.now();titleTaps=[...titleTaps.filter(x=>t-x<2500),t];if(titleTaps.length>=5){titleTaps=[];SFX.select();soundTest();}});
 $('qOnline').onclick=()=>{SFX.select();pickMode('online');syncModeUi();$('start').click();};
 $('qRace').onclick=()=>{if(courseAt(selected)?.openWorld)selected=0;pickMode('single');gp=newGp(false);start();};
-$('qMore').onclick=()=>{SFX.select();menuSimple(false);$('menu').scrollTop=0;};
 $('qBack').onclick=()=>{SFX.select();menuSimple(true);};
-menuSimple(TEST?false:!store.get('menuFull',false));
+menuSimple(!TEST);
 // R68: Pixel-Siegerkarte zum Teilen (Bild mit Platz, Strecke, Zeit, Pixel-Brezn und Link) - teilt per Share-Menue oder laedt herunter
 let lastResult=null;
 function shareCard(R){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d'),F="'Rubik','Baloo 2','Trebuchet MS',Arial,sans-serif";
@@ -5593,7 +5617,7 @@ function padFocusables(root){return [...root.querySelectorAll('button,input,sele
 function padMark(el){if(pad.focusEl&&pad.focusEl!==el)pad.focusEl.classList.remove('padf');pad.focusEl=el||null;if(!el)return;el.classList.add('padf');try{el.focus({preventScroll:true});}catch(e){}el.scrollIntoView?.({block:'center',inline:'nearest'});}
 function padPress(el){if(!el)return;if(el.tagName==='SELECT'){const n=el.options.length;if(n){el.selectedIndex=(el.selectedIndex+1)%n;el.dispatchEvent(new Event('change',{bubbles:true}));}return;}if(el.tagName==='INPUT'){el.focus();return;}el.click();}
 function padNavStep(root,dir){const els=padFocusables(root);if(!els.length)return;const cur=pad.focusEl&&els.includes(pad.focusEl)?pad.focusEl:null;
- if(!cur){const st=root.id==='menu'?(document.body.classList.contains('menu-simple')?$('qOnline'):$('start')):els.find(e=>e.tagName==='BUTTON');padMark(els.includes(st)?st:els[0]);SFX.tick();return;}
+ if(!cur){const st=root.id==='menu'?(document.body.classList.contains('menu-simple')?$('qRace'):$('start')):els.find(e=>e.tagName==='BUTTON');padMark(els.includes(st)?st:els[0]);SFX.tick();return;}
  const rects=els.map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};}),i=navPick(rects[els.indexOf(cur)],rects,dir);if(i>=0){padMark(els[i]);SFX.tick();}}
 function padModal(){for(const id of padModalIds){const m=$(id);if(m&&!m.hidden)return m;}return null;}
 // R88 (Nutzerbericht Xbox): Haupt-Knopf je Fenster - beim Oeffnen direkt fokussieren, A ohne Auswahl klickt ihn.
@@ -5603,10 +5627,11 @@ const PAD_GO={result:['again'],ceremony:['cerAgain'],pausePanel:['resume'],achPa
 function padPrimary(m){for(const id of PAD_GO[m?.id]||[]){const el=$(id);if(el&&!el.disabled&&el.getClientRects().length&&!el.closest('[hidden]'))return el;}return padFocusables(m).find(e=>e.tagName==='BUTTON')||null;}
 function padButtons(m){return [...m.querySelectorAll('button')].filter(b=>!b.hidden&&b.offsetParent!==null&&!b.disabled);}
 function padFocus(m,d){const bs=padButtons(m);if(!bs.length)return;const i=bs.indexOf(document.activeElement),n=i<0?(d>0?0:bs.length-1):cycle(i,d,bs.length);bs[n].focus({preventScroll:true});bs[n].scrollIntoView?.({block:'nearest'});}
-function padMenu(a){const md=[...document.querySelectorAll('#modes .mode')];
- if(a==='lb'||a==='rb'){const i=Math.max(0,md.findIndex(b=>b.dataset.mode===mode));md[cycle(i,a==='rb'?1:-1,md.length)]?.click();SFX.tick();}
- else if(a==='a'){const el=pad.focusEl;if(el&&$('menu').contains(el)&&padFocusables($('menu')).includes(el))padPress(el);else $('start').click();}
- else if(a==='start')$('start').click();else if(a==='y')$('achBtn')?.click();else if(a==='x'){crtSet(!crtOn);toast(crtOn?'📺 Röhren-Look an':'Röhren-Look aus',1);}}
+function padMenu(a){const home=menuTabNow==='home',go=home?$('qRace'):$('start');   // R97: LB/RB blaettert durch die Themen, B geht zum Start
+ if(a==='lb'||a==='rb'){const ks=MENU_TABS.map(t=>t[0]),i=ks.indexOf(menuTabNow);menuTab(home?ks[a==='rb'?0:ks.length-1]:ks[cycle(i,a==='rb'?1:-1,ks.length)]);SFX.tick();}
+ else if(a==='b'){if(!home){SFX.select();menuTab('home');}}
+ else if(a==='a'){const el=pad.focusEl;if(el&&$('menu').contains(el)&&padFocusables($('menu')).includes(el))padPress(el);else go.click();}
+ else if(a==='start')go.click();else if(a==='y')$('achBtn')?.click();else if(a==='x'){crtSet(!crtOn);toast(crtOn?'📺 Röhren-Look an':'Röhren-Look aus',1);}}
 function padAction(a,now){const m=padModal();
  if(m){if(m!==pad.modal){pad.modal=m;pad.modalT=now;
    if(padHints){const p=padPrimary(m);if(p)padMark(p);}}   // Fenster offen -> Haupt-Knopf steht im Fokus (R88)

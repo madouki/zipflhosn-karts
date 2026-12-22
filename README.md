@@ -6,6 +6,15 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 97 (22.12.2026): Einfaches Menü, neue Wiesn-Figuren, echte Instrumente
+
+- **Menü** (`buildMenuTabs`, `menuTab` in `game.js`, Block „R97" in `style.css`): Startbildschirm mit großem Fahrer, zwei Hauptknöpfen und vier Kacheln. Strecken, Garage, Bonus und Optionen zeigen je nur ihr Thema. Ersetzt „einfaches" und „volles" Menü. Controller: LB/RB blättert, B geht zurück.
+- **Garage**: große Vorschau, vier Wertebalken (Tempo, Antritt, Grip, Lenkung aus `DRIVERS`), Porträts passen sich der Figurgröße an.
+- **Fahrer** (`art/r97/create_drivers.py`, Blender): Sepp, Vroni, Lebi und Finster neu modelliert, dazu Leicht-Fassungen in `assets/lo`. Die Schaumkrone am Fass-Kart ist flacher, sie verdeckte das Gesicht.
+- **Musik** (`art/r97/band.py`): alle Streckenstücke neu arrangiert für Akkordeon, Tuba, Trompeten, Klarinetten und mehr. Melodien wie bisher aus `art/r61/chiptune.mjs`.
+- **Titelmusik „Zipflhosn-Marsch"** (`art/r97/blasmusik.py`): neue, eigene Bierzelt-Marschpolka für Blaskapelle.
+- **Klangquelle**: FluidR3_GM SoundFont von Frank Wen (MIT-Lizenz), gespielt mit FluidSynth.
+
 ## Runde 96 (22.12.2026): Menü neu geordnet, Hügel mit Charakter, Schriften im Projekt
 
 - **Volles Menü** (Desktop, Tablet, Handy quer): eine gemeinsame Ordnung – Titel, Modi, Strecken, Klasse neben „Los geht's", Garage, Karten. Vorher liefen Texte aus den Modus-Knöpfen, „Einfaches Menü" lag auf dem Titel, Karosserien ragten aus dem Fenster, und quer am Handy erzeugten Tour/Wochen-Cup ohne Rasterplatz Phantom-Spalten (Streckenkacheln 13 px breit). Der doppelte Online-Knopf neben dem Titel entfällt dort, „Online" ist der erste Modus.
