@@ -1,3 +1,6 @@
+/* R96: Schriften liegen im Projekt (SIL OFL) statt bei Google - schneller, offline und ohne Fremdabruf */
+@font-face{font-family:'Rubik';font-style:italic;font-weight:300 900;font-display:swap;src:url(assets/fonts/rubik-latin-wght-italic.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(assets/fonts/baloo-2-latin-wght-normal.woff2) format('woff2')}
 :root{font-family:'Trebuchet MS',Arial,sans-serif;color:#fff7e9;--cream:#fff7e9;--yellow:#ffe16a;--green:#204b39}
 *{box-sizing:border-box}
 /* Handy drehen (R45): keine Schriftvergroesserung im Querformat, nichts darf die Seite breiter machen als den Schirm,
@@ -1855,3 +1858,77 @@ body:not(.racing) #trackLoading i{width:12px;height:12px;border-width:2px}
 /* R82: dezente Tempo-Vignette - Raender dunkeln bei hohem Tempo leicht ab */
 #speedVin{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s linear;background:radial-gradient(ellipse at center,transparent 52%,rgba(12,16,38,.55) 100%);z-index:3}
 #hud[hidden]~#speedVin{opacity:0!important}
+
+/* ===== R96: volles Menue neu geordnet (Desktop, Tablet, Handy quer) =====
+   Vorher: Texte liefen aus den Modus-Knoepfen, "Einfaches Menue" lag auf dem Titel, Karosserien und Grafik ragten aus dem
+   Fenster, Start lag unter der Falte; quer am Handy erzeugten Tour/Wochen-Cup ohne Rasterplatz Phantom-Spalten (Kacheln 13 px).
+   Jetzt eine gemeinsame Ordnung: Titel, Modi, Strecken, Klasse + Start, Garage, Karten - Start ist immer sofort zu sehen. */
+body #menu .menu-picks .pick,body #menu .menu-picks{min-width:0}
+body #menu .kstyle{flex-wrap:wrap}
+@media (min-width:761px),(pointer:coarse) and (orientation:landscape){
+ body:not(.menu-simple) #menu .menu-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;align-content:start;
+  grid-template-areas:"brand back" "modes modes" "cups cups" "tracks tracks" "classes start" "picks picks" "tour tour" "daily wcup" "weekly weekly" "season season" "meta meta";gap:11px 14px;
+  width:min(800px,calc(100vw - 48px));overflow-x:hidden;overflow-y:auto}
+ body:not(.menu-simple) #menu .menu-brand{grid-column:1/-1;grid-row:1;padding-right:172px;margin:0;min-width:0}
+ body:not(.menu-simple) #menu .q-back{position:static;grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0 4px 0 0;padding:9px 15px;font-size:13.5px;white-space:nowrap}
+ body:not(.menu-simple) #menu .menu-brand .online-btn{display:none}
+ body:not(.menu-simple) .menu-title{font-size:clamp(30px,3.4vw,42px);white-space:nowrap;-webkit-text-stroke-width:7px}
+ body:not(.menu-simple) .menu-title em{display:inline}
+ body:not(.menu-simple) #menu #cups{grid-area:cups;margin:0}
+ body:not(.menu-simple) #menu #weekly{grid-area:weekly}body:not(.menu-simple) #menu #season{grid-area:season}
+ body:not(.menu-simple) #menu .seg{align-self:stretch}
+ body:not(.menu-simple) #menu .seg button{padding:9px 6px}
+ body:not(.menu-simple) #menu .seg button b{font-size:14.5px;white-space:nowrap}
+ body:not(.menu-simple) #menu #classes .mirror-btn{padding:6px 10px}
+ body:not(.menu-simple) #menu #start{margin:0;align-self:stretch;padding:9px 24px}
+ body:not(.menu-simple) #menu #tracks .track{grid-column:span 2}
+ body:not(.menu-simple) #menu #tracks{grid-auto-rows:clamp(74px,11vh,104px)}
+ body:not(.menu-simple) #menu .menu-picks{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px}
+ body:not(.menu-simple) #menu .menu-picks .pick:first-child{grid-row:1/span 3}
+ body:not(.menu-simple) #menu .menu-picks .pick:nth-child(n+2){grid-column:2}
+ body:not(.menu-simple) #menu .gfx-pick{flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px}
+ body:not(.menu-simple) #menu .gfx-pick>small{flex:0 0 auto;margin-right:calc(100% - 90px)}
+ body:not(.menu-simple) #menu .gfx-pick #gfx{flex:1 0 100%}
+ body:not(.menu-simple) #menu #crtBtn,body:not(.menu-simple) #menu #bitBtn,body:not(.menu-simple) #menu #dcBtn{flex:1 1 auto;width:auto;margin:0;white-space:nowrap;font-size:12px;padding:6px 9px}
+}
+@media (min-width:761px) and (max-height:760px){
+ body:not(.menu-simple) #menu .menu-panel{gap:9px 12px}
+ body:not(.menu-simple) #menu #garage{width:180px}
+ body:not(.menu-simple) #menu #tracks .track b{bottom:9px}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ body:not(.menu-simple) #menu .menu-panel{width:100%;max-width:820px;margin:0 auto;max-height:100%;padding:11px 14px 14px;gap:7px 10px}
+ body:not(.menu-simple) .menu-title{font-size:clamp(20px,3.3vw,28px);-webkit-text-stroke-width:5px}
+ body:not(.menu-simple) #menu .menu-brand{padding-right:140px}
+ body:not(.menu-simple) #menu .q-back{padding:8px 12px;font-size:12.5px}
+ body:not(.menu-simple) #menu .seg button{padding:7px 3px}
+ body:not(.menu-simple) #menu .seg button b{font-size:13px}
+ body:not(.menu-simple) #menu #tracks{grid-auto-rows:clamp(62px,19vh,84px);height:auto;overflow:visible;margin:0 -4px}
+ body:not(.menu-simple) #menu #start{padding:6px 18px}
+ body:not(.menu-simple) #menu #start b{font-size:20px}
+ body:not(.menu-simple) #menu .menu-picks{align-self:start;padding:10px 12px;gap:10px 14px}
+ body:not(.menu-simple) #menu #drivers button{width:38px;height:38px;border-radius:12px}
+ body:not(.menu-simple) #menu #drivers{gap:6px}
+ body:not(.menu-simple) #menu #colors{display:flex;flex-wrap:wrap;gap:7px}
+ body:not(.menu-simple) #menu #colors .swatch{width:28px;height:28px}
+ body:not(.menu-simple) #menu #assist button,body:not(.menu-simple) #menu #gfx button{padding:7px 11px;font-size:12.5px}
+ body:not(.menu-simple) #menu #daily,body:not(.menu-simple) #menu #wcup,body:not(.menu-simple) #menu #tourBtn{padding:7px 10px}
+ body:not(.menu-simple) #menu .menu-meta{align-self:start;flex-wrap:wrap}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-width:760px){
+ body:not(.menu-simple) #menu .seg button b{font-size:11.5px}
+ body:not(.menu-simple) #menu #tracks .track{grid-column:span 2}
+ body:not(.menu-simple) #menu #tracks .track b{font-size:10.5px}
+}
+/* R96: Item-Feld - Bild passte nicht ins kompakte Feld (74 px in 78 px, unten abgeschnitten); das Aufblitzen liess innen ein dunkles Quadrat stehen */
+body.hudmin #item{display:grid;place-items:center;padding:0}
+body.hudmin #item #itemIcon{width:60px;height:60px;margin:0}
+body.hudmin #item .it-rays{top:50%}
+#item::after{background:#fff}
+@keyframes itflash{0%{opacity:.85}100%{opacity:0}}
+/* R96: Meldungen rutschen ueber die Streckenzeile, solange sie beim Start steht (lagen auf niedrigen Bildschirmen uebereinander) */
+body:has(#stage.in) #toast{bottom:calc(max(14%,7% + 62px) + env(safe-area-inset-bottom,0px))!important}
+body:has(#stage.in) #message.quiet{bottom:calc(max(19%,7% + 92px) + env(safe-area-inset-bottom,0px))}
+@media (pointer:coarse) and (orientation:landscape){body:has(#stage.in) #toast{bottom:calc(9% + 58px + env(safe-area-inset-bottom,0px))!important}body:has(#stage.in) #message.quiet{bottom:calc(9% + 86px + env(safe-area-inset-bottom,0px))}}
+/* R96: Meldungen im Menue und Ergebnis auf dunkler Pille - hellgruene Schrift lag dort auf hellem Grund */
+body:not(.racing) #toast.show{background:#15133ae8!important;padding:8px 18px!important;border-radius:999px;text-shadow:none!important}

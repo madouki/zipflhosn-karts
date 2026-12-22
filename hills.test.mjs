@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {hillFactor,hillColor,hillSpots} from './hills.mjs';
+const dirs=[];for(let i=0;i<40;i++)for(let j=0;j<=10;j++){const a=i/40*Math.PI*2,y=j/10,f=Math.sqrt(1-y*y);dirs.push([Math.cos(a)*f,y,Math.sin(a)*f]);}
+test('Huegel bleiben innerhalb der alten Kugel und sind wirklich gewellt',()=>{for(let s=0;s<16;s++){const v=dirs.map(d=>hillFactor(...d,s));assert.ok(Math.max(...v)<=1&&Math.min(...v)>=.84);assert.ok(Math.max(...v)-Math.min(...v)>.05);}});
+test('Naht der Kugel ist geschlossen',()=>{const e=1e-7;for(const y of [0,.4,.8]){const f=Math.sqrt(1-y*y);assert.ok(Math.abs(hillFactor(-f,y,e,3)-hillFactor(-f,y,-e,3))<1e-4);for(const k of ['forest','choco','beach'])hillColor([.1,.3,.1],k,-f,y,e,3).forEach((c,i)=>assert.ok(Math.abs(c-hillColor([.1,.3,.1],k,-f,y,-e,3)[i])<1e-3));}});
+test('Farben sind gueltig, Schoko traegt oben Guss, Strand unten Sand',()=>{for(const k of ['forest','fair','night','haunted','fortress','beach','choco'])for(const d of dirs)hillColor([.05,.3,.1],k,...d,2).forEach(c=>assert.ok(c>=0&&c<=1.2));
+ assert.ok(hillColor([.1,.03,.01],'choco',0,1,0)[1]>.6);assert.ok(hillColor([.1,.03,.01],'choco',1,0,0)[1]<.1);assert.ok(hillColor([.05,.3,.1],'beach',1,0,0)[0]>.7);});
+test('Baumplaetze liegen auf der Kuppe und zur Strecke hin',()=>{let i=0;const p=hillSpots(50,0,()=>((++i*.618)%1));for(const [x,y,z] of p){assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-9);assert.ok(y>.2&&y<.86);assert.ok(Math.abs(Math.atan2(z,x))<Math.PI*.63);}});

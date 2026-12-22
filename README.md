@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madd1in.github.io/wiesnkart/ (die alte Adresse leitet weiter)
 
+## Runde 96 (22.12.2026): Menü neu geordnet, Hügel mit Charakter, Schriften im Projekt
+
+- **Volles Menü** (Desktop, Tablet, Handy quer): eine gemeinsame Ordnung – Titel, Modi, Strecken, Klasse neben „Los geht's", Garage, Karten. Vorher liefen Texte aus den Modus-Knöpfen, „Einfaches Menü" lag auf dem Titel, Karosserien ragten aus dem Fenster, und quer am Handy erzeugten Tour/Wochen-Cup ohne Rasterplatz Phantom-Spalten (Streckenkacheln 13 px breit). Der doppelte Online-Knopf neben dem Titel entfällt dort, „Online" ist der erste Modus.
+- **Horizont-Hügel** (`hills.mjs`, Tests; `buildHills`): gewellte Kuppen statt glatter Halbkugeln – Almwiese mit Wäldchen (Pilz-Promenade, Magnet-Kirmes, Wiesnland), Zuckerguss auf den Schoko-Bergen, Sandfuß in der Bucht, Dunst bei Nacht. Nie größer als die alten Kugeln; die übrige Deko steht unverändert.
+- **Schriften** (`assets/fonts`, SIL OFL): Rubik und Baloo 2 kommen aus dem Projekt statt von Google. Der Streckenbau wartet kurz darauf (höchstens 2,5 s), Schilder und Startbogen tragen damit die richtige Schrift.
+- **Item-Feld**: Bild passt ins kompakte Feld, das Aufblitzen hinterlässt kein dunkles Quadrat mehr.
+- **Meldungen**: rutschen beim Start über die Streckenzeile und liegen im Menü auf einer dunklen Pille.
+
 ## Runde 95 (04.10.2026): Wiesn-Saison – vier Wochen, zehn Stufen, alles frei
 
 **Saison-Pass „Wiesn-Saison"** (Nutzeridee; `seasonKey`/`seasonLevel`/`SEASON_REWARDS` in `progress.mjs`, Tests): Vier Kalenderwochen bilden eine Saison (aus der ISO-Woche gerechnet, gerade läuft **2026-S10**) — alles, was XP gibt, zählt automatisch mit: Rennen, Tagesaufgabe, Wochenziele, Glücksbrezn, Einstiegs-Tour. Zehn Stufen (Aufstieg braucht 210 bis 690 Saison-XP, insgesamt rund 4 300 für Stufe 10 — etwa ein paar Rennen pro Tag), auf jeder geraden Stufe gibt es eine Belohnung, alles kosmetisch und kostenlos:
