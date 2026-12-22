@@ -235,7 +235,7 @@ const PILZLAND={name:'Kotzhügel Fight',icon:'🎡',kind:'Open World · Arena-Ka
  loopc:[[9.05,16,1,1],[13.9,13,3,-1,'curve']],agrav:[[4.15,4.95,'wallrun',90],[8.1,8.75,'tour',1]],halfpipe:[[3.74,120],[13.28,120]],
  hills:[[3.6,5,.01],[9.9,4,.01],[14.8,5,.01]],ramps:[[3.4,0,9],[10.3,0,8]],
  boost:[.3,4.0,8.4,13.2,15.4],boxes:[.6,3.8,5.3,9.5,12.6,14.9,17.5],stands:[[.08,18]],pads:[[3.9,-4],[13.3,4]],
- portals:[[.95,0],[3.15,1],[5.35,2],[8.0,3],[10.55,4],[12.75,5],[15.25,6],[9.65,7],[12.3,8],[17.6,9],[1.32,10]],
+ portals:[[.95,0],[3.15,1],[5.35,2],[8.0,3],[10.55,4],[12.75,5],[15.25,6],[9.65,7],[12.3,8],[17.6,9],[1.32,10],[14.75,11]],
  // R60 Herausforderungen: [Art, cp (oder Schanzen-Index), cp Ende, Name]
  challenges:[['trap',1.2,0,'Festwiese'],['trap',9.85,0,'Pilzberg'],['trap',15.55,0,'Seeufer'],['zone',7.42,7.95,'Almstraße'],['zone',12.2,12.72,'Uferweg',[95,108,121]],
   ['drift',5.0,5.75,'Kurvenhang'],['drift',14.3,14.9,'Schlangenlinie'],['jump',0,0,'Pilzschanze',[18,26,34]],['jump',1,0,'Talsprung',[26,36,45]]],
@@ -1940,7 +1940,8 @@ function owPart(name){const src=P.ow;if(!src)return null;let hit=null;src.traver
 function labelPlane(text,sub,col,w=16,h=3.6){const tex=canvasTex(512,116,(q,W,H)=>{q.fillStyle='#15133a';q.beginPath();q.roundRect(4,4,W-8,H-8,26);q.fill();q.fillStyle=col;q.beginPath();q.roundRect(12,12,W-24,H-24,20);q.fill();
   q.font='italic 900 50px Rubik, "Baloo 2", sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=10;q.strokeStyle='#15133a';q.strokeText(text,W/2,H/2-(sub?12:0));q.fillStyle='#fff';q.fillText(text,W/2,H/2-(sub?12:0));
   if(sub){q.font='800 24px "Baloo 2", sans-serif';q.fillStyle='#15133a';q.fillText(sub,W/2,H-24);}});
- return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide}));}
+ // R97: zwei Seiten statt DoubleSide - von hinten (Fahrtrichtung!) stand die Schrift spiegelverkehrt
+ const geo=new T.PlaneGeometry(w,h),m=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true})),b=new T.Mesh(geo,m.material);b.rotation.y=Math.PI;m.add(b);return m;}
 function buildOW(){const fx={switches:[],portals:[],slaloms:[],ringMs:[],coins:null,coinParts:[],active:null,done:store.get('owDone',[]),total:0,msg:''};
  // Portale: Torbogen in der Farbe der Zielstrecke, Namensschild obendrauf
  for(const [cp,ti] of course.portals||[]){const d=cpDist(cp),s0=sample(d,0),tc=courses[ti],th=THEMES[tc.theme],col=th.caps?th.caps[0]:0xffd21f,g=new T.Group();g.position.copy(s0.p);g.rotation.y=s0.angle;world.add(g);
@@ -5350,7 +5351,7 @@ $('wcup').onclick=()=>{const wc=weekCup(weekKey());SFX.select();pickMode('gp');d
 wcRefresh();
 // ---------- R97: Menue mit einem Startbildschirm und vier Themen (Nutzerwunsch: weniger Komplexitaet)
 // Start: Fahrer gross im Bild, zwei Hauptknoepfe, vier Kacheln. Jede Kachel zeigt nur ihr Thema - statt einer langen Seite mit allem.
-const MENU_TABS=[['race','🏁','Strecken & Cups'],['garage','🔧','Garage'],['prize','🎁','Bonus'],['opt','⚙️','Optionen']];
+const MENU_TABS=[['race','🏁','Strecken'],['garage','🔧','Garage'],['prize','🎁','Bonus'],['opt','⚙️','Optionen']];
 let menuTabNow='home';
 (function buildMenuTabs(){const panel=document.querySelector('.menu-panel'),q=s=>document.querySelector(s),el=(tag,cls,html='')=>{const e=document.createElement(tag);if(cls)e.className=cls;e.innerHTML=html;return e;};
  const pane=(k,...kids)=>{const d=el('div','mpane');d.dataset.pane=k;d.append(...kids.filter(Boolean));panel.append(d);return d;};
@@ -5360,7 +5361,7 @@ let menuTabNow='home';
  const hero=el('button','m-hero','<span class="m-rays"></span><canvas id="heroImg"></canvas><span class="m-plate"><b id="heroName"></b><small id="heroKart"></small></span>');hero.type='button';hero.id='heroBtn';hero.setAttribute('aria-label','Fahrer und Kart wählen');hero.onclick=()=>{SFX.select();menuTab('garage');};
  const tiles=el('div','m-tiles');for(const [k,i,n] of MENU_TABS.slice(0,2)){const b=el('button','m-tile',`<i>${i}</i><b>${n}</b>`);b.type='button';b.dataset.tab=k;b.onclick=()=>{SFX.select();menuTab(k);};tiles.append(b);}
  const corner=el('div','m-corner');for(const [k,i,n] of MENU_TABS.slice(2)){const b=el('button','m-icon',`<i>${i}</i>`);b.type='button';b.dataset.tab=k;b.setAttribute('aria-label',n);b.title=n;b.onclick=()=>{SFX.select();menuTab(k);};corner.append(b);}panel.append(corner);
- const col=el('div','m-main');col.append($('qRace'),$('qOnline'),tiles);$('quick').prepend(hero,col);$('qMore').hidden=true;
+ const col=el('div','m-main');col.append($('qRace'),$('qOnline'),tiles);const ow=el('button','m-tile m-world','<i>🎡</i><b>Wiesnland<small>Offene Welt</small></b>');ow.type='button';ow.onclick=()=>{SFX.select();pickMode('roam');gp=newGp(false);start();};tiles.prepend(ow);$('quick').prepend(hero,col);$('qMore').hidden=true;
  q('#qRace b').textContent="Los geht's!";
  const go=el('div','m-go');go.append($('classes'),$('start'));pane('race',$('modes'),$('tracks'),go);
  const picks=[...document.querySelectorAll('.menu-picks .pick')],box=q('.menu-picks');const st=el('div','d-stats');st.id='dStats';$('garage').after(st);box.append(picks[0],picks[1]);const tr=q('.top-row');if(tr)picks[1].append(tr);pane('garage',box);

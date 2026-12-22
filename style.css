@@ -2045,3 +2045,8 @@ html body #menu #tracks .track.outcup{display:none!important}
 html body #menu #tracks.many .track b{font-size:17px}
 @media (max-width:700px) and (orientation:portrait){html body #menu #tracks{gap:10px}html body #menu #tracks .cup{flex-direction:column;gap:2px;height:66px}html body #menu #tracks .cup b{font-size:12.5px}html body #menu #tracks .cup i{font-size:26px}html body #menu #tracks.many .track{grid-column:span 6!important;height:clamp(96px,15vh,130px)}html body #menu #tracks .cup[data-cup=alle]{flex-direction:row}}
 @media (max-height:560px) and (orientation:landscape){html body #menu #tracks{gap:8px}html body #menu #tracks .cup{height:42px}html body #menu #tracks .cup b{font-size:14px}html body #menu #tracks .cup i{font-size:22px}html body #menu #tracks.many .track{height:clamp(66px,23vh,110px)}html body #menu #tracks.many .track b{font-size:14px}}
+/* Offene Welt gehoert auf den Startbildschirm */
+.m-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.m-tile{gap:7px;padding:4px}
+.m-tile b{font-size:clamp(12px,1.45vw,15px)}.m-tile b small{display:block;margin-top:3px;font:800 10.5px/1 var(--wk-font);opacity:.92}
+.m-world{background:linear-gradient(180deg,#59d36a,#1f9a4b);color:#fff}.m-world b{text-shadow:0 2px 0 #0d5a2a}
+@media (max-width:700px) and (orientation:portrait){.m-tile{flex-direction:column;gap:3px;height:74px}.m-tile b{font-size:12px;text-align:center}.m-tile b small{font-size:9.5px;margin-top:2px}}

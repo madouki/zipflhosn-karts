@@ -8,7 +8,7 @@ Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mu
 
 ## Runde 97 (22.12.2026): Einfaches Menü, neue Wiesn-Figuren, echte Instrumente
 
-- **Menü** (`buildMenuTabs`, `menuTab` in `game.js`, Block „R97" in `style.css`): Startbildschirm mit winkendem Fahrer, zwei Hauptknöpfen, zwei Kacheln (Strecken & Cups, Garage) und zwei Symbolen (Bonus, Optionen). Jedes Thema hat eine eigene Seite. Ersetzt „einfaches" und „volles" Menü. Controller: LB/RB blättert, B geht zurück.
+- **Menü** (`buildMenuTabs`, `menuTab` in `game.js`, Block „R97" in `style.css`): Startbildschirm mit winkendem Fahrer, zwei Hauptknöpfen, drei Kacheln (Wiesnland, Strecken, Garage) und zwei Symbolen (Bonus, Optionen). Jedes Thema hat eine eigene Seite. Ersetzt „einfaches" und „volles" Menü. Controller: LB/RB blättert, B geht zurück.
 - **Garage**: große Vorschau, vier Wertebalken (Tempo, Antritt, Grip, Lenkung aus `DRIVERS`), Porträts passen sich der Figurgröße an.
 - **Fahrer** (`art/r97/create_drivers.py`, Blender): Sepp, Vroni, Lebi und Finster neu modelliert, dazu Leicht-Fassungen in `assets/lo`. Die Schaumkrone am Fass-Kart ist flacher, sie verdeckte das Gesicht.
 - **Musik** (`art/r97/band.py`): alle Streckenstücke neu arrangiert für Akkordeon, Tuba, Trompeten, Klarinetten und mehr. Melodien wie bisher aus `art/r61/chiptune.mjs`.
