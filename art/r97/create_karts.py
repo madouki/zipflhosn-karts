@@ -25,7 +25,7 @@ class Hull:
                 f.append(I)
         f.append(tuple(range(seg))); f.append(tuple(n * seg + j for j in range(seg))); clean(mesh(v, f, m))
     def top(s, x, z):
-        S = min(s.S, key=lambda q: abs(q[0] - z)); _, y0, y1, hw, e = S; return (y0 + y1) / 2 + (y1 - y0) / 2 * max(0, 1 - min(1, abs(x) / hw) ** e) ** (1 / e)
+        i = next((k for k in range(len(s.S) - 1) if s.S[k][0] >= z >= s.S[k + 1][0]), 0 if z > s.S[0][0] else len(s.S) - 2); A, B = s.S[i], s.S[i + 1]; u = max(0, min(1, (A[0] - z) / (A[0] - B[0]))); _, y0, y1, hw, e = [a + (b - a) * u for a, b in zip(A, B)]; return (y0 + y1) / 2 + (y1 - y0) / 2 * max(0, 1 - min(1, abs(x) / hw) ** e) ** (1 / e)
 def cockpit(h, zc, hx, hz, rim='Seat', depth=.4):
     P = [(math.cos(a) * hx, h.top(math.cos(a) * hx, zc + math.sin(a) * hz) + .02, zc + math.sin(a) * hz) for a in [2 * math.pi * k / 28 for k in range(29)]]
     tube(rim, P, .075, 8, 1, False); y = min(p[1] for p in P); lathe('Dark', [(.99, y + .06), (.95, y - .1), (.8, y - depth), (.0, y - depth)], (0, 0, zc), 28, (hx, hz), None)
@@ -52,6 +52,22 @@ def brezn(c, s, m='Brez', back=1):
     P = [(x, -y) for x, y in P]; tube(m, [(c[0] + x * s, c[1] + y * s, c[2] + back * .05 * math.sin(i * 1.9)) for i, (x, y) in enumerate(P)], [.05 * s * 1.3] + [.085 * s * 1.25] * 11 + [.05 * s * 1.3], 9, 5)
     for x, y in ((-.5, .05), (.5, .05), (0, -.22), (.3, .28), (-.3, .28)): ball('White', (c[0] + x * s, c[1] + y * s, c[2] + .09 * s * (1 if c[2] > 0 else -1)), (.03, .022, .02), 7, 5)
 def floor(w=1.5, l=3.5): box('Carbon', (0, .33, .05), (w, .1, l), None, .03); [tube('Rim', [(-1.0, .43, z), (1.0, .43, z)], .05, 8, 1) for z in (1, -.9)]
+def band(m, z, a0=0, a1=360, w=.075, th=.03, riv='Brass', nr=0):
+    """Flacher Fassreifen mit gefasten Kanten und Nieten."""
+    v = []; f = []; n = 36; P = [(-w, .0), (-w * .8, th), (w * .8, th), (w, 0)]
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n)
+        for d, h in P: q = rad(z + d) + .018 + h; v.append((math.cos(a) * q, YC + math.sin(a) * q, z + d))
+    for i in range(n):
+        for j in range(3): f.append((i * 4 + j, i * 4 + j + 1, (i + 1) * 4 + j + 1, (i + 1) * 4 + j))
+    clean(mesh(v, f, m))
+    for i in range(nr): a = math.radians(a0 + (a1 - a0) * (i + .5) / nr); q = rad(z) + .05; ball(riv, (math.cos(a) * q, YC + math.sin(a) * q, z), .024, 7, 5)
+def arm(m, x, z, y, xi, r=.028): # Halter/Querlenker vom Rumpf zum Kotfluegel bzw. Rad
+    for dz in (-.17, .17): tube(m, [(xi, y, z + dz * 1.7), (x, y + .02, z + dz * .4)], r, 7, 1)
+def plate(c, ry=0): # Nummernschild mit Raute
+    s = 1 if c[2] > 0 else -1; box('White', c, (.42, .17, .025), None, .02); x, y, z = c; z += s * .016; x0 = x
+    mesh([(x - .13 * s, y - .055, z), (x - .13 * s + .04, y, z), (x - .13 * s, y + .055, z), (x - .13 * s - .04, y, z)], [(0, 1, 2, 3)], 'RautBlue', False); mesh([(x - .13 * s, y - .055, z), (x - .13 * s - .04, y, z), (x - .13 * s, y + .055, z), (x - .13 * s + .04, y, z)], [(0, 1, 2, 3)], 'RautBlue', False)
+    for a, b in (((-.03, .045), (.05, .045)), ((.05, .045), (-.03, -.045)), ((-.03, -.045), (.05, -.045)), ((.1, .045), (.1, -.045)), ((.1, 0), (.16, .045)), ((.1, 0), (.16, -.045))): tube('Dark', [(x + (a[0] + (0 if s > 0 else .02)) * s, y + a[1], z), (x + (b[0] + (0 if s > 0 else .02)) * s, y + b[1], z)], .011, 5, 1)   # "ZK"
 OBJ = {}
 def finish(name):
     bpy.context.view_layer.update(); obs = [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in OBJ]; dg = bpy.context.evaluated_depsgraph_get()
@@ -78,8 +94,12 @@ for k in range(NS): # Dauben, jede einzeln gewoelbt
 def hoop(m, z, r, a0=0, a1=360, dz=.05): # Fassreifen als flaches Band
     for d in (-dz, 0, dz): tube(m, [(math.cos(math.radians(a)) * (rad(z + d) + .03), YC + math.sin(math.radians(a)) * (rad(z + d) + .03), z + d) for a in [a0 + (a1 - a0) * i / 30 for i in range(31)]], r, 6, 1, a1 - a0 < 360)
 arc = math.degrees(math.asin((CUT - .06 - YC) / .86))
-for z in (1.72, .82): hoop('BodyPaint', z, .042)
-for z in (-.45, -1.62): hoop('BodyPaint', z, .042, 180 - arc, 360 + arc)
+for z in (1.72, .82): band('BodyPaint', z, nr=0); band('Brass', z, w=.018, th=.038)
+for z in (-.45, -1.62): band('BodyPaint', z, 180 - arc, 360 + arc); band('Brass', z, 180 - arc, 360 + arc, w=.018, th=.038)
+for s in (-1, 1):
+    arm('Brass', s * .98, 1.0, .72, s * .72); arm('Brass', s * 1.02, -.9, .74, s * .74)
+    tube('Brass', [(s * .9, 1.18, .5), (s * .985, 1.2, .3), (s * .985, 1.2, -.2), (s * .985, 1.2, -.95), (s * .9, 1.18, -1.15)], .022, 7, 3)   # Handlauf
+    box('WoodL', (s * .98, .36, .05), (.26, .07, .95), None, .025); [box('Brass', (s * .98, .4, -.28 + k * .22), (.24, .012, .03), None, .004) for k in range(4)]   # Trittbrett
 R0 = rad(1.93) - .05 # Boeden: vorn mit Rautenschild und Zapfhahn
 lathe('WoodD', [(0, 0), (R0, 0), (R0, .05), (0, .05)], (0, YC, 1.86), 36, ro=(1.5708, 0, 0)); torus('WoodD', (0, YC, 1.97), R0 + .02, .045, (1.5708, 0, 0), 40, 8)
 for k in range(-3, 4): h = math.sqrt(max(.01, (R0 - .03) ** 2 - (k * .2) ** 2)); box('WoodL' if k % 2 else 'Wood', (k * .2, YC, 1.92), (.185, h * 2, .03), None, .008)
@@ -101,8 +121,8 @@ tube('Seat', [(math.cos(math.radians(a)) * (rad(.6) - .02), YC + math.sin(math.r
 v = [(math.cos(math.radians(a)) * (rad(-1.9) - .02), YC + math.sin(math.radians(a)) * (rad(-1.9) - .02), -1.86) for a in [180 - arc + (180 + 2 * arc) * i / 28 for i in range(29)]]
 o = mesh(v, [tuple(range(29))], 'WoodD', False); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .08; so.offset = 0
 for k in range(-3, 4): x = k * .2; h = math.sqrt(max(.01, (rad(-1.9) - .05) ** 2 - x * x)); box('Wood' if k % 2 else 'WoodL', (x, (CUT - .06 + YC - h) / 2, -1.915), (.185, CUT - .06 - YC + h, .03), None, .008)
-brezn((0, .82, -1.97), .5, back=-1)
-for s in (-1, 1): ball('TailLight', (s * .52, .98, -1.94), (.1, .1, .05), 14, 8); torus('Brass', (s * .52, .98, -1.95), .108, .022, (1.5708, 0, 0), 18, 6); exhaust(s * .36, .4, -1.85, .08, .32)
+lathe('White', [(0, 0), (.34, 0), (.34, .04), (0, .04)], (0, .82, -1.93), 30, (1, 1), (-1.5708, 0, 0)); torus('Brass', (0, .82, -1.96), .34, .03, (1.5708, 0, 0), 30, 7); brezn((0, .84, -2.0), .44, back=-1); plate((0, .42, -1.96))
+for s in (-1, 1): ball('TailLight', (s * .52, .98, -1.94), (.1, .1, .05), 14, 8); torus('Brass', (s * .52, .98, -1.95), .108, .022, (1.5708, 0, 0), 18, 6); exhaust(s * .46, .4, -1.8, .085, .34)
 for z, y in ((-1.2, .93), (-1.63, .93)): # Ladung: zwei kleine Fassl
     lathe('WoodL', [(0, -.5), (.17, -.5), (.225, 0), (.17, .5), (0, .5)], (0, y, z), 18, ro=(0, 0, 1.5708))
     for x, rr in ((-.32, .2), (.32, .2)): torus('Brass', (x, y, z), rr, .022, (0, 0, 1.5708), 22, 6)
@@ -135,17 +155,23 @@ for s in (-1, 1):
     ball('BodyPaint', (s * .8, .56, .05), (.24, .25, .72), 20, 12); ball('Dark', (s * .84, .6, .68), (.14, .15, .07), 14, 8); torus('Rim', (s * .84, .6, .7), .135, .018, (1.4, 0, 0), 20, 6) # Seitenkasten mit Lufteinlass
     for k in range(3): box('Dark', (s * .99, .62, -.28 + k * .16), (.06, .16, .05), (.5, 0, 0), .015)
     tube('KartLight', [(s * .28, .585, 1.9), (s * .42, .6, 1.8), (s * .53, .6, 1.62)], [.035, .045, .025], 8, 5); tube('Dark', [(s * .24, .55, 1.93), (s * .44, .56, 1.82), (s * .58, .56, 1.6)], .045, 7, 4)
-    fender('BodyPaint', s * 1.0, 1.0, .59, .2, 20, 160); fender('BodyPaint', s * 1.08, -.9, .66, .26, 12, 162)
+    fender('BodyPaint', s * 1.0, 1.0, .59, .2, 20, 160, trim='White'); fender('BodyPaint', s * 1.08, -.9, .66, .26, 12, 162, trim='White')
     box('Carbon', (s * .52, 1.12, -1.8), (.05, .5, .26), (-.3, 0, 0), .015); box('BodyPaint', (s * 1.0, 1.42, -1.9), (.05, .34, .56), None, .05); box('White', (s * 1.03, 1.42, -1.9), (.012, .1, .4), None, .01)
-    exhaust(s * .24, .6, -1.86, .09, .34); tube('TailLight', [(s * .2, .8, -1.95), (s * .45, .82, -1.86), (s * .62, .8, -1.7)], [.035, .045, .025], 8, 4)
+    arm('Rim', s * 1.0, 1.0, .5, s * .5, .03); arm('Rim', s * 1.02, -.9, .54, s * .72, .032); arm('Rim', s * 1.0, 1.0, .36, s * .5, .024)
+    tube('White', [(s * (.8 + .243 * math.sqrt(max(0, 1 - ((z - .05) / .72) ** 2 - .16))), .66, z) for z in [-.52 + i * .1 for i in range(12)]], .02, 6, 1)   # Streifen am Seitenkasten
+    ball('BodyPaint', (s * .74, 1.1, .36), (.1, .07, .06), 14, 8); ball('Glass', (s * .74, 1.1, .32), (.08, .052, .03), 12, 6); tube('Rim', [(s * .56, .96, .34), (s * .7, 1.07, .36)], .018, 6, 1)   # Spiegel
+    exhaust(s * .24, .6, -1.86, .09, .34); torus('Gold', (s * .24, .615, -2.17), .108, .016, (1.5, 0, 0), 18, 6); tube('TailLight', [(s * .2, .8, -1.95), (s * .45, .82, -1.86), (s * .62, .8, -1.7)], [.035, .045, .025], 8, 4)
     box('Carbon', (s * .62, .36, 2.02), (.62, .04, .34), (.06, 0, s * .06), .015); box('BodyPaint', (s * .95, .44, 2.0), (.05, .22, .44), None, .03) # Frontfluegel
 o = box('Carbon', (0, 1.42, -1.9), (2.0, .055, .46), (.16, 0, 0), .025); box('BodyPaint', (0, 1.5, -2.08), (2.0, .045, .16), (.5, 0, 0), .02)
 for k in range(-3, 4): box('Carbon', (k * .16, .42, -1.95), (.025, .18, .3), None, .008)
+box('Gold', (0, .4, 2.17), (.26, .03, .05), None, .01); plate((0, .4, -2.12)); tube('TailLight', [(-.4, .73, -2.03), (0, .75, -2.05), (.4, .73, -2.03)], .03, 8, 4)
+for s in (-1, 1): ball('TailLight', (s * 1.08, .66, -1.6), (.09, .1, .06), 14, 8); torus('Rim', (s * 1.08, .66, -1.6), .105, .02, (1.5, 0, 0), 18, 6)
+for k in range(4): box('Dark', (0, h.top(0, -1.62 - k * .07) + .012, -1.6 - k * .075), (.5, .02, .035), None, .006)
 finish('KB_Keil')
 
 # ================================================================== Tourer: rundlicher Alpen-Roadster mit Kuehlergrill, Holzkante, Gepaecktraeger und Koffer
 h = Hull('BodyPaint', [(1.92, .36, .9, .36, 2.6), (1.7, .32, .98, .46, 2.6), (1.1, .3, 1.02, .54, 2.7), (.45, .3, 1.04, .72, 3), (-.35, .3, 1.02, .84, 3.2), (-1.0, .3, 1.0, .82, 3), (-1.6, .34, .94, .7, 2.6), (-1.98, .44, .8, .48, 2.3)], (-.32, .56, .84)); floor(1.4, 3.5)
-cockpit(h, -.32, .56, .84, depth=.32); controls(); strip('White', .035, 1.8, .5, x0=0)
+cockpit(h, -.32, .56, .84, depth=.32); controls(); strip('White', .16, 1.78, .5); strip('Gold', .012, 1.78, .5, x0=.2); strip('Gold', .012, 1.78, .5, x0=-.2)
 lathe('Rim', [(0, 0), (.33, 0), (.35, .04), (.31, .08), (.3, .05), (0, .05)], (0, .66, 1.86), 30, (1, 1), (1.5708, 0, 0)); lathe('Dark', [(0, 0), (.3, 0), (.3, .02), (0, .02)], (0, .66, 1.905), 28, ro=(1.5708, 0, 0)) # Grill
 for k in range(-4, 5): hh = math.sqrt(.285 ** 2 - (k * .06) ** 2); tube('Rim', [(k * .06, .66 - hh, 1.93), (k * .06, .66 + hh, 1.93)], .013, 6, 1)
 ball('Gold', (0, 1.06, 1.76), (.05, .07, .08), 12, 8); tube('Gold', [(0, 1.1, 1.76), (0, 1.2, 1.7)], [.03, .012], 7, 2)
@@ -156,7 +182,11 @@ for s in (-1, 1):
     box('WoodL', (s * .98, .4, .05), (.24, .07, 1.05), None, .03); [box('Rim', (s * .98, .44, -.3 + k * .18), (.2, .015, .03), None, .005) for k in range(5)] # Trittbrett
     P = [(s * h.S[0][3], .7, 1.85)]; tube('White', [(s * (cr([(q[3],) for q in h.S], t)[0] + .008), .7, h.S[0][0] + (h.S[-1][0] - h.S[0][0]) * t) for t in [.05 + .9 * i / 24 for i in range(25)]], .018, 6, 1)
     box('Rim', (s * .74, 1.12, .3), (.05, .05, .05), None, .02); ball('Rim', (s * .84, 1.2, .34), (.1, .08, .04), 14, 8)
-    ball('TailLight', (s * .5, .72, -1.86), (.08, .1, .05), 14, 8); torus('Rim', (s * .5, .72, -1.86), .095, .018, (1.35, 0, 0), 18, 6, (.9, 1.1)); exhaust(s * .3, .42, -1.9, .06, .3)
+    ball('TailLight', (s * 1.09, .66, -1.62), (.09, .1, .06), 14, 8); torus('Rim', (s * 1.09, .66, -1.62), .105, .02, (1.5, 0, 0), 18, 6); exhaust(s * .3, .42, -1.9, .065, .32)
+    arm('Rim', s * 1.0, 1.0, .5, s * .48, .03); arm('Rim', s * 1.02, -.9, .52, s * .66, .03)
+    W = lambda z: cr([(q[3],) for q in h.S], (h.S[0][0] - z) / (h.S[0][0] - h.S[-1][0]))[0] + .006
+    tube('Dark', [(s * W(z), y, z) for z, y in ((.42, .95), (.4, .55), (.05, .46), (-.3, .48), (-.36, .92))], .009, 5, 2); tube('Rim', [(s * (W(-.2) + .02), .84, -.12), (s * (W(-.2) + .02), .84, -.28)], .022, 7, 1)   # Tuerfuge, Griff
+    for z in (1.45, .72): tube('Brez', [(s * (cr([(q[3],) for q in h.S], (h.S[0][0] - z) / (h.S[0][0] - h.S[-1][0]))[0] * math.sin(a)), h.top(cr([(q[3],) for q in h.S], (h.S[0][0] - z) / (h.S[0][0] - h.S[-1][0]))[0] * math.sin(a), z) + .012, z) for a in (0, .35, .7, 1.0, 1.25)], .022, 6, 2)   # Haubenriemen
 v = []; f = [] # Windschutzscheibe mit Chromrahmen
 for i in range(15):
     a = math.radians(25 + 130 * i / 14)
@@ -168,6 +198,9 @@ for x in (-.36, -.12, .12, .36): tube('Rim', [(x, .98, -1.2), (x, 1.02, -1.75)],
 for z in (-1.22, -1.74): tube('Rim', [(-.42, 1.0, z), (.42, 1.0, z)], .02, 6, 1)
 box('Seat', (0, 1.16, -1.46), (.74, .26, .42), None, .05); [box('Brez', (x, 1.16, -1.46), (.07, .28, .44), None, .02) for x in (-.2, .2)]; [ball('Gold', (x, 1.17, -1.7), (.035, .035, .02), 10, 6) for x in (-.2, .2)]
 tube('Seat', [(-.1, 1.17, -1.69), (-.08, 1.12, -1.75), (.08, 1.12, -1.75), (.1, 1.17, -1.69)], .02, 6, 3); tube('RautBlue', [(-.33, 1.36, -1.46), (.33, 1.36, -1.46)], .1, 14, 1); [torus('White', (x, 1.36, -1.46), .1, .016, (0, 0, 1.5708), 18, 6) for x in (-.24, 0, .24)]
+torus('Tire', (0, .8, -2.0), .29, .085, (1.32, 0, 0), 30, 9); torus('White', (0, .805, -2.075), .285, .018, (1.32, 0, 0), 30, 6); lathe('Rim', [(0, 0), (.21, 0), (.2, .05), (.1, .08), (0, .085)], (0, .8, -2.0), 24, ro=(-1.82, 0, 0)); ball('Gold', (0, .825, -2.095), (.05, .05, .03), 12, 7)   # Ersatzrad
+for x in (-.13, .13): tube('Seat', [(x, 1.1, -1.9), (x, .98, -2.09), (x, .62, -2.11), (x, .5, -1.98)], .026, 7, 3)
+plate((.0, .42, -2.14)); plate((0, .4, 2.1))
 finish('KB_Tourer'); export('kartbodies.glb')
 
 # ================================================================== Rad: runder Reifen mit Profil, Weisswandring, Felge mit sechs Speichen (Achse x, aussen = -x wie bisher)

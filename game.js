@@ -862,7 +862,7 @@ function kart(color,goldLook=false,dtype=0,style){let g;if(P.kart){g=new T.Group
  if(!UG_MAT){UG_MAT=new T.MeshBasicMaterial({map:canvasTex(64,64,(q)=>{const r0=q.createRadialGradient(32,32,4,32,32,30);r0.addColorStop(0,'rgba(255,255,255,.95)');r0.addColorStop(.45,'rgba(140,245,255,.5)');r0.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=r0;q.fillRect(0,0,64,64);}),color:0x9feaff,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false});}
  const ug=new T.Mesh(UG_GEO||(UG_GEO=new T.PlaneGeometry(3.1,4.2).rotateX(-Math.PI/2)),UG_MAT);
  ug.position.y=.14;ug.visible=false;g.add(ug);
- g.userData={...g.userData,shield,flames,brakes,underglow:ug};attachGlider(g,color);attachTransform(g,color);return g;}
+ g.userData={...g.userData,shield,flames,brakes,underglow:ug};fitKart(g.userData,style);attachGlider(g,color);attachTransform(g,color);return g;}
 // ---------------------------------------------------------------- R60 Ritter Kunz und der Drachen-Dino (prozedural)
 // Nutzerwunsch: ein Ritter in schwerer Ruestung als Fahrer (Topfhelm mit Sehschlitz, Schulterplatten, Waffenrock, Umhang,
 // Schwert auf dem Ruecken - eigener Entwurf) und als Gefaehrt eine Kreuzung aus Reit-Dino und Drache: runder Dino mit
@@ -940,6 +940,10 @@ const kartsG=new T.Group();actors.add(kartsG);
 const kartProtos=new Map();
 // R56 Karosserien (art/r56/create_kartbodies.py): Keilflitzer (Standard) und Tourenwagen - fuer das eigene Kart waehlbar
 let kartStyle=store.get('kartStyle','fass');const KSTYLES=[['fass','Fass'],['keil','Keil'],['tourer','Tourer'],['klassik','Klassik'],['drache','Drache']];
+// R97: Auspuff- und Bremslicht-Stellen je Karosserie; Karosserie der KI je Fahrerfigur (im Leicht-Modus alle Klassik)
+const KART_FIT={fass:{f:[.46,.44,-2.1],b:[.52,.98,-2.0]},keil:{f:[.24,.64,-2.2],b:[1.08,.66,-1.68]},tourer:{f:[.3,.46,-2.2],b:[1.09,.66,-1.7]}};
+const AI_STYLE=['klassik','tourer','keil','klassik','keil','fass','tourer','klassik','tourer','klassik'];
+function fitKart(u,style){const F=KART_FIT[style];if(!F)return;u.flames?.forEach((m,i)=>m.position.set(i?F.f[0]:-F.f[0],F.f[1],F.f[2]));u.brakes?.forEach((m,i)=>m.position.set(i?F.b[0]:-F.b[0],F.b[1],F.b[2]));}
 function kartProto(t,style){if(!P.kart)return null;if(style==='drache')return dinoProto();
  if(style&&style!=='klassik'){const src=P.kartbodies?.getObjectByName(style==='tourer'?'KB_Tourer':style==='fass'?'KB_Fass':'KB_Keil');if(src){let q=kartProtos.get('S'+style);if(!q){const root=new T.Group();root.add(src.clone(true));q=mergeByMaterial(root);markShared(q);kartProtos.set('S'+style,q);}return q;}}
  const k=DRIVERS[t]?t:0,kit=P.kartkit?.getObjectByName('KX_'+k);if(!kit)return P.kart;
@@ -952,15 +956,15 @@ function buildKartInstances(types){ensureR60Protos();kartInst=null;if(!types||!t
  // Fahrerfiguren: je Figurtyp ein Satz Instanzen, damit das Feld gemischt ist
  const seen=new Map();
  types.forEach((t,slot)=>{let gi=seen.get(t);if(gi===undefined){const proto=P[(DRIVERS[t]||DRIVERS[0]).k]||P.driver,meshes=[],cnt=types.filter(x=>x===t).length,ng={meshes,used:0};if(proto.userData.rig){ng.pose=[0,4,8,12].map(o=>{const a=new Float32Array(cnt*4);for(let i=0;i<cnt;i++)for(let j=0;j<4;j++)a[i*4+j]=REST[o+j];return new T.InstancedBufferAttribute(a,4).setUsage(T.DynamicDrawUsage);});}mk(proto,meshes,'CapPaint',cnt,ng.pose?ng:null);gi=inst.groups.length;inst.groups.push(ng);seen.set(t,gi);}
-  const gr=inst.groups[gi],br=inst.bodies[gi]||(inst.bodies[gi]=(()=>{const meshes=[];mk(kartProto(t),meshes,'BodyPaint',types.filter(x=>x===t).length);return {meshes,used:0};})());
+  const gr=inst.groups[gi],br=inst.bodies[gi]||(inst.bodies[gi]=(()=>{const meshes=[];mk(kartProto(t,LITE?undefined:AI_STYLE[t]),meshes,'BodyPaint',types.filter(x=>x===t).length);return {meshes,used:0};})());
   inst.dmap[slot]={g:gr,i:gr.used++};inst.bmap[slot]={g:br,i:br.used++};});
  kartInst=inst;}
-function kartVirtual(color,slot){const g=new T.Group(),wheels=[];for(const [x,y,z,s,w] of WHEEL_SLOTS){const piv=new T.Group(),wh=new T.Object3D();piv.position.set(x,y,z);wh.rotation.order='YXZ';if(x>0)wh.rotation.y=Math.PI;wh.scale.set(w,s,s);piv.add(wh);g.add(piv);wheels.push({piv,wh,front:z>0,r:y,dir:x>0?-1:1});}
+function kartVirtual(color,slot,style){const g=new T.Group(),wheels=[];for(const [x,y,z,s,w] of WHEEL_SLOTS){const piv=new T.Group(),wh=new T.Object3D();piv.position.set(x,y,z);wh.rotation.order='YXZ';if(x>0)wh.rotation.y=Math.PI;wh.scale.set(w,s,s);piv.add(wh);g.add(piv);wheels.push({piv,wh,front:z>0,r:y,dir:x>0?-1:1});}
  const driver=new T.Object3D();driver.position.set(0,.95,-.35);g.add(driver);
  const shield=new T.Mesh(shieldGeo,shieldMat);shield.position.y=1;shield.visible=false;g.add(shield);const flames=[-.45,.45].map(x=>{const f=new T.Mesh(flameGeo,flameMat);f.position.set(x,.72,-1.72);f.visible=false;g.add(f);return f;});
  // R53: auch KI-Karts haben Brems- und Ruecklichter (vorher nur der Spieler)
  const brakes=[-.62,.62].map(x=>{const b=new T.Mesh(brakeGeo,brakeMat);b.position.set(x,.84,-2.19);b.visible=false;g.add(b);return b;});addTailLights(g);
- g.userData={parts:{wheels,driver},shield,flames,brakes,slot};attachGlider(g,color);attachTransform(g,color);
+ g.userData={parts:{wheels,driver},shield,flames,brakes,slot};if(!LITE)fitKart(g.userData,style);attachGlider(g,color);attachTransform(g,color);
  const paint=(list,i)=>{for(const p of list)if(p.paint){p.im.setColorAt(i,_col.setHex(color));p.im.instanceColor.needsUpdate=true;}};
  const bm=kartInst.bmap[slot];if(bm)paint(bm.g.meshes,bm.i);const dm=kartInst.dmap[slot];if(dm)paint(dm.g.meshes,dm.i);return g;}
 function syncKartInstances(){if(!kartInst)return;for(const r of racers){const u=r.mesh.userData;if(u.slot===undefined)continue;r.mesh.updateMatrixWorld(true);const i=u.slot;
@@ -1351,7 +1355,7 @@ function placeRacers(){ensureR60Protos();const cls=CLASSES[cc];racers=[];
   r.mAcc=dv.acc;r.mTop=dv.top;r.mGrip=dv.grip;r.mTurn=dv.turn;r.kartScale=dv.sc;
   r.skill=clamp(cls.skill+(7-id)*.012+(id%3-1)*.02,.3,.98);r.laneBias=((id*37)%11-5)*.3;r.driftCd=0;r.aiDrift=0;
   if(reuse){r.mesh=kartPool.meshes[s];const u=r.mesh.userData;if(u.shield)u.shield.visible=false;if(u.glider)u.glider.visible=false;resetTransform(u);if(u.flames)for(const f of u.flames)f.visible=false;r.mesh.visible=true;r.mesh.scale.setScalar(1);}
-  else{r.mesh=id===0||!kartInst?kart(r.color,id===0&&KART_COLORS[colorIndex].gold,id===0?driverIndex:q.d,id===0?kartStyle:undefined):kartVirtual(r.color,ai.indexOf(id));kartsG.add(r.mesh);}
+  else{r.mesh=id===0||!kartInst?kart(r.color,id===0&&KART_COLORS[colorIndex].gold,id===0?driverIndex:q.d,id===0?kartStyle:undefined):kartVirtual(r.color,ai.indexOf(id),AI_STYLE[q.d]);kartsG.add(r.mesh);}
   if(r.mesh.userData.netTag||on)netTag(r,on&&q&&q.human?q.n:'');
   {const u=r.mesh.userData;if(u.shield)u.shield.material=id===0?shieldMat:shieldRivalMat;}
   racers[id]=r;}
@@ -6404,7 +6408,7 @@ if(TEST){window.rallyTest={dbg,start,home,use,pause,say,ceremony,hud,classes:()=
  gliderState:()=>racers.map(r=>({id:r.id,armed:!!r.glideArmed,gliding:!!r.gliding,open:r.gliderOpen||0,visible:!!r.mesh.userData.glider?.visible,asset:!!P.glider})),
  mood:(i,k,s)=>{const r=racers[i],m=moodOf(r);if(k){m.kind='';setMood(m,k,s);}return {kind:m.kind,pose:m.pose.map(v=>+v.toFixed(2))};},
  kartShot:(style,back,d=5,col=0xe8352e,W=620,H=500)=>{ensureR60Protos();garageSetup();const k=kart(col,false,d,style),cam=new T.PerspectiveCamera(27,W/H,.1,60);cam.position.set(back?-4.6:4.8,3,back?-7:7);cam.lookAt(0,1.15,0);cam.updateMatrixWorld();return garageShot(k,REST,W,H,cam).toDataURL('image/png');},
- mimikFilm:(d,kind,n,W=900,H=900,style='keil',col=0xe8352e)=>{ensureR60Protos();garageSetup();const k=kart(col,false,d,style),m=newMood(1),cam=new T.PerspectiveCamera(27,W/H,.1,60),out=[];k.rotation.y=.3;cam.position.set(1.2,3.1,6.3);cam.lookAt(0,1.7,0);cam.updateMatrixWorld();m.blink=9;for(let i=0;i<n;i++){if(i===4)setMood(m,kind,1,9);stepMood(m,1/30);out.push(garageShot(k,m.pose.slice(),W,H,cam).toDataURL('image/png'));}return out;},
+ mimikFilm:(d,kind,n,W=900,H=900,style='keil',col=0xe8352e)=>{ensureR60Protos();garageSetup();const k=kart(col,false,d,style),m=newMood(1),cam=new T.PerspectiveCamera(27,W/H,.1,60),out=[];k.rotation.y=.3;cam.position.set(1.3,3.3,7.1);cam.lookAt(0,1.95,0);cam.updateMatrixWorld();m.blink=9;for(let i=0;i<n;i++){if(i===4)setMood(m,kind,1,9);stepMood(m,1/30);out.push(garageShot(k,m.pose.slice(),W,H,cam).toDataURL('image/png'));}return out;},
  mimikShot:(d,kind,t=.4,side=1,back=false,W=300,H=340)=>{ensureR60Protos();const k=kart(0xe8352e,false,d,'keil'),u=k.userData.parts.pose,m=newMood(1);if(kind)m.kind=kind;m.t=t;m.side=side;if(u)setPoseU(u,kind?moodTarget(m):REST);
   const cam=new T.PerspectiveCamera(30,W/H,.1,60);cam.position.set(back?1.4:1.6,2.9,back?-6:6);cam.lookAt(0,1.75,0);garageSetup();garageScene.add(k);const os=renderer.getSize(new T.Vector2()),pr=renderer.getPixelRatio();
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);const oc=new T.Color();renderer.getClearColor(oc);renderer.setClearColor(0x9fd4ff,1);renderer.render(garageScene,cam);const url=renderer.domElement.toDataURL('image/png');renderer.setClearColor(oc,1);renderer.setPixelRatio(pr);renderer.setSize(os.x,os.y,false);garageScene.remove(k);return url;},
