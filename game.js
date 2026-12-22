@@ -1196,7 +1196,7 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
  if(P.gate){const g=cloneProto(P.gate);applyTint(g,'CapPaint',theme.caps[0]);arch.add(g);}else{box(arch,cream,-9,4,0,.6,8,.6);box(arch,cream,9,4,0,.6,8,.6);box(arch,mat(0xed6350),0,8,0,19,2,.7);}
  for(const side of [-1,1]){const p=sample(0,side*9.3).p;addObstacle(p.x,p.z,1);}
  // Schriftzug schmaler als der Balken (R44): die Pilzhuete der Pfeiler verdeckten sonst das M und das Y
- const bz=P.gate?.26:.37,lw=P.gate?13.4:16;mesh(new T.PlaneGeometry(lw,1.5),label('WIESN KART','#1f78d1','#ffffff',1152,128),arch,0,8,bz);mesh(new T.PlaneGeometry(lw,1.5),label('WIESN KART','#1f78d1','#ffffff',1152,128),arch,0,8,-bz).rotation.y=Math.PI;
+ const bz=P.gate?.26:.37,lw=P.gate?13.4:16;mesh(new T.PlaneGeometry(lw,1.5),label('ZIPFLHOSN KARTS','#1f78d1','#ffffff',1152,128),arch,0,8,bz);mesh(new T.PlaneGeometry(lw,1.5),label('ZIPFLHOSN KARTS','#1f78d1','#ffffff',1152,128),arch,0,8,-bz).rotation.y=Math.PI;
  const checker=canvasTex(64,16,(q)=>{for(let x=0;x<16;x++)for(let y=0;y<4;y++){q.fillStyle=(x+y)%2?'#273943':'#fff1d9';q.fillRect(x*4,y*4,4,4);}});checker.magFilter=T.NearestFilter;
  {const panel=new T.Group();panel.position.set(0,5.6,-.75);arch.add(panel);box(panel,dark,0,0,0,5.2,1.5,.3);startLights=[-1.7,0,1.7].map(x=>{const m=stdMat({color:0x220808,emissive:0x000000,roughness:.4});const l=new T.Mesh(new T.SphereGeometry(.5,16,12),m);l.position.set(x,0,-.2);panel.add(l);return m;});lightState=-1;}addStrip(strip(-1.6,1.6,0,15.2,.09,3.2,2),stdMat({map:checker,roughness:.8}));
  // Wehende Zielflaggen neben dem Tor - Schachbrett wie auf der Ziellinie, im Wimpel-Wind
@@ -5276,16 +5276,16 @@ function shareCard(R){const W=1080,H=1350,c=document.createElement('canvas');c.w
  const pix=(rows,pal,px,ox,oy)=>{for(const [x,y,col] of pixels(rows,pal)){q.fillStyle='#'+col.toString(16).padStart(6,'0');q.fillRect(ox+x*px,oy+y*px,px,px);}};
  pix(BREZN,{B:0xc07a34,s:0xffffff},22,W/2-165,150);
  const txt=(t,y,size,fill,stroke=14)=>{q.font=`italic 900 ${size}px ${F}`;q.textAlign='center';q.lineJoin='round';q.lineWidth=stroke;q.strokeStyle='#14264a';q.strokeText(t,W/2,y);q.fillStyle=fill;q.fillText(t,W/2,y);};
- txt('SUPPA LEDERHOSN KARTS',110,56,'#ffffff',10);
+ txt('ZIPFLHOSN KARTS',110,56,'#ffffff',10);
  txt(R.place===1?'SIEG!':`PLATZ ${R.place}`,560,R.place===1?210:170,R.place===1?'#ffc83a':R.place<=3?'#ffffff':'#ffe0d0',24);
  txt(`von ${R.n}${R.online?' · 🌐 ONLINE':''}`,640,48,'#ffffff',10);
  txt('★'.repeat(R.stars)+'☆'.repeat(3-R.stars),740,96,'#ffc83a',12);
  txt(`${R.icon||''} ${R.track}`,860,64,'#ffffff',12);txt(`${R.cc} · Zeit ${R.time}${R.best?' · Runde '+R.best:''}`,940,44,'#ffffff',10);
  txt(R.name,1060,70,'#ffc83a',12);
  const tp=topperById(myTopper());if(tp&&tp.id!=='none')txt(tp.icon+' '+tp.n,1130,40,'#ffffff',9);
- txt('Fahr mit! → madd1in.github.io/wiesnkart',1240,40,'#ffffff',9);
+ txt('Fahr mit! → madouki.github.io/zipflhosn-karts',1240,40,'#ffffff',9);
  return new Promise(res=>c.toBlob(b=>res(b),'image/png'));}
-async function shareResult(){if(!lastResult)return;SFX.select();const blob=await shareCard(lastResult);if(!blob)return;const file=new File([blob],'wiesnkart-ergebnis.png',{type:'image/png'}),text=`${lastResult.place===1?'Sieg':'Platz '+lastResult.place} auf ${lastResult.track} in Suppa Lederhosn Karts! Fahr mit: https://madd1in.github.io/wiesnkart/`;
+async function shareResult(){if(!lastResult)return;SFX.select();const blob=await shareCard(lastResult);if(!blob)return;const file=new File([blob],'zipflhosn-karts-ergebnis.png',{type:'image/png'}),text=`${lastResult.place===1?'Sieg':'Platz '+lastResult.place} auf ${lastResult.track} in Zipflhosn Karts! Fahr mit: https://madouki.github.io/zipflhosn-karts/`;
  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text});return;}}catch(e){if(e?.name==='AbortError')return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);toast('📸 Siegerkarte gespeichert',1.6,'good');}
 $('shareBtn').onclick=shareResult;
@@ -6178,7 +6178,7 @@ function openOnline(){const box=$('online');if(!box)return;box.hidden=false;myNe
  $('onQuick').onclick=()=>{saveName();const best=PUB_ROOMS.filter(q=>q.mode==='race').map(q=>({q,n:lobby?.rooms.get(q.code)?.n||0})).sort((a,b)=>b.n-a.n).find(x=>x.n<MAX_PLAYERS)||{q:PUB_ROOMS[0]};netOpen(best.q.code,false,true,best.q);};
  $('onJoin').onclick=()=>{const c=normCode($('onCode').value);if(c.length<4){netMsg('Bitte den Raumcode eingeben.');return;}saveName();netOpen(c,false);};
  $('onCode').onkeydown=e=>{if(e.key==='Enter')$('onJoin').click();};
- $('onCopy').onclick=async()=>{if(!net)return;const url=netUrl(net.code);try{if(navigator.share&&coarseInput)await navigator.share({title:'Wiesn Kart',text:'Fahr mit mir Wiesn Kart!',url});else{await navigator.clipboard.writeText(url);toast('Link kopiert',1.2,'good');}}catch{netMsg(url);}};
+ $('onCopy').onclick=async()=>{if(!net)return;const url=netUrl(net.code);try{if(navigator.share&&coarseInput)await navigator.share({title:'Zipflhosn Karts',text:'Fahr mit mir Zipflhosn Karts!',url});else{await navigator.clipboard.writeText(url);toast('Link kopiert',1.2,'good');}}catch{netMsg(url);}};
  document.querySelectorAll('#onWhat button').forEach(b=>b.onclick=()=>{if(!net?.host)return;net.what=b.dataset.w;store.set('netWhat2',net.what);netLobby();});
  $('onTrack').onchange=e=>{if(!net?.host)return;net.track=clampInt(e.target.value,0,courses.length-1);netLobby();};
  $('onClass').onchange=e=>{if(!net?.host)return;cc=Number(e.target.value)||100;store.set('class',cc);refreshMenu();netLobby();};

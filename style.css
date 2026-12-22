@@ -1868,7 +1868,7 @@ body #menu .kstyle{flex-wrap:wrap}
 @media (min-width:761px),(pointer:coarse) and (orientation:landscape){
  body:not(.menu-simple) #menu .menu-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;align-content:start;
   grid-template-areas:"brand back" "modes modes" "cups cups" "tracks tracks" "classes start" "picks picks" "tour tour" "daily wcup" "weekly weekly" "season season" "meta meta";gap:11px 14px;
-  width:min(800px,calc(100vw - 48px));overflow-x:hidden;overflow-y:auto}
+  width:min(800px,calc(100vw - 180px));overflow-x:hidden;overflow-y:auto}
  body:not(.menu-simple) #menu .menu-brand{grid-column:1/-1;grid-row:1;padding-right:172px;margin:0;min-width:0}
  body:not(.menu-simple) #menu .q-back{position:static;grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0 4px 0 0;padding:9px 15px;font-size:13.5px;white-space:nowrap}
  body:not(.menu-simple) #menu .menu-brand .online-btn{display:none}

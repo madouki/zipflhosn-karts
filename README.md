@@ -1,10 +1,10 @@
-# Suppa Lederhosn Karts (Wiesn Kart)
+# Zipflhosn Karts
 
-Spielbarer 3D-Arcade-Kart-Prototyp fuer den Browser (bis Runde 53 "Mushroom Rally"), gebaut ab 13.09.2026.
+Spielbarer 3D-Arcade-Kart-Prototyp fuer den Browser (bis Runde 53 "Mushroom Rally", bis Runde 95 "Suppa Lederhosn Karts" / "Wiesn Kart"), gebaut ab 13.09.2026.
 Kleine Karts, grosse Gaudi: Rennen rund ums Volksfest, durch Pilzwald, Schloss, Festzelt und Geisterhaus.
 Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
-Live: https://madd1in.github.io/wiesnkart/ (die alte Adresse leitet weiter)
+Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
 ## Runde 96 (22.12.2026): Menü neu geordnet, Hügel mit Charakter, Schriften im Projekt
 
@@ -12,6 +12,7 @@ Live: https://madd1in.github.io/wiesnkart/ (die alte Adresse leitet weiter)
 - **Horizont-Hügel** (`hills.mjs`, Tests; `buildHills`): gewellte Kuppen statt glatter Halbkugeln – Almwiese mit Wäldchen (Pilz-Promenade, Magnet-Kirmes, Wiesnland), Zuckerguss auf den Schoko-Bergen, Sandfuß in der Bucht, Dunst bei Nacht. Nie größer als die alten Kugeln; die übrige Deko steht unverändert.
 - **Schriften** (`assets/fonts`, SIL OFL): Rubik und Baloo 2 kommen aus dem Projekt statt von Google. Der Streckenbau wartet kurz darauf (höchstens 2,5 s), Schilder und Startbogen tragen damit die richtige Schrift.
 - **Item-Feld**: Bild passt ins kompakte Feld, das Aufblitzen hinterlässt kein dunkles Quadrat mehr.
+- **Neuer Name: Zipflhosn Karts** (Titel, Ladebild, Startbogen, Siegerkarte, Einladungen, Adresse). Interne Kennungen (`NET_APP`, `LB_APP`, Speicherschlüssel `mr-*`) bleiben, damit Spielstände und Bestenlisten erhalten bleiben.
 - **Meldungen**: rutschen beim Start über die Streckenzeile und liegen im Menü auf einer dunklen Pille.
 
 ## Runde 95 (04.10.2026): Wiesn-Saison – vier Wochen, zehn Stufen, alles frei
