@@ -30,7 +30,11 @@ ARR = {
  'kirmes': dict(lead1=[REED], lead2=[PICC, REED], harm=REED, ctr=TBN, comp=[(ACC, 'pah'), (DRAWB, 'pah')], bass=(TUBA, 'waltz'), drums='waltz', spark=GLOCK),
 }
 
+# Schneidiger (Nutzerwunsch): schnelleres Tempo, kuerzer gestossen; bei LIFT steigt der letzte Durchgang einen Ganzton
+TEMPO = dict(gothic8=160, polka=146, space=168, beach=126, ice=164, dome=108, choco=140, lava=178, kirmes=180, alm=164, canyon=154, neon=140, lobby=144)
+LIFT = {'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava'}
 def build(key, S):
+    S = dict(S, bpm=TEMPO.get(key, S['bpm']))
     A = ARR[key]; rnd = random.Random(key); per = S['meter']; e8 = 30 / S['bpm']; bar = per * e8; sec = 8 * bar
     reps = max(2, int(np.ceil(56 / (sec * 2)))); order = [(s, i) for i in range(reps) for s in 'AB']; total = len(order) * sec
     st = {k: [] for k in ('lead', 'harm', 'ctr', 'comp', 'bass', 'drums', 'spark')}   # (t, dauer, note, vel, prog)
@@ -49,7 +53,7 @@ def build(key, S):
             # ---- Melodie mit Phrasierung: Betonung auf der Eins, kurze Achtel, gebundene lange Toene, Verzierung vor langen Noten
             for q, n in enumerate(X['mel'][b]):
                 acc = 14 if n['t'] == 0 else 6 if n['t'] % 4 == 0 else 0
-                dur = n['len'] * e8 * (.78 if n['len'] == 1 else .93); t = at(tb, n['t'])
+                dur = n['len'] * e8 * (.64 if n['len'] == 1 else .85); t = at(tb, n['t'])
                 for li, p in enumerate(leads):
                     m = n['m']
                     if p in (TPT, TBN, HORN, BRASS, TSAX, OVER, ORGAN, STR) and m > 84: m -= 12
@@ -102,7 +106,7 @@ def build(key, S):
                 bm = 36 + root
                 if bp in (PBASS, FBASS, UPR, SYBASS) and bm < 28: bm += 12
                 fi = bm + 7 if bm + 7 <= 47 else bm - 5; nb = 36 + nxt; lead_in = nb - 1 if nb > bm else nb + 1; v = 100
-                B = lambda e, m, ln=1, vv=v: N('bass', at(tb, e), ln * e8 * .88, m, vv, bp, .003)
+                B = lambda e, m, ln=1, vv=v: N('bass', at(tb, e), ln * e8 * .76, m, vv, bp, .003)
                 if kind == 'polka':
                     B(0, bm, 1.5); B(4, fi, 1.5, 92)
                     if b % 2 == 1: B(6, lead_in + (2 if nb < bm else -2), .9, 80); B(7, lead_in, .9, 86)
@@ -175,6 +179,10 @@ def build(key, S):
                 f = [38, 38, 48, 47, 45, 43] if per == 8 else [38, 47, 45, 43]; s0 = per - len(f) * .5
                 for i, n in enumerate(f): D(at(tb, s0 + i * .5) if not sw else tb + (s0 + i * .5) * e8, n, 78 + i * 7)
             elif mid and big: D(at(tb, per - 1), 38, 88); D(at(tb, per - .5), 38, 96)
+    if key in LIFT:
+        t1 = (reps - 1) * 2 * sec
+        for g in st:
+            if g != 'drums': st[g] = [(t, d, m + (2 if t > t1 - .07 else 0), v, p) for t, d, m, v, p in st[g]]
     return st, total
 
 def synth(notes, total, name, tmp, drums=False):
@@ -202,12 +210,12 @@ def comp(x, thr=-16, ratio=3, a=.008, r=.14):
     e = np.abs(x).max(1); hop = 64; e = e[:len(e) // hop * hop].reshape(-1, hop).max(1); g = np.empty(len(e)); s = 0; ka = np.exp(-hop / SR / a); kr = np.exp(-hop / SR / r)
     for i, v in enumerate(e): k = ka if v > s else kr; s = k * s + (1 - k) * v; db = 20 * np.log10(s + 1e-9); g[i] = 10 ** (-max(0, db - thr) * (1 - 1 / ratio) / 20)
     return x * np.interp(np.arange(len(x)), np.arange(len(g)) * hop, g)[:, None]
-BOOST = {}                                                                   # Zusatzpegel je Spur (blasmusik.py)
+BOOST = dict(drums=1.22, lead=1.08)                                                                   # Zusatzpegel je Spur (blasmusik.py)
 def mix(key, S, out):
     tmp = f'{out}/tmp_{key}'; os.makedirs(tmp, exist_ok=True); st, total = build(key, S); T = {k: synth(v, total, k, tmp) for k, v in st.items() if v}
     lev = dict(lead=.105, harm=.05, ctr=.042, comp=.06, bass=.1, drums=.1, spark=.028); pan = dict(lead=0, harm=.35, ctr=-.4, comp=-.15, bass=0, drums=0, spark=.5); hpf = dict(lead=170, harm=200, ctr=140, comp=180, bass=32, drums=28, spark=60 if key in ('dome', 'lava') else 300)
     snd = dict(lead=.22, harm=.26, ctr=.34, comp=.16, bass=.02, drums=.1, spark=.35); wet = 0; bus = 0
-    long = key in ('dome', 'gothic8', 'ice', 'canyon', 'space'); h = room(2.4 if long else 1.2)
+    long = key in ('dome', 'gothic8', 'ice', 'canyon', 'space'); h = room(1.7 if long else .85)
     for k, x in T.items():
         a = np.abs(x).max(1); act = x[a > a.max() * .02]; x = width(hp(x, hpf[k]), pan[k], 1.0 if k != 'bass' else .3) / rms(act) * lev[k] * BOOST.get(k, 1)
         if k == 'bass': x = np.tanh(x * 2.2) / 2.2 * 1.12
@@ -223,5 +231,5 @@ if __name__ == '__main__':
     songs = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True); rep = {}
     for k in sys.argv[3:] or ARR:
         total, f = mix(k, songs[k], out); r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; lufs = float(r.split('I:')[-1].split('LUFS')[0]); g = -14.2 - lufs
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-af', f'volume={g:.2f}dB,alimiter=limit=0.9:level=0:attack=3:release=60', '-c:a', 'libmp3lame', '-q:a', '3', f'{out}/bgm_{k}.mp3'], check=True); rep[k] = total; print(k, round(total, 2), 's', lufs, 'LUFS', os.path.getsize(f'{out}/bgm_{k}.mp3') // 1024, 'KB', flush=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-af', f'treble=g=1.5:f=5500,volume={g - .15:.2f}dB,alimiter=limit=0.9:level=0:attack=3:release=60', '-c:a', 'libmp3lame', '-q:a', '3', f'{out}/bgm_{k}.mp3'], check=True); rep[k] = total; print(k, round(total, 2), 's', lufs, 'LUFS', os.path.getsize(f'{out}/bgm_{k}.mp3') // 1024, 'KB', flush=True)
     json.dump(rep, open(f'{out}/loops.json', 'w'))

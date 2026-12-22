@@ -2017,3 +2017,31 @@ html body #menu .m-opts .gfx-pick>small{flex:0 0 auto;margin-right:50%}
 /* Ergebnis: jubelnder oder geknickter Fahrer rechts oben */
 #resultFace{float:right;width:min(34%,176px);height:auto;margin:-4px -6px -34px 6px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe48a,#ffc83a 62%,#ff9d2e);border:4px solid #fff;box-shadow:0 0 0 3px var(--wk-ink),0 5px 0 2px #14264a55}
 @media (max-width:480px){#resultFace{width:100px;margin:0 0 4px 4px}}
+/* R97b: noch weniger auf einmal (Nutzerwunsch: Einsteiger nicht abschrecken) */
+#mTitle{align-self:center;font:italic 900 clamp(20px,3.4vw,28px)/1 var(--wk-font);color:#fff;-webkit-text-stroke:5px var(--wk-ink);paint-order:stroke fill;white-space:nowrap}
+.m-corner{display:none;position:absolute;right:16px;top:16px;gap:9px;z-index:7}.menu-simple .m-corner{display:flex}
+.m-icon{position:relative;display:grid;place-items:center;width:50px;height:50px;padding:0;border-radius:16px;border:3px solid var(--wk-ink);background:#fff;box-shadow:0 4px 0 var(--wk-ink);cursor:pointer;transition:transform .12s}
+.m-icon i{font-style:normal;font-size:24px;line-height:1}.m-icon:hover,.m-icon.padf{transform:translateY(-2px)}
+.m-icon.dot:after{content:'';position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:50%;background:#ff3b3b;border:3px solid #fff;box-shadow:0 0 0 2px var(--wk-ink)}
+.m-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.m-tile{flex-direction:row;gap:9px;height:66px}.m-tile b{font-size:clamp(13px,1.7vw,16px)}.m-tile i{font-size:25px}
+html body #menu .m-main .q-online{min-height:70px;padding-top:8px;padding-bottom:8px}html body #menu .m-main .q-online b{font-size:clamp(18px,2.2vw,23px)}
+body.rookie .q-online em{display:none}
+html body #menu #modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}html body #menu #modes .mode{grid-column:auto!important}
+html body:not(.modes-all) #menu #modes .mode:is([data-mode=tt],[data-mode=world],[data-mode=roam]){display:none}
+html body #menu #modes .m-more{background:#ffffff2e;color:#fff;border-color:#ffffff66;box-shadow:none}
+.m-lock{display:block;margin:0 0 14px;padding:8px 14px;border-radius:12px;border:2px dashed #14264a55;background:none;color:#14264ab8;font:800 13px/1 var(--wk-font);cursor:pointer}.m-lock[hidden]{display:none}
+body:not(.show-locked) #menu :is(#colors,#toppers,#classes) .locked{display:none!important}
+body:not(.show-locked) #menu .top-row.none{display:none!important}
+body.rookie #menu :is(#wcup,#weekly,#season,.m-foot){display:none!important}
+@media (max-width:700px) and (orientation:portrait){html body.menu-simple #menu .menu-panel{padding-top:74px}.m-tile b{font-size:13px;letter-spacing:0}.m-tile i{font-size:23px}}
+@media (max-height:560px) and (orientation:landscape){.m-corner{right:10px;top:8px}.m-icon{width:40px;height:40px;border-radius:13px}.m-icon i{font-size:19px}.m-tile{height:48px}.m-tile b{font-size:12.5px}#mTitle{font-size:21px}html body #menu .m-main .q-online{min-height:54px}}
+html body #menu #mHead .q-back{height:46px;min-height:46px}
+/* Cup waehlen, dann nur dessen vier Strecken */
+html body #menu #tracks{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:12px}
+html body #menu #tracks .cup{grid-column:span 4;flex-direction:row;gap:10px;height:62px;align-self:auto}html body #menu #tracks .cup b{font-size:17px}html body #menu #tracks .cup i{font-size:32px}html body #menu #tracks .cup small:empty{display:none}
+html body #menu #tracks .cup:not(.selected):not([data-cup=alle]){filter:saturate(.55) brightness(.86)}
+html body #menu #tracks.many .track{grid-column:span 3!important;height:clamp(120px,24vh,190px)}
+html body #menu #tracks .track.outcup{display:none!important}
+html body #menu #tracks.many .track b{font-size:17px}
+@media (max-width:700px) and (orientation:portrait){html body #menu #tracks{gap:10px}html body #menu #tracks .cup{flex-direction:column;gap:2px;height:66px}html body #menu #tracks .cup b{font-size:12.5px}html body #menu #tracks .cup i{font-size:26px}html body #menu #tracks.many .track{grid-column:span 6!important;height:clamp(96px,15vh,130px)}html body #menu #tracks .cup[data-cup=alle]{flex-direction:row}}
+@media (max-height:560px) and (orientation:landscape){html body #menu #tracks{gap:8px}html body #menu #tracks .cup{height:42px}html body #menu #tracks .cup b{font-size:14px}html body #menu #tracks .cup i{font-size:22px}html body #menu #tracks.many .track{height:clamp(66px,23vh,110px)}html body #menu #tracks.many .track b{font-size:14px}}

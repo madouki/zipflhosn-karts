@@ -8,11 +8,17 @@ Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mu
 
 ## Runde 97 (22.12.2026): Einfaches Menü, neue Wiesn-Figuren, echte Instrumente
 
-- **Menü** (`buildMenuTabs`, `menuTab` in `game.js`, Block „R97" in `style.css`): Startbildschirm mit großem Fahrer, zwei Hauptknöpfen und vier Kacheln. Strecken, Garage, Bonus und Optionen zeigen je nur ihr Thema. Ersetzt „einfaches" und „volles" Menü. Controller: LB/RB blättert, B geht zurück.
+- **Menü** (`buildMenuTabs`, `menuTab` in `game.js`, Block „R97" in `style.css`): Startbildschirm mit winkendem Fahrer, zwei Hauptknöpfen, zwei Kacheln (Strecken & Cups, Garage) und zwei Symbolen (Bonus, Optionen). Jedes Thema hat eine eigene Seite. Ersetzt „einfaches" und „volles" Menü. Controller: LB/RB blättert, B geht zurück.
 - **Garage**: große Vorschau, vier Wertebalken (Tempo, Antritt, Grip, Lenkung aus `DRIVERS`), Porträts passen sich der Figurgröße an.
 - **Fahrer** (`art/r97/create_drivers.py`, Blender): Sepp, Vroni, Lebi und Finster neu modelliert, dazu Leicht-Fassungen in `assets/lo`. Die Schaumkrone am Fass-Kart ist flacher, sie verdeckte das Gesicht.
 - **Musik** (`art/r97/band.py`): alle Streckenstücke neu arrangiert für Akkordeon, Tuba, Trompeten, Klarinetten und mehr. Melodien wie bisher aus `art/r61/chiptune.mjs`.
 - **Titelmusik „Zipflhosn-Marsch"** (`art/r97/blasmusik.py`): neue, eigene Bierzelt-Marschpolka für Blaskapelle.
+- **Mimik und Gestik** (`mimik.mjs` mit Tests, `poseMat`/`tagDriver` in `game.js`): Jeder Punkt einer Figur trägt sein Körperteil (`aPid`), der Vertex-Shader dreht Kopf, Arme, Brauen, Mund und Augen. Überholt = böser Blick und Faust, Treffer = Arme fuchteln, Geschoss im Anmarsch = Blick über die Schulter, Überholmanöver = Winken, Ziel = Jubel (Platz 1–3) oder hängender Kopf. Gilt auch für instanzierte KI-Fahrer; Ergebnisfenster und Menü zeigen den eigenen Fahrer in Bewegung.
+- **Revanche** (`revanche`): Wer den zurückholt, der ihn eben überholt (6 s) oder getroffen hat (14 s), bekommt einen Schub.
+- **Cups** (`cups.mjs`): erst Cup wählen, dann eine von vier Strecken; die stärksten Strecken zuerst (`TRACK_ORDER`). Strecken-Nummern bleiben, Bestzeiten gelten weiter.
+- **Weniger auf einmal**: seltene Modi unter „Mehr …", Gesperrtes ausgeblendet, Neulinge sehen im Bonus nur Tour, Tagesaufgabe und Glücksbrezn.
+- **Nahtlose Musik** (`loopTake`): Web-Audio-Schleife auf das Sample genau, Audio-Elemente nur noch als Start und Rückfall.
+- **Landschaft** (`hills.mjs`): geschichtete Tafelberge im Sonnen-Canyon, Vulkane mit Lavaströmen und Glutseen in der Lava-Feste.
 - **Klangquelle**: FluidR3_GM SoundFont von Frank Wen (MIT-Lizenz), gespielt mit FluidSynth.
 
 ## Runde 96 (22.12.2026): Menü neu geordnet, Hügel mit Charakter, Schriften im Projekt

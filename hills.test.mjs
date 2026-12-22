@@ -5,3 +5,6 @@ test('Naht der Kugel ist geschlossen',()=>{const e=1e-7;for(const y of [0,.4,.8]
 test('Farben sind gueltig, Schoko traegt oben Guss, Strand unten Sand',()=>{for(const k of ['forest','fair','night','haunted','fortress','beach','choco'])for(const d of dirs)hillColor([.05,.3,.1],k,...d,2).forEach(c=>assert.ok(c>=0&&c<=1.2));
  assert.ok(hillColor([.1,.03,.01],'choco',0,1,0)[1]>.6);assert.ok(hillColor([.1,.03,.01],'choco',1,0,0)[1]<.1);assert.ok(hillColor([.05,.3,.1],'beach',1,0,0)[0]>.7);});
 test('Baumplaetze liegen auf der Kuppe und zur Strecke hin',()=>{let i=0;const p=hillSpots(50,0,()=>((++i*.618)%1));for(const [x,y,z] of p){assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-9);assert.ok(y>.2&&y<.86);assert.ok(Math.abs(Math.atan2(z,x))<Math.PI*.63);}});
+import {butteR,butteColor,volcanoR,volcanoColor} from './hills.mjs';
+test('Tafelberge und Vulkane bleiben im alten Fussradius und werden nach oben schmaler',()=>{for(const f of [butteR,volcanoR])for(let s=0;s<14;s++)for(let a=0;a<6.3;a+=.1){let p=2;for(let t=0;t<=1;t+=.1){const r=f(a,t,s);assert.ok(r>.1&&r<=1,'r '+r);if(t===0||t>.85)p=r;}assert.ok(f(a,1,s)<f(a,0,s));}});
+test('Farben der Felsen sind gueltig',()=>{for(let a=0;a<6;a+=.3)for(let t=0;t<=1;t+=.05)for(const c of [butteColor([.4,.15,.08],[.8,.4,.2],a,t,3),volcanoColor([.05,.03,.03],a,t,3)])for(const v of c)assert.ok(Number.isFinite(v)&&v>=0&&v<1.3);});
