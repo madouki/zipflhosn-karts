@@ -2050,3 +2050,16 @@ html body #menu #tracks.many .track b{font-size:17px}
 .m-tile b{font-size:clamp(12px,1.45vw,15px)}.m-tile b small{display:block;margin-top:3px;font:800 10.5px/1 var(--wk-font);opacity:.92}
 .m-world{background:linear-gradient(180deg,#59d36a,#1f9a4b);color:#fff}.m-world b{text-shadow:0 2px 0 #0d5a2a}
 @media (max-width:700px) and (orientation:portrait){.m-tile{flex-direction:column;gap:3px;height:74px}.m-tile b{font-size:12px;text-align:center}.m-tile b small{font-size:9.5px;margin-top:2px}}
+
+/* ===== R98: Weihnachten (body.xmas) - Lichterkette und Schnee im Menue; sechs Fahrer je Reihe ===== */
+html body #menu #drivers{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#xmasFx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#xmasFx b{position:absolute;top:-14px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px #fffc;animation:xmFall var(--t) linear var(--d) infinite}
+@keyframes xmFall{to{transform:translate(var(--x),105vh)}}
+#xmasFx .xl{position:absolute;left:-1%;right:-1%;top:0;display:flex;justify-content:space-between}
+#xmasFx .xl i{--c:#ff4b3e;position:relative;width:11px;height:15px;margin-top:calc(5px + 11px*abs(sin(var(--i)*.785)));border-radius:45% 45% 50% 50%;background:var(--c);box-shadow:0 0 12px 3px var(--c),inset 2px 2px 3px #fff9;animation:xmGlow 1.8s ease-in-out calc(var(--i)*-.45s) infinite}
+#xmasFx .xl i:before{content:'';position:absolute;left:3px;top:-5px;width:5px;height:6px;border-radius:2px;background:#1f4a33}
+#xmasFx .xl i:nth-child(4n+2){--c:#ffd23f}#xmasFx .xl i:nth-child(4n+3){--c:#38d977}#xmasFx .xl i:nth-child(4n){--c:#4aa8ff}
+@keyframes xmGlow{50%{opacity:.45}}
+@media(max-width:700px){#xmasFx .xl i:nth-child(n+15),#xmasFx b:nth-of-type(n+20){display:none}}
+@media(prefers-reduced-motion:reduce){#xmasFx b,#xmasFx .xl i{animation:none}#xmasFx b{top:calc(var(--s)*9)}}

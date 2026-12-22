@@ -50,6 +50,7 @@ def build(key, S):
                     else:
                         N('lead', t, d, m, v, TPT); N('harm', t, d, third(m), v - 8, TPT); N('lead', t, d, m, v - 26, BRASS); N('spark', t, d, m + 12 if m < 80 else m, 82, PICC if part == 'c' else CLAR)
                         if part == 'c': N('ctr', t, d, m - 12, 88, CHOIR); N('ctr', t, d, third(m) - 12, 78, CHOIR)
+                    if XMAS: N('spark', t, max(d, .2), m if m >= 60 else m + 12, 86, GLOCK)
                     if l >= 1.5 and part in 'abc': N('lead', t - .05, .045, m - 1, 82, CLAR if part == 'a' else TPT, 0)
                 e += l
             bass = 24 + root + (12 if root < 5 else 0)                                   # Tuba: F1 .. D2, darueber Quinte
@@ -87,13 +88,17 @@ def build(key, S):
             if part == 'c':
                 for q in (1, 3): D(tb + q * E8, 39, 84); D(tb + q * E8 + .012, 39, 58)   # Zelt klatscht mit
             if b == 0: D(tb, 49, 108)
+            if XMAS:                                                                         # Schellenkranz in Achteln, Glockenspiel doppelt die Melodie
+                for q in range(4): D(tb + q * E8, 83, 92 if q % 2 == 0 else 72); D(tb + (q + .5) * E8, 83, 50)
             if b == nb - 1:
                 for k in range(6): D(tb + (1 + k * .5) * E8, 38, 66 + k * 9)
         bar0 += nb
     assert bar0 == BARS; return st, BARS * BAR
 
+XMAS = '--xmas' in sys.argv                      # Weihnachtsfassung: gleiche Laenge, gleiche Schleife
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); B.build = build; B.BOOST = dict(drums=1.35, lead=1.12, bass=1.05, ctr=.9); _r = B.room; B.room = lambda sec, seed=3: _r(.65, seed)
     total, f = B.mix('menu8', {}, out)
     r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; g = -14.2 - float(r.split('I:')[-1].split('LUFS')[0])
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-af', f'treble=g=2.5:f=5000,volume={g - .3:.2f}dB,alimiter=limit=0.9:level=0:attack=3:release=60', '-c:a', 'libmp3lame', '-q:a', '3', f'{out}/bgm_menu8.mp3'], check=True); print('Schleife', total)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-af', f'treble=g=2.5:f=5000,volume={g - .3:.2f}dB,alimiter=limit=0.9:level=0:attack=3:release=60', '-c:a', 'libmp3lame', '-q:a', '3', f'{out}/bgm_menu8{"_xmas" if XMAS else ""}.mp3'], check=True); print('Schleife', total)

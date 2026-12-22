@@ -288,8 +288,13 @@ const DRIVERS=[
  {k:'driver_lebi',n:'Lebi',i:'💝',kart:'Zuckerguss',acc:1.12,top:.96,grip:1.05,turn:1.04,sc:[.95,.98,.96],tip:'süß & spritzig'},
  {k:'driver_finster',n:'Finster',i:'🎩',kart:'Schwarzbier',acc:.9,top:1.08,grip:1.02,turn:.95,sc:[1.05,.97,1.05],tip:'dunkel & schnell'},
  // R60 Ritter in schwerer Ruestung (Nutzerwunsch, eigener Entwurf, prozedural): traege, aber schwer aus der Spur zu bringen
- {k:'driver_knight',n:'Ritter Kunz',i:'🛡',kart:'Rüstungsrenner',acc:.88,top:1.07,grip:1.07,turn:.94,sc:[1.05,1,1.05],tip:'gepanzert & standfest'}];
-const AI_DRIVERS=[0,6,1,5,3,7,2,8,4,9,5,6];
+ {k:'driver_knight',n:'Ritter Kunz',i:'🛡',kart:'Rüstungsrenner',acc:.88,top:1.07,grip:1.07,turn:.94,sc:[1.05,1,1.05],tip:'gepanzert & standfest'},
+ // R98 Weihnachten: Klaus und Renate (art/r97/create_drivers.py), im Advent auch im KI-Feld
+ {k:'driver_klaus',n:'Klaus',i:'🎅',kart:'Rutenrenner',acc:.93,top:1.07,grip:1.03,turn:.98,sc:[1.05,1,1.05],tip:'gemütlich & flott'},
+ {k:'driver_renate',n:'Renate',i:'🦌',kart:'Sternenspur',acc:1.13,top:.98,grip:1.03,turn:1.07,sc:[.97,1,.98],tip:'sprungstark'}];
+// R98: vom 1. Dezember bis 6. Januar ist Weihnachten (?xmas=1 / ?xmas=0 zum Ausprobieren)
+const XMAS=(()=>{const q=new URLSearchParams(location.search).get('xmas');if(q!==null)return q!=='0';const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6);})();
+const AI_DRIVERS=XMAS?[0,10,1,5,11,7,2,8,4,6,5,9]:[0,6,1,5,3,7,2,8,4,9,5,6];
 // R55 Online: Zustand der Verbindung (siehe Online-Block unten) und Startaufstellung nach globalem Platz
 let net=null,trysteroP=null,battle=null;
 // R57 Starterfeld: Rennen mit 12 Karts in Dreierreihen (gleiche Tiefe wie vorher 8 in Zweierreihen), Arena und
@@ -424,7 +429,7 @@ function mergeByMaterial(root){root.updateMatrixWorld(true);const groups=new Map
   const key=KEEP_MATS.has(m.name)?'n:'+m.name:m.uuid,e=groups.get(key)||{m,g:[]};e.g.push(g);groups.set(key,e);});
  if(baked.length)groups.set('baked',{m:stdMat({name:'Baked',vertexColors:true,roughness:rough/cnt,metalness:Math.min(.35,metal/cnt)}),g:baked});
  const out=new T.Group();for(const e of groups.values()){const mixed=new Set(e.g.map(g=>!!g.index)).size>1;const gs=e.g.map(g=>{g=mixed&&g.index?g.toNonIndexed():g;if(!g.attributes.normal)g.computeVertexNormals();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(k==='uv'&&e.m.map)&&k!=='aPid'&&!(k==='color'&&e.m.vertexColors))g.deleteAttribute(k);return g;});const geo=mergeGeometries(gs,false);if(geo)out.add(new T.Mesh(geo,e.m));else for(const g of gs)out.add(new T.Mesh(g,e.m));}return out;}
-let loaded=0;const PROTO_FILES=['kart','mushroom','gate','tree','rock','balloon','itembox','banana','shell','ramp','grandstand','spectator','bouncepad','podium','trophy','ghost','gravestone','pumpkin','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','kartbodies','glider','crystal','windring','kartkit','coin','clouds','inkcap','tunnelkit','windsock'];
+let loaded=0;const PROTO_FILES=['kart','mushroom','gate','tree','rock','balloon','itembox','banana','shell','ramp','grandstand','spectator','bouncepad','podium','trophy','ghost','gravestone','pumpkin','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','kartbodies','glider','crystal','windring','kartkit','coin','clouds','inkcap','tunnelkit','windsock'];
 // Villa und Burg sind gross und stehen nur auf je einer Strecke: erst nach dem Start nachladen
 const LATE_FILES=['voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','mansion','castle','schloss','wiesn','gothic','roottree','neongate','magnetarch','coastertruss','ferriswheel','dragon','transform','elements','ow','hazards','landmarks','critters','tower'];
 // Ohne Materialverschmelzung laden: der Drache braucht seine Teile (Glied, Kopf, Kiefer, Schwanz) einzeln
@@ -467,13 +472,13 @@ function lookMat(m){if(LITE||!m||!m.isMeshStandardMaterial||looked.has(m))return
 function kartLook(root){if(!LITE&&root)root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(lookMat):lookMat(o.material);});return root;}
 // Lack der Karosserie mit Klarlack (MeshPhysical): kraeftiger Glanz ueber der Farbe, auch bei Instanz-Farben
 function clearcoatRoot(root){if(LITE)return root;root.traverse(o=>{if(!o.isMesh||o.material?.name!=='BodyPaint'||o.material.isMeshPhysicalMaterial)return;const s=o.material,p=new T.MeshPhysicalMaterial();T.MeshStandardMaterial.prototype.copy.call(p,s);p.defines={STANDARD:'',PHYSICAL:''};p.clearcoat=1;p.clearcoatRoughness=.12;o.material=p;});return root;}
-for(const k of ['kartbodies','kart','kartkit','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster'])PREP[k]=r=>prepDriver(kartLook(k==='kart'||k==='kartkit'||k==='kartbodies'?clearcoatRoot(r):r),k);
+for(const k of ['kartbodies','kart','kartkit','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate'])PREP[k]=r=>prepDriver(kartLook(k==='kart'||k==='kartkit'||k==='kartbodies'?clearcoatRoot(r):r),k);
 // R54 Pilzi in Tracht: gruene Weste und rotes Halstuch statt blau-gelb (eigenstaendiger Look). Vor dem
 // Verschmelzen umfaerben - danach stecken die Farben in den Vertexfarben.
 const PRE_MERGE={driver:r=>{applyTint(r,'Suit',0x3f7a44);applyTint(r,'Scarf',0xd0342c);tagDriver(r);}};
 // ---------- R97 Mimik und Gestik: jeder Punkt einer Fahrerfigur traegt sein Koerperteil (aPid), der Vertex-Shader dreht Kopf, Arme,
 // Brauen, Mund und Augen. So bewegen sich auch die instanzierten KI-Fahrer einzeln, ohne Knochen. Logik: mimik.mjs
-const DRIVER_KEYS=['driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster'];
+const DRIVER_KEYS=['driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate'];
 for(const k of DRIVER_KEYS)PRE_MERGE[k]??=r=>tagDriver(r);
 function tagDriver(root){root.updateMatrixWorld(true);const c=new T.Vector3();root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry=o.geometry.clone(),own=g.attributes._pid;
   if(own){const a=new Float32Array(own.count);for(let i=0;i<a.length;i++)a[i]=own.getX(i);g.setAttribute('aPid',new T.BufferAttribute(a,1));g.deleteAttribute('_pid');return;}
@@ -482,7 +487,7 @@ function tagDriver(root){root.updateMatrixWorld(true);const c=new T.Vector3();ro
   g.setAttribute('aPid',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(id),1));});}
 // Drehpunkte je Figur: Hals, Schultern; Lebi ist ganz Kopf (Arme drehen mit, Kopfdrehung gedaempft)
 const POSE_RIG={driver:{n:.46,s:[.3,.35,.07]},driver_turtle:{n:.42,s:[.36,.35,.02]},driver_robot:{n:.5,s:[.36,.4,0]},driver_cat:{n:.44,s:[.35,.36,0]},driver_penguin:{n:.8,s:[.38,.64,0]},
- driver_sepp:{n:.84,s:[.31,.72,0]},driver_vroni:{n:.82,s:[.4,.68,.04]},driver_lebi:{n:.42,s:[.6,.92,0],yaw:.55,all:1},driver_finster:{n:.86,s:[.31,.72,0]}};
+ driver_sepp:{n:.84,s:[.31,.72,0]},driver_vroni:{n:.82,s:[.4,.68,.04]},driver_lebi:{n:.42,s:[.6,.92,0],yaw:.55,all:1},driver_finster:{n:.86,s:[.31,.72,0]},driver_klaus:{n:.84,s:[.33,.7,0]},driver_renate:{n:.84,s:[.3,.68,0]}};
 const poseU=()=>({uMa:{value:new T.Vector4(0,0,0,1)},uMb:{value:new T.Vector4()},uMc:{value:new T.Vector4(0,0,1,0)},uMd:{value:new T.Vector4(1,1,1,0)}}),POSE_U0=poseU();
 const setPoseU=(u,q)=>{u.uMa.value.fromArray(q,0);u.uMb.value.fromArray(q,4);u.uMc.value.fromArray(q,8);u.uMd.value.fromArray(q,12);};
 const POSE_GLSL=`attribute float aPid;uniform vec3 uPiv[9];uniform vec4 uRig;
@@ -540,7 +545,7 @@ function createPrototypeRecovery(names,prototypes,onRecovered){
    handled=true;onRecovered();return true;}};
 }
 // Leicht-Modus: Low-Poly-Fassungen aus art/r44/make_lod.py (Blender Decimate, gleiche Objekt- und Materialnamen)
-const LO_FILES=new Set(['kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
+const LO_FILES=new Set(['driver_klaus','driver_renate','kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
 function loadProto(name){return new Promise(resolve=>{
  const tryLoad=attempt=>{new GLTFLoader().load(`assets/${LITE&&LO_FILES.has(name)?'lo/':''}${name}.glb`,g=>{PRE_MERGE[name]?.(g.scene);let root=NO_MERGE.has(name)?g.scene:mergeByMaterial(g.scene);if(PREP[name])root=PREP[name](root);const merged=liteRoot(root);markShared(merged);P[name]=merged;progress();resolve();},undefined,
   ()=>{if(attempt<2){setTimeout(()=>tryLoad(attempt+1),1200);}else{P[name]=null;progress();resolve();}});};
@@ -849,7 +854,7 @@ function syncGlider(r,dt,spin){const g=r.mesh.userData.glider;if(!g)return;
  g.scale.set(.09+.91*open,.17+.83*open,.28+.72*open);g.position.y=-1.1*(1-open)+Math.sin(elapsed*4+r.id)*.045*open;
  if(r.id===0&&r.gliding&&!r.gliderSeen&&state==='race'){r.gliderSeen=true;toast('PILZGLEITER!  DRIFT = TRICK',1.3,'good');}}
 function kart(color,goldLook=false,dtype=0,style){let g;if(P.kart){g=new T.Group();const body=cloneProto(kartProto(dtype,style));applyTint(body,'BodyPaint',color,goldLook?{metalness:.65,roughness:.28}:null);g.add(body);
-  const wheels=[];if(P.kartwheel&&style!=='drache')for(const [x,y,z,s,w] of [[-1,.42,1,1,1],[1,.42,1,1,1],[-1.05,.48,-.9,1.14,1.3],[1.05,.48,-.9,1.14,1.3]]){const piv=new T.Group(),wh=cloneProto(P.kartwheel);piv.position.set(x,y,z);wh.scale.set(w*(x>0?-1:1),s,s);piv.add(wh);g.add(piv);wheels.push({piv,wh,front:z>0,r:y,dir:1});}
+  const wheels=[];if(P.kartwheel&&style!=='drache'&&style!=='schlitten')for(const [x,y,z,s,w] of [[-1,.42,1,1,1],[1,.42,1,1,1],[-1.05,.48,-.9,1.14,1.3],[1.05,.48,-.9,1.14,1.3]]){const piv=new T.Group(),wh=cloneProto(P.kartwheel);piv.position.set(x,y,z);wh.scale.set(w*(x>0?-1:1),s,s);piv.add(wh);g.add(piv);wheels.push({piv,wh,front:z>0,r:y,dir:1});}
   const dproto=P[(DRIVERS[dtype]||DRIVERS[0]).k]||P.driver;
   let driver=null;if(dproto){driver=cloneProto(dproto);applyTint(driver,'CapPaint',goldLook?0xffd23f:color);driver.position.set(0,.95,-.35);g.add(driver);}
   g.userData.parts={wheels,driver};if(style==='drache'){g.userData.parts.dino=dinoRig(g,color);g.userData.parts.dy=.34;if(driver)driver.position.y=.95+.34;}kartLook(g);g.userData.parts.pose=poseRig(driver,dproto?.userData.rig);}else{g=new T.Group();const body=mat(color,{roughness:.35});box(g,body,0,.68,0,1.75,.55,2.4);box(g,dark,0,.95,-.28,.9,.75,.72);sphere(g,cream,0,1.9,-.08,.45);for(const x of [-1,1])for(const z of [-.9,1]){const w=mesh(new T.CylinderGeometry(.43,.43,.38,14),dark,g,x,.44,z);w.rotation.z=Math.PI/2;}}
@@ -939,13 +944,13 @@ const kartsG=new T.Group();actors.add(kartsG);
 // instanzierten KI-Karts lagen sie sogar ohne Versatz im Fahrer) und kostet keinen eigenen Draw-Call.
 const kartProtos=new Map();
 // R56 Karosserien (art/r56/create_kartbodies.py): Keilflitzer (Standard) und Tourenwagen - fuer das eigene Kart waehlbar
-let kartStyle=store.get('kartStyle','fass');const KSTYLES=[['fass','Fass'],['keil','Keil'],['tourer','Tourer'],['klassik','Klassik'],['drache','Drache']];
+let kartStyle=store.get('kartStyle','fass');const KSTYLES=[['fass','Fass'],['keil','Keil'],['tourer','Tourer'],['limo','Limo'],['klassik','Klassik'],['drache','Drache'],['schlitten','Schlitten']];
 // R97: Auspuff- und Bremslicht-Stellen je Karosserie; Karosserie der KI je Fahrerfigur (im Leicht-Modus alle Klassik)
-const KART_FIT={fass:{f:[.46,.44,-2.1],b:[.52,.98,-2.0]},keil:{f:[.24,.64,-2.2],b:[1.08,.66,-1.68]},tourer:{f:[.3,.46,-2.2],b:[1.09,.66,-1.7]}};
-const AI_STYLE=['klassik','tourer','keil','klassik','keil','fass','tourer','klassik','tourer','klassik'];
+const KART_FIT={fass:{f:[.46,.44,-2.1],b:[.52,.98,-2.0]},keil:{f:[.24,.64,-2.2],b:[1.08,.66,-1.68]},tourer:{f:[.3,.46,-2.2],b:[1.09,.66,-1.7]},schlitten:{f:[.88,.16,-2.1],b:[.5,.82,-1.92]},limo:{f:[.52,.46,-2.2],b:[.57,.78,-2.06]}};
+const AI_STYLE=['klassik','tourer','keil','klassik','keil','fass','tourer','limo','limo','klassik','schlitten','schlitten'];
 function fitKart(u,style){const F=KART_FIT[style];if(!F)return;u.flames?.forEach((m,i)=>m.position.set(i?F.f[0]:-F.f[0],F.f[1],F.f[2]));u.brakes?.forEach((m,i)=>m.position.set(i?F.b[0]:-F.b[0],F.b[1],F.b[2]));}
 function kartProto(t,style){if(!P.kart)return null;if(style==='drache')return dinoProto();
- if(style&&style!=='klassik'){const src=P.kartbodies?.getObjectByName(style==='tourer'?'KB_Tourer':style==='fass'?'KB_Fass':'KB_Keil');if(src){let q=kartProtos.get('S'+style);if(!q){const root=new T.Group();root.add(src.clone(true));q=mergeByMaterial(root);markShared(q);kartProtos.set('S'+style,q);}return q;}}
+ if(style&&style!=='klassik'){const src=P.kartbodies?.getObjectByName({tourer:'KB_Tourer',fass:'KB_Fass',schlitten:'KB_Schlitten',limo:'KB_Limo'}[style]||'KB_Keil');if(src){let q=kartProtos.get('S'+style);if(!q){const root=new T.Group();root.add(src.clone(true));q=mergeByMaterial(root);markShared(q);kartProtos.set('S'+style,q);}return q;}}
  const k=DRIVERS[t]?t:0,kit=P.kartkit?.getObjectByName('KX_'+k);if(!kit)return P.kart;
  let p=kartProtos.get(k);if(p)return p;const root=new T.Group();root.add(P.kart.clone(true),kit.clone(true));
  p=mergeByMaterial(root);markShared(p);kartProtos.set(k,p);return p;}
@@ -959,7 +964,7 @@ function buildKartInstances(types){ensureR60Protos();kartInst=null;if(!types||!t
   const gr=inst.groups[gi],br=inst.bodies[gi]||(inst.bodies[gi]=(()=>{const meshes=[];mk(kartProto(t,LITE?undefined:AI_STYLE[t]),meshes,'BodyPaint',types.filter(x=>x===t).length);return {meshes,used:0};})());
   inst.dmap[slot]={g:gr,i:gr.used++};inst.bmap[slot]={g:br,i:br.used++};});
  kartInst=inst;}
-function kartVirtual(color,slot,style){const g=new T.Group(),wheels=[];for(const [x,y,z,s,w] of WHEEL_SLOTS){const piv=new T.Group(),wh=new T.Object3D();piv.position.set(x,y,z);wh.rotation.order='YXZ';if(x>0)wh.rotation.y=Math.PI;wh.scale.set(w,s,s);piv.add(wh);g.add(piv);wheels.push({piv,wh,front:z>0,r:y,dir:x>0?-1:1});}
+function kartVirtual(color,slot,style){const g=new T.Group(),wheels=[];for(const [x,y,z,s,w] of WHEEL_SLOTS){const piv=new T.Group(),wh=new T.Object3D();piv.position.set(x,y,z);wh.rotation.order='YXZ';if(x>0)wh.rotation.y=Math.PI;wh.scale.set(w,s,s);if(!LITE&&style==='schlitten')wh.scale.setScalar(0);piv.add(wh);g.add(piv);wheels.push({piv,wh,front:z>0,r:y,dir:x>0?-1:1});}
  const driver=new T.Object3D();driver.position.set(0,.95,-.35);g.add(driver);
  const shield=new T.Mesh(shieldGeo,shieldMat);shield.position.y=1;shield.visible=false;g.add(shield);const flames=[-.45,.45].map(x=>{const f=new T.Mesh(flameGeo,flameMat);f.position.set(x,.72,-1.72);f.visible=false;g.add(f);return f;});
  // R53: auch KI-Karts haben Brems- und Ruecklichter (vorher nur der Spieler)
@@ -1131,7 +1136,7 @@ function buildWorld(){mapBase=null;bprof.length=0;bprofT=performance.now();world
   // R60 Riesendom: die Stadt steht auf einem Felsplateau hoch ueber einem Wolkenmeer - Insel tiefer, Seiten aus Fels
   const isH=theme.cloudSea?74:12,cliff=theme.cloudSea?stdMat({map:speckleTexture(hex(theme.skirt),hex(0x5a4a44),2400),roughness:1}):grassMat;
   mesh(new T.CylinderGeometry(210*WK,theme.cloudSea?150*WK:210*WK-15,isH,Math.round(96*Math.sqrt(WK))),theme.cloudSea?[cliff,grassMat,cliff]:grassMat,world,0,-isH/2-.3,0).castShadow=false;}
- lakeMask=lakeMask&&elems.some(z=>z.lake)?lakeMask:null;buildHazards();buildLandmarks();buildDeco();buildTrench();buildDesert();buildCharacter();buildR60();buildChoco();buildVoxel();buildCity();buildDomePix();buildBayIce();buildTsunami();buildOil();buildArcade();if(elems.length)buildElems();if(course.openWorld){buildOW();buildArena();}if(elemFx)buildBuoyInst();
+ lakeMask=lakeMask&&elems.some(z=>z.lake)?lakeMask:null;buildHazards();buildLandmarks();buildDeco();buildTrench();buildDesert();buildCharacter();buildR60();if(XMAS)buildXmas();buildChoco();buildVoxel();buildCity();buildDomePix();buildBayIce();buildTsunami();buildOil();buildArcade();if(elems.length)buildElems();if(course.openWorld){buildOW();buildArena();}if(elemFx)buildBuoyInst();
  // R60: Bucht - Meer knapp unter dem Strand (die Wellen lecken am Sandrand); Eisstock-See - zugefrorenes Meer ohne Wellen;
  // Riesendom - warmes Wolkenmeer tief unter der Stadt
  const seaY=theme.beach?-2.7:theme.frozen?-1.4:theme.cloudSea?-64:-12;if(r60)r60.seaY=seaY;
@@ -3006,6 +3011,26 @@ const r60SeaSide=d=>{const a=sample(d,30).p,b=sample(d,-30).p;return Math.hypot(
 function r60Band(d0,d1,o0,o1,y,steps,uvLen=20){const n=steps+1,v=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];
  for(let i=0;i<n;i++){const d=d0+(d1-d0)*i/steps;for(let s=0;s<2;s++){const p=sample(d,s?o1:o0).p;v.set([p.x,y,p.z],(i*2+s)*3);uv.set([s,(d-d0)/uvLen],(i*2+s)*2);}if(i<steps){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0)for(let i=0;i<g.attributes.normal.count;i++)g.attributes.normal.setY(i,Math.abs(g.attributes.normal.getY(i)));return g;}
+// ---------- R98 Weihnachten: geschmueckte Christbaeume und Zuckerstangen am Streckenrand (nur Zierde, kein Hindernis - Bestzeiten
+// bleiben vergleichbar), leichter Schneefall ohne Einfluss auf die Haftung
+const XMAS_SNOW=['forest','meadow','alm','night','haunted','city','ice','fair','choco','dome','gothic'];
+function xmasTree(){return r60Proto('christbaum',()=>{const p=[[new T.CylinderGeometry(.24,.34,1.4,7).translate(0,.7,0),0x5a3a22]],gl=[],C=[0xff3b30,0xffd23f,0x38b6ff,0xff7ad9,0x5dff8a];
+ for(let k=0;k<4;k++){const R=2.5-k*.52,y=1.1+k*1.35;p.push([new T.ConeGeometry(R,2.2,10).translate(0,y+1.1,0),k%2?0x1a5c38:0x207044]);const n=9-k*2;
+  p.push([new T.TorusGeometry(R*.72,.07,5,22).rotateX(Math.PI/2+.12).translate(0,y+.62,0),0xf2c14e]);
+  for(let i=0;i<n;i++){const a=i/n*TAU+k*.5,x=Math.cos(a)*R*.93,z=Math.sin(a)*R*.93;gl.push([new T.SphereGeometry(.19,8,6).translate(x,y+.1,z),C[(i+k)%5]]);}
+  p.push([new T.ConeGeometry(R*.5,.62,10).translate(0,y+1.92,0),0xf4f8fc]);}
+ for(let i=0;i<5;i++)gl.push([new T.ConeGeometry(.2,.62,4).translate(0,.45,0).rotateZ(i/5*TAU).translate(0,7.45,0),0xffd84a]);
+ [[1.9,.45,1.3,.9,0xd7263d],[-1.7,.38,1.5,.76,0x2f6bff],[.5,.32,2.3,.64,0x2fae5a]].forEach(([x,y,z,s,c])=>p.push([new T.BoxGeometry(s,s,s).translate(x,y,z),c],[new T.BoxGeometry(s*1.03,s*1.03,s*.2).translate(x,y,z),0xffe9b0],[new T.BoxGeometry(s*.2,s*1.03,s*1.03).translate(x,y,z),0xffe9b0]));
+ return r60Group([[r60Bake(p),r60Mat({flatShading:true})],[r60Bake(gl),new T.MeshBasicMaterial({vertexColors:true}),false]]);});}
+function caneProto(){return r60Proto('zuckerstange',()=>{const p=[];let n=0;const seg=(a,b)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(.17,.17,d.length()*1.04,9);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));const c=a.clone().add(b).multiplyScalar(.5);p.push([g.translate(c.x,c.y,c.z),n++%2?0xd7263d:0xfaf7f2]);};
+ const pt=[];for(let y=0;y<=2.8;y+=.4)pt.push(new T.Vector3(0,y,0));for(let i=1;i<=7;i++){const a=i/7*Math.PI*1.1;pt.push(new T.Vector3(.62-Math.cos(a)*.62,2.8+Math.sin(a)*.62,0));}for(let i=1;i<pt.length;i++)seg(pt[i-1],pt[i]);
+ return r60Group([[r60Bake(p),r60Mat({roughness:.35})]]);});}
+function buildXmas(){const put=(d,of,rad)=>{const s=decoSpot(lapDist(d),of,rad);if(!s)return null;const c=sample(d,0).p;return{x:s.p.x,y:Math.max(0,groundAt(lapDist(d),of).y),z:s.p.z,ry:Math.atan2(c.x-s.p.x,c.z-s.p.z)};};
+ const trees=[],canes=[],n=Math.max(6,Math.round(length/95));
+ for(const s of [-1,1]){for(const d of [16,40])for(const o of [15,18,22]){const t=put(d,s*o,2.8);if(t){trees.push({...t,s:1.15});break;}}
+  for(let k=0;k<5;k++){const t=put(-26+k*13,s*11.5,.5);if(t)canes.push({...t,ry:t.ry+(s>0?Math.PI/2:-Math.PI/2)});}
+  for(let i=1;i<n;i++){const d=(i+(s>0?.5:0))/n*length;for(const o of [16,20,25]){const t=put(d,s*o,2.8);if(t){trees.push({...t,s:.85+(i*7%5)/12});break;}}}}
+ r60Inst(xmasTree(),trees);r60Inst(caneProto(),canes);return trees.length;}
 function buildR60(){r60=null;const C=course;if(!C.surf&&!C.tide&&!C.crabs&&!C.bay&&!C.ice&&!C.curling&&!C.blocks&&!C.snow&&!C.sentinels&&!C.dome)return;
  r60={surf:[],tide:null,crabs:[],turtles:[],beam:null,ice:[],curls:[],blocks:[],sents:[],smoke:null,flames:[],lake:null,glowMats:[]};
  // --- Bucht: Brandung, Krabben, Strandleben, Leuchtturm, Schildkroeten im Meer
@@ -4077,7 +4102,7 @@ for(const [name,ms] of Object.entries(FX_INTERVAL)){const play=SFX[name];SFX[nam
 // R61: eigene Chiptune-Stuecke je Strecke (art/r61/chiptune.mjs -> Blender-Mixdown), die alten drei bleiben fuer Pilz, Canyon, Neon
 // R65: eigene Chiptune-Stuecke auch fuer Menue, Pilz-Promenade, Sonnen-Canyon, Neon-Pilzwald und Lobby-Welt (art/r61/chiptune.mjs, ffmpeg-MP3)
 // R72: dreizehn Stuecke (alle Strecken und die Lobby) laufen als lokal erzeugte, gemasterte Mixe (assets/audio/drive/, art/audio-20261002/music-v3.mjs) mit exakt kopiertem Loop-Anfang
-const BGM_SRC={menu:'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
+const BGM_SRC={menu:typeof XMAS!=='undefined'&&XMAS?'drive/bgm_menu8_xmas.mp3':'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
 const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":70.243902,"polka":78.90411,"canyon":74.805195,"neon":82.285714,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":60.952381,"ice":70.243902,"dome":71.111111,"choco":82.285714,"lava":64.719101,"kirmes":64.0});
 // R97: alle vierzehn Stuecke neu mit echten Instrumenten arrangiert (art/r97/band.py: FluidSynth + FluidR3 GM, MIT). Die Pegel gleichen die gemessene Lautheit auf -14,3 LUFS an (Menue -15,5)
 const TRACK_GAIN={alm:0.989,beach:0.989,canyon:0.989,choco:0.989,dome:0.989,gothic8:0.989,ice:1.0,kirmes:0.989,lava:0.989,lobby:0.989,menu:0.861,neon:0.989,polka:1.0,space:0.989,race:1};
@@ -5301,6 +5326,10 @@ function film(id,el,k,kind,W,H,{secs=2.2,hold=0,cam}={}){const my=films[id]=Symb
  // hold: Geste einmal, dann Pause (Menue) - sonst die zweite Haelfte hin und her (Ergebnis)
  const play=(i,d)=>{if(films[id]!==my||!el.isConnected)return;if(!document.hidden&&el.offsetParent!==null)put(fr[i]);let nx=i+d,w=83;if(hold){if(nx>=n){nx=0;w=hold*1000;}}else if(nx>=n||(d<0&&nx<n>>1)){d=-d;nx=i+d;}setTimeout(play,w,nx,d);};
  make();}
+// R98: Schneeflocken und Lichterkette im Menue - reines CSS, steht bei "weniger Bewegung" still
+if(XMAS){document.body.classList.add('xmas');const x=document.createElement('div');x.id='xmasFx';x.setAttribute('aria-hidden','true');
+ x.innerHTML='<div class="xl">'+Array.from({length:26},(_,i)=>`<i style="--i:${i}"></i>`).join('')+'</div>'+Array.from({length:34},(_,i)=>{const h=k=>(Math.sin(i*12.9898+k*78.233)*43758.5453%1+1)%1;return `<b style="left:${(h(1)*100).toFixed(1)}%;--s:${(4+h(2)*7).toFixed(1)}px;--t:${(9+h(3)*11).toFixed(1)}s;--d:${(-h(4)*20).toFixed(1)}s;--x:${(h(5)*90-45).toFixed(0)}px;opacity:${(.45+h(6)*.5).toFixed(2)}"></b>`;}).join('');
+ $('menu').prepend(x);const ic=document.querySelector('.mb-icon'),tg=document.querySelector('.menu-tag');if(ic)ic.textContent='🎄';if(tg)tg.textContent='Frohe Weihnachten! Klaus & Renate fahren mit.';}
 function garageTick(){if(state!=='menu'||!renderer||!P.kart||document.hidden)return;const dk=(DRIVERS[driverIndex]||DRIVERS[0]).k,key=[driverIndex,colorIndex,kartStyle,myTopper()||'',!!P[dk],!!P.kartwheel,!!P.kartbodies].join('|');if(key===garageKey)return;garageKey=key;
  const k=garageKart();if(!k)return;const m=newMood(0);m.kind='happy';m.t=.32;const cv=garageShot(k,REST,640,520),g=$('garage'),h=$('heroImg');if(g)g.src=cv.toDataURL('image/png');driverCard();if(!h)return;
  if(LITE||TEST||REDUCED.matches){films.hero=null;h.width=640;h.height=520;h.getContext('2d').drawImage(garageShot(k,moodTarget(m),640,520),0,0);}else film('hero',h,k,'happy',480,390,{hold:4.5});}
@@ -5666,7 +5695,7 @@ let wxPeekT=0;function wxStrip(){const el=$('wxStrip');if(!el)return;if(!wxActiv
  const fc=forecast(wxPlan,course.theme);el.innerHTML=fc.map((f,i)=>`<i class="${i===cur?'on':i<cur?'past':''}">${f}</i>`).join('<b>›</b>');el.hidden=false;el.title='Wetterbericht: '+fc.join(' → ');el.classList.add('peek');clearTimeout(wxPeekT);wxPeekT=setTimeout(()=>el.classList.remove('peek'),5500);}
 function wxTick(dt,now){const live=state==='race'||state==='countdown'||state==='paused'||state==='finished';
  if(!live){if(wxActive||wxBase)wxRestore();return;}if(!wxActive||!wxBase)return;const p=racers[0];if(!p)return;
- const prog=state==='countdown'?0:Math.max(0,p.distance/length),m=weatherMix(wxPlan,p.finishTime!==null?LAPS-.5:prog),L=weatherLook(wxBase.look,m),t=(now/1000)%600;wxM=m;
+ const prog=state==='countdown'?0:Math.max(0,p.distance/length),m=weatherMix(wxPlan,p.finishTime!==null?LAPS-.5:prog),L=weatherLook(wxBase.look,m),t=(now/1000)%600;wxM=m;const xs=XMAS&&XMAS_SNOW.includes(course.theme)&&!(m.rain>.1||m.storm>.1||m.sand>.1)?.45:0;
  // Licht, Himmel, Nebel (unter Wasser uebernimmt das Element-Wasser Nebel und Hintergrund)
  const uw=elemFx&&elemFx.uw>0,f=scene.fog;
  if(!uw){const key=L.skyTop+'|'+L.skyBottom;if(key!==wxSkyKey){wxSkyKey=key;wxSky(L.skyTop,L.skyBottom);}scene.background=wxSkyTex;if(f){f.color.setHex(L.fog);f.near=L.fogNear;f.far=L.fogFar;}}
@@ -5686,7 +5715,7 @@ function wxTick(dt,now){const live=state==='race'||state==='countdown'||state===
  const rain=Math.min(1,(m.rain||0)+(m.storm||0)*.15),inT=tunnelMix>.5;
  wxRain.visible=rain>.02&&!inT&&!uw;if(wxRain.visible){const u=wxRain.material.uniforms;u.uTime.value=t;u.uAmt.value=rain*(m.storm>.5?1:.8);u.uCam.value.copy(cam);u.uVel.value.set(wx*(3+gust*4),-34,wz*(3+gust*4));u.uBox.value.set(64,34,64);
   u.uCol.value.setHex(L.L<.4?0x9fb4d8:0xd4e4ff);u.uAlpha.value=L.L<.4?.34:.5;}
- const fl=[['snow',m.snow||0],['sand',m.sand||0],['ash',m.ash||0]].sort((a,b)=>b[1]-a[1])[0];
+ const fl=[['snow',Math.max(xs,m.snow||0)],['sand',m.sand||0],['ash',m.ash||0]].sort((a,b)=>b[1]-a[1])[0];
  wxFlakes.visible=fl[1]>.02&&!inT&&!uw;if(wxFlakes.visible){const u=wxFlakes.material.uniforms,k=fl[0];u.uTime.value=t;u.uAmt.value=fl[1];u.uCam.value.copy(cam);u.uPx.value=px;
   if(k==='snow'){u.uVel.value.set(wx*1.5,-3.1,wz*1.5);u.uBox.value.set(58,30,58);u.uSway.value=1.1;u.uSize.value=.27;u.uCol.value.setHex(0xffffff);u.uAlpha.value=.92;}
   else if(k==='sand'){u.uVel.value.set(wx*(16+gust*5),-.6,wz*(16+gust*5));u.uBox.value.set(58,16,58);u.uSway.value=.6;u.uSize.value=.11;u.uCol.value.setHex(0xe7b779);u.uAlpha.value=.75;}

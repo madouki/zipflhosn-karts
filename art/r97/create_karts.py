@@ -201,7 +201,71 @@ tube('Seat', [(-.1, 1.17, -1.69), (-.08, 1.12, -1.75), (.08, 1.12, -1.75), (.1, 
 torus('Tire', (0, .8, -2.0), .29, .085, (1.32, 0, 0), 30, 9); torus('White', (0, .805, -2.075), .285, .018, (1.32, 0, 0), 30, 6); lathe('Rim', [(0, 0), (.21, 0), (.2, .05), (.1, .08), (0, .085)], (0, .8, -2.0), 24, ro=(-1.82, 0, 0)); ball('Gold', (0, .825, -2.095), (.05, .05, .03), 12, 7)   # Ersatzrad
 for x in (-.13, .13): tube('Seat', [(x, 1.1, -1.9), (x, .98, -2.09), (x, .62, -2.11), (x, .5, -1.98)], .026, 7, 3)
 plate((.0, .42, -2.14)); plate((0, .4, 2.1))
-finish('KB_Tourer'); export('kartbodies.glb')
+finish('KB_Tourer')
+
+# ================================================================== Schlitten: geschwungene Wanne auf Kufen, Geschenkesack, Laterne, Schellen (faehrt ohne Raeder)
+mat('Rot', (.62, .015, .02), .5); mat('Gruen', (.02, .26, .09), .5); mat('Sack', (.34, .20, .09), .85); mat('Lila', (.28, .08, .5), .5)
+Q = .8 * F; n = 30
+side = lambda t: cr([(2.0, 1.32), (1.72, .92), (1.2, .74), (.55, .78), (-.1, .92), (-.8, 1.08), (-1.4, 1.3), (-1.92, 1.72)], t)      # Oberkante (z, y)
+for s in (-1, 1): # Seitenwand mit Goldkante
+    v = []; f = []
+    for i in range(n + 1):
+        z, y = side(i / n); w = .5 + .28 * math.sin(math.pi * min(1, i / n * 1.05)) ** .6; yb = .5 + .32 * max(0, i / n - .8) / .2 * .6 + .5 * max(0, .12 - i / n) / .12
+        for j in range(7): u = j / 6; v.append((s * (w - .1 * (1 - u) ** 2 + .05 * math.sin(u * math.pi)), yb + (y - yb) * u, z))
+    for i in range(n):
+        for j in range(6): f.append((i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j))
+    o = mesh(v, f, 'BodyPaint'); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .07; so.offset = 0
+    tube('Gold', [v[i * 7 + 6] for i in range(0, n + 1)], .042, 8, 1); tube('White', [(s * (abs(v[i * 7 + 3][0]) + .045), v[i * 7 + 3][1] + .1, v[i * 7 + 3][2]) for i in range(3, n - 2)], .02, 6, 1)
+    tube('Gold', [(s * .55, 1.32, 1.98), (s * .56, 1.52, 2.1), (s * .56, 1.62, 1.95), (s * .56, 1.52, 1.84), (s * .56, 1.45, 1.93)], [.05, .05, .045, .035, .02], 8, 5); tube('Gold', [(s * .56, 1.72, -1.9), (s * .57, 1.9, -2.08), (s * .57, 1.8, -2.26), (s * .57, 1.68, -2.16)], [.05, .045, .04, .02], 8, 5)
+    # Kufe mit hochgezogener Spitze
+    tube('Gold', [(s * .86, .1, -2.0), (s * .88, .06, -1.2), (s * .88, .06, .4), (s * .88, .09, 1.4), (s * .88, .3, 2.05), (s * .88, .72, 2.32), (s * .88, 1.0, 2.12), (s * .88, .92, 1.92), (s * .88, .8, 2.0)], [.06, .07, .07, .07, .065, .055, .05, .04, .022], 9, 6)
+    for z in (-1.35, -.35, .75): tube('Gold', [(s * .88, .08, z), (s * .82, .3, z - .05), (s * .62, .52, z)], [.042, .038, .042], 8, 4)
+    for k in range(5): ball('Gold', (s * (.795 - .02 * abs(k - 2)), .66 + .035 * k, .5 - k * .42), .07, 12, 8); tube('Dark', [(s * .86, .63 + .035 * k, .5 - k * .42), (s * .86, .6 + .035 * k, .5 - k * .42)], .014, 5, 1)   # Schellen
+    ball('KartLight', (s * .62, 1.02, 1.74), (.09, .13, .09), 12, 9); [torus('Gold', (s * .62, y, 1.74), .085, .018, None, 16, 5) for y in (.9, 1.14)]; lathe('Gold', [(.09, 0), (.02, .09), (0, .1)], (s * .62, 1.15, 1.74), 12); tube('Gold', [(s * .52, 1.0, 1.72), (s * .56, .92, 1.74)], .02, 6, 1)
+    ball('TailLight', (s * .5, .82, -1.86), (.09, .1, .05), 14, 8); torus('Gold', (s * .5, .82, -1.86), .105, .02, (1.4, 0, 0), 18, 6)
+Hull('BodyPaint', [(1.98, .82, 1.16, .5, 3), (1.6, .48, .8, .56, 3), (.9, .42, .62, .66, 4), (0, .42, .58, .72, 4), (-1.0, .42, .6, .74, 4), (-1.7, .46, .66, .7, 4)], n=16, seg=24)   # Boden und Bug
+v = []; f = [] # Rueckwand, nach hinten geschwungen
+for i in range(9):
+    t = i / 8; y = .6 + 1.12 * t; z = -1.62 - .32 * t ** 1.6
+    for j in range(9): u = j / 8 * 2 - 1; v.append((u * (.7 - .12 * t), y + .16 * (1 - u * u) * t, z))
+for i in range(8):
+    for j in range(8): f.append((i * 9 + j, i * 9 + j + 1, (i + 1) * 9 + j + 1, (i + 1) * 9 + j))
+o = mesh(v, f, 'BodyPaint'); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .07; so.offset = 0; tube('Gold', [v[72 + j] for j in range(9)], .042, 8, 2)
+torus('Gold', (0, 1.14, -1.84), .24, .026, (1.33, 0, 0), 28, 7); [tube('White', [Vector((0, 1.14, -1.86)) - rot((0, .2, 0), (.24, 0, a)), Vector((0, 1.14, -1.86)) + rot((0, .2, 0), (.24, 0, a))], .02, 6, 1) for a in (0, 1.047, 2.094)]   # Schneeflocke
+# Sack und Pakete hinter dem Sitz
+ball('Sack', (-.18, 1.08, -1.32), (.4, .44, .33), 20, 14, fn=lambda x, y, z: (x * (1 - .3 * max(0, y)), y, z)); tube('Gold', [(-.3, 1.44, -1.3), (-.16, 1.47, -1.2), (-.02, 1.44, -1.3), (-.16, 1.45, -1.42), (-.3, 1.44, -1.3)], .025, 6, 4); ball('Sack', (-.16, 1.56, -1.3), (.17, .11, .15), 12, 7)
+def gift(c, s, a, b, r=0):
+    box(a, c, s, (0, r, 0), .02); y = c[1] + s[1] / 2; box(b, c, (s[0] * 1.02, s[1] * 1.02, .07), (0, r, 0), .005); box(b, c, (.07, s[1] * 1.02, s[2] * 1.02), (0, r, 0), .005)
+    for q in (-1, 1): torus(b, (c[0] + q * .06, y + .06, c[2]), .055, .02, (1.57, 0, q * .5), 12, 5)
+gift((.36, .84, -1.36), (.36, .34, .36), 'Gruen', 'Gold', .2); gift((.32, 1.13, -1.33), (.28, .22, .28), 'White', 'Rot', -.3); gift((-.42, 1.5, -1.36), (.2, .18, .2), 'Lila', 'White', .4)
+plate((0, .68, -1.75)); Z = 0; controls(); finish('KB_Schlitten')
+
+# ================================================================== Limo: kantige Sportlimousine ohne Dach, eigenes Gesicht (durchgehendes Leuchtband, Rautengitter)
+Q = .8 * F; mat('Raute', (.9, .92, .95), .3, .6)
+h = Hull('BodyPaint', [(2.04, .36, .72, .8, 6), (1.8, .3, .84, .86, 6), (1.1, .29, .9, .88, 7), (.55, .29, .95, .89, 7), (-.3, .29, .99, .9, 7), (-1.1, .3, 1.01, .9, 7), (-1.75, .33, 1.0, .87, 6), (-2.02, .4, .88, .82, 6)], (-.34, .62, .86)); floor(1.5, 3.6); cockpit(h, -.34, .62, .86, depth=.32); controls()
+box('Dark', (0, .6, 2.03), (1.5, .24, .06), None, .02) # Rautengitter
+for k in range(-6, 7): tube('Raute', [(k * .11 - .06, .49, 2.065), (k * .11 + .06, .71, 2.065)], .009, 5, 1); tube('Raute', [(k * .11 + .06, .49, 2.065), (k * .11 - .06, .71, 2.065)], .009, 5, 1)
+tube('KartLight', [(-.84, .765, 1.84), (-.72, .775, 2.0), (0, .785, 2.04), (.72, .775, 2.0), (.84, .765, 1.84)], .034, 8, 5); box('Gold', (0, .6, 2.08), (.2, .2, .03), (0, 0, .7854), .02); box('RautBlue', (0, .6, 2.092), (.12, .12, .03), (0, 0, .7854), .01)
+box('Carbon', (0, .34, 2.08), (1.72, .05, .3), (.05, 0, 0), .02); box('Carbon', (0, .42, -2.05), (1.6, .16, .14), None, .03)
+for x in (-.36, .36): strip('White', .055, 1.9, .6, x0=x)
+for z in (1.2, 1.36): box('Dark', (0, h.top(0, z) + .008, z), (.42, .02, .07), None, .008) # Haubenschlitze
+for s in (-1, 1):
+    W = lambda z: cr([(q[3],) for q in h.S], (h.S[0][0] - z) / (h.S[0][0] - h.S[-1][0]))[0] + .004
+    fender('BodyPaint', s * 1.0, 1.0, .58, .2, 14, 166, .02, 'Dark'); fender('BodyPaint', s * 1.07, -.9, .65, .26, 10, 170, .02, 'Dark')
+    box('Dark', (s * .97, .33, .05), (.16, .1, 1.0), None, .03); box('BodyPaint', (s * .93, .62, .05), (.07, .1, .95), None, .03) # Schweller, Sicke
+    tube('Dark', [(s * W(.4), .94, .44), (s * W(.4), .42, .42), (s * W(-.3), .4, -.28), (s * W(-.4), .96, -.36)], .009, 5, 3); box('Rim', (s * (W(-.1) + .012), .82, -.18), (.03, .035, .18), None, .012)
+    tube('BodyPaint', [(s * .68, 1.0, .62), (s * .6, 1.34, .3)], .034, 8, 1); box('BodyPaint', (s * .92, 1.06, .42), (.2, .12, .1), None, .04); box('Glass', (s * .92, 1.06, .365), (.15, .08, .02), None, .01)
+    for k in range(3): box('TailLight', (s * (.42 + k * .15), .78, -2.02), (.12, .1, .05), (0, 0, 0), .015)
+    exhaust(s * .52, .42, -1.92, .075, .3); box('Carbon', (s * .62, 1.14, -1.78), (.05, .3, .2), (-.2, 0, 0), .012)
+v = []; f = []
+for i in range(9):
+    u = i / 8 * 2 - 1
+    for j in range(4): t = j / 3; v.append((u * (.68 - .08 * t), 1.0 + .34 * t, .66 + .05 * (1 - u * u) - .33 * t))
+for i in range(8):
+    for j in range(3): f.append((i * 4 + j, i * 4 + j + 1, (i + 1) * 4 + j + 1, (i + 1) * 4 + j))
+o = mesh(v, f, 'Glass'); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .022; tube('BodyPaint', [v[i * 4 + 3] for i in range(9)], .034, 8, 1)
+box('BodyPaint', (0, 1.31, -1.84), (1.72, .05, .34), (.14, 0, 0), .025); box('Dark', (0, 1.35, -2.0), (1.72, .03, .06), (.5, 0, 0), .01); plate((0, .6, -2.05))
+finish('KB_Limo'); export('kartbodies.glb')
 
 # ================================================================== Rad: runder Reifen mit Profil, Weisswandring, Felge mit sechs Speichen (Achse x, aussen = -x wie bisher)
 reset(); mats(); OBJ.clear(); Q = .5 * F

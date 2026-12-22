@@ -6,6 +6,12 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 98: Weihnachten
+
+- **Klaus und Renate**: Weihnachtsmann und Rentier (Lichterkette im Geweih) als Fahrer 11 und 12, mit voller Mimik und Gestik (`art/r97/create_drivers.py`).
+- **Zwei neue Karosserien**: der Schlitten auf Kufen mit Geschenkesack und Schellen (ohne Räder) und die Limo, eine kantige Sportlimousine (`art/r97/create_karts.py`).
+- **Weihnachtsstimmung vom 1. Dezember bis 6. Januar**: Lichterkette und Schnee im Menü, Christbäume und Zuckerstangen an allen Strecken, leichter Schneefall, Klaus und Renate im Fahrerfeld, der Zipflhosn-Marsch mit Schellen und Glockenspiel (gleiche Schleife). Bäume sind reine Zierde, der Schnee ändert die Haftung nicht. Zum Ausprobieren: `?xmas=1` an, `?xmas=0` aus.
+
 ## Runde 97 (22.12.2026): Einfaches Menü, neue Wiesn-Figuren, echte Instrumente
 
 - **Menü** (`buildMenuTabs`, `menuTab` in `game.js`, Block „R97" in `style.css`): Startbildschirm mit winkendem Fahrer, zwei Hauptknöpfen, drei Kacheln (Wiesnland, Strecken, Garage) und zwei Symbolen (Bonus, Optionen). Jedes Thema hat eine eigene Seite. Ersetzt „einfaches" und „volles" Menü. Controller: LB/RB blättert, B geht zurück.
