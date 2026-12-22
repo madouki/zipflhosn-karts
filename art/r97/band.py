@@ -202,13 +202,14 @@ def comp(x, thr=-16, ratio=3, a=.008, r=.14):
     e = np.abs(x).max(1); hop = 64; e = e[:len(e) // hop * hop].reshape(-1, hop).max(1); g = np.empty(len(e)); s = 0; ka = np.exp(-hop / SR / a); kr = np.exp(-hop / SR / r)
     for i, v in enumerate(e): k = ka if v > s else kr; s = k * s + (1 - k) * v; db = 20 * np.log10(s + 1e-9); g[i] = 10 ** (-max(0, db - thr) * (1 - 1 / ratio) / 20)
     return x * np.interp(np.arange(len(x)), np.arange(len(g)) * hop, g)[:, None]
+BOOST = {}                                                                   # Zusatzpegel je Spur (blasmusik.py)
 def mix(key, S, out):
     tmp = f'{out}/tmp_{key}'; os.makedirs(tmp, exist_ok=True); st, total = build(key, S); T = {k: synth(v, total, k, tmp) for k, v in st.items() if v}
     lev = dict(lead=.105, harm=.05, ctr=.042, comp=.06, bass=.1, drums=.1, spark=.028); pan = dict(lead=0, harm=.35, ctr=-.4, comp=-.15, bass=0, drums=0, spark=.5); hpf = dict(lead=170, harm=200, ctr=140, comp=180, bass=32, drums=28, spark=60 if key in ('dome', 'lava') else 300)
     snd = dict(lead=.22, harm=.26, ctr=.34, comp=.16, bass=.02, drums=.1, spark=.35); wet = 0; bus = 0
     long = key in ('dome', 'gothic8', 'ice', 'canyon', 'space'); h = room(2.4 if long else 1.2)
     for k, x in T.items():
-        a = np.abs(x).max(1); act = x[a > a.max() * .02]; x = width(hp(x, hpf[k]), pan[k], 1.0 if k != 'bass' else .3) / rms(act) * lev[k]
+        a = np.abs(x).max(1); act = x[a > a.max() * .02]; x = width(hp(x, hpf[k]), pan[k], 1.0 if k != 'bass' else .3) / rms(act) * lev[k] * BOOST.get(k, 1)
         if k == 'bass': x = np.tanh(x * 2.2) / 2.2 * 1.12
         if k == 'drums':
             x = comp(x, -14, 2.5, .004, .09) * 1.25
