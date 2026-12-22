@@ -481,34 +481,36 @@ function tagDriver(root){root.updateMatrixWorld(true);const c=new T.Vector3();ro
   const id=/Shoulder|Upper|Elbow|Lower|Cuff|Glove|Flipper/.test(n)?(R?8:7):/Brow/.test(n)?(R?3:2):/Mouth|Tongue/.test(n)?4:/Eye|Pupil/.test(n)?(R?6:5):/Scarf|Shell|Plate|Pad|Neck/.test(n)?0:c.y>.52?1:0;
   g.setAttribute('aPid',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(id),1));});}
 // Drehpunkte je Figur: Hals, Schultern; Lebi ist ganz Kopf (Arme drehen mit, Kopfdrehung gedaempft)
-const POSE_RIG={driver:{n:.46,s:[.3,.35,.07]},driver_turtle:{n:.42,s:[.36,.35,.02]},driver_robot:{n:.5,s:[.36,.4,0]},driver_cat:{n:.44,s:[.35,.36,0]},driver_penguin:{n:.5,s:[.3,.42,.08]},
+const POSE_RIG={driver:{n:.46,s:[.3,.35,.07]},driver_turtle:{n:.42,s:[.36,.35,.02]},driver_robot:{n:.5,s:[.36,.4,0]},driver_cat:{n:.44,s:[.35,.36,0]},driver_penguin:{n:.8,s:[.38,.64,0]},
  driver_sepp:{n:.84,s:[.31,.72,0]},driver_vroni:{n:.82,s:[.4,.68,.04]},driver_lebi:{n:.42,s:[.6,.92,0],yaw:.55,all:1},driver_finster:{n:.86,s:[.31,.72,0]}};
-const poseU=()=>({uMa:{value:new T.Vector4(0,0,0,1)},uMb:{value:new T.Vector4()},uMc:{value:new T.Vector4(0,0,1,0)}}),POSE_U0=poseU();
-const setPoseU=(u,q)=>{u.uMa.value.fromArray(q,0);u.uMb.value.fromArray(q,4);u.uMc.value.fromArray(q,8);};
+const poseU=()=>({uMa:{value:new T.Vector4(0,0,0,1)},uMb:{value:new T.Vector4()},uMc:{value:new T.Vector4(0,0,1,0)},uMd:{value:new T.Vector4(1,1,1,0)}}),POSE_U0=poseU();
+const setPoseU=(u,q)=>{u.uMa.value.fromArray(q,0);u.uMb.value.fromArray(q,4);u.uMc.value.fromArray(q,8);u.uMd.value.fromArray(q,12);};
 const POSE_GLSL=`attribute float aPid;uniform vec3 uPiv[9];uniform vec4 uRig;
 #ifdef USE_INSTANCING
-attribute vec4 iMa,iMb,iMc;
+attribute vec4 iMa,iMb,iMc,iMd;
 #define MA iMa
 #define MB iMb
 #define MC iMc
+#define MD iMd
 #else
-uniform vec4 uMa,uMb,uMc;
+uniform vec4 uMa,uMb,uMc,uMd;
 #define MA uMa
 #define MB uMb
 #define MC uMc
+#define MD uMd
 #endif
 vec3 pRx(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
 vec3 pRy(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);}
 vec3 pRz(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);}
-vec3 drvPose(vec3 p){float id=floor(aPid+.5);if(id<.5)return p;
+vec3 drvPose(vec3 p){float id=floor(aPid+.5);if(id<.5)return p+vec3(0.,MD.w,0.);
  if(id>1.5&&id<6.5){vec3 q=id<2.5?uPiv[2]:id<3.5?uPiv[3]:id<4.5?uPiv[4]:id<5.5?uPiv[5]:uPiv[6],v=p-q;
-  if(id<3.5){v=pRz(v,(id<2.5?-1.:1.)*MC.x*.62);v.y+=MC.y*.055;}
+  if(id<3.5){v=pRz(v,(id<2.5?-1.:1.)*MC.x*.62);v.y+=MC.y*.055;v.z+=(MD.y-1.)*.05;}
   else if(id<4.5){v.y=v.y*MC.z+MC.w*3.2*v.x*v.x*step(.04,abs(v.x));v.x*=1.-.28*max(0.,MC.z-1.1)*step(MC.w,0.);}
-  else v.y*=MA.w;
+  else{v*=vec3(1.+(MD.y-1.)*.4,MD.y,1.+(MD.y-1.)*1.5);v.y*=MA.w;}
   p=q+v;}
- if(id>6.5){float R=id>7.5?1.:-1.;vec3 q=uPiv[id>7.5?8:7],v=p-q;float w=smoothstep(.05,.26,length(v)),a=(R>0.?MB.y:MB.x)*w;v=pRx(v,-a*1.95);v=pRz(v,-R*(R>0.?MB.w:MB.z)*w);p=q+v;}
- if(id<6.5||uRig.y>.5){vec3 q=uPiv[1],v=p-q;v=pRy(pRx(pRz(v,MA.z),MA.y),MA.x*uRig.x);p=q+v;}
- return p;}`;
+ if(id>6.5){float R=id>7.5?1.:-1.;vec3 q=uPiv[id>7.5?8:7],v=p-q;float w=smoothstep(.05,.26,length(v)),a=(R>0.?MB.y:MB.x)*w;v*=mix(1.,MD.z,w*clamp(a,0.,1.));v=pRx(v,-a*1.95);v=pRz(v,-R*(R>0.?MB.w:MB.z)*w);p=q+v;}
+ if(id<6.5||uRig.y>.5){vec3 q=uPiv[1],v=p-q;v*=vec3(1./sqrt(MD.x),MD.x,1./sqrt(MD.x));v=pRy(pRx(pRz(v,MA.z),MA.y),MA.x*uRig.x);p=q+v;}
+ return p+vec3(0.,MD.w,0.);}`;
 const posedMats=new WeakSet();
 function poseMat(m,rig,u=POSE_U0){if(posedMats.has(m))return m;posedMats.add(m);const prev=m.onBeforeCompile,key=m.customProgramCacheKey();
  m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);sh.uniforms.uPiv={value:rig.piv};sh.uniforms.uRig={value:rig.v};Object.assign(sh.uniforms,u);
@@ -538,7 +540,7 @@ function createPrototypeRecovery(names,prototypes,onRecovered){
    handled=true;onRecovered();return true;}};
 }
 // Leicht-Modus: Low-Poly-Fassungen aus art/r44/make_lod.py (Blender Decimate, gleiche Objekt- und Materialnamen)
-const LO_FILES=new Set(['driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
+const LO_FILES=new Set(['driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
 function loadProto(name){return new Promise(resolve=>{
  const tryLoad=attempt=>{new GLTFLoader().load(`assets/${LITE&&LO_FILES.has(name)?'lo/':''}${name}.glb`,g=>{PRE_MERGE[name]?.(g.scene);let root=NO_MERGE.has(name)?g.scene:mergeByMaterial(g.scene);if(PREP[name])root=PREP[name](root);const merged=liteRoot(root);markShared(merged);P[name]=merged;progress();resolve();},undefined,
   ()=>{if(attempt<2){setTimeout(()=>tryLoad(attempt+1),1200);}else{P[name]=null;progress();resolve();}});};
@@ -944,12 +946,12 @@ function kartProto(t,style){if(!P.kart)return null;if(style==='drache')return di
  let p=kartProtos.get(k);if(p)return p;const root=new T.Group();root.add(P.kart.clone(true),kit.clone(true));
  p=mergeByMaterial(root);markShared(p);kartProtos.set(k,p);return p;}
 function buildKartInstances(types){ensureR60Protos();kartInst=null;if(!types||!types.length||!P.kart||!P.driver||!P.kartwheel)return;const n=types.length,inst={n,wheel:[],groups:[],bodies:[],dmap:[],bmap:[]};
- const mk=(proto,arr,paint,count,gr)=>proto.traverse(o=>{if(!o.isMesh)return;const isPaint=o.material.name===paint;const rig=gr&&proto.userData.rig;let m=isPaint?lookMat(o.material.clone()):o.material,geo=o.geometry;if(isPaint)m.color.set(0xffffff);if(rig){if(isPaint)m=poseMat(m,rig);geo=new T.BufferGeometry();for(const [k,a] of Object.entries(o.geometry.attributes))geo.setAttribute(k,a);geo.setIndex(o.geometry.index);['iMa','iMb','iMc'].forEach((k,i)=>geo.setAttribute(k,gr.pose[i]));}const im=new T.InstancedMesh(geo,m,count);im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.instanceMatrix.setUsage(T.DynamicDrawUsage);if(isPaint)for(let i=0;i<count;i++)im.setColorAt(i,_col.setHex(0xffffff));kartsG.add(im);arr.push({im,paint:isPaint});});
+ const mk=(proto,arr,paint,count,gr)=>proto.traverse(o=>{if(!o.isMesh)return;const isPaint=o.material.name===paint;const rig=gr&&proto.userData.rig;let m=isPaint?lookMat(o.material.clone()):o.material,geo=o.geometry;if(isPaint)m.color.set(0xffffff);if(rig){if(isPaint)m=poseMat(m,rig);geo=new T.BufferGeometry();for(const [k,a] of Object.entries(o.geometry.attributes))geo.setAttribute(k,a);geo.setIndex(o.geometry.index);['iMa','iMb','iMc','iMd'].forEach((k,i)=>geo.setAttribute(k,gr.pose[i]));}const im=new T.InstancedMesh(geo,m,count);im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.instanceMatrix.setUsage(T.DynamicDrawUsage);if(isPaint)for(let i=0;i<count;i++)im.setColorAt(i,_col.setHex(0xffffff));kartsG.add(im);arr.push({im,paint:isPaint});});
  mk(P.kartwheel,inst.wheel,null,n*4);
  // Karosserien je Fahrertyp (eigener Bausatz), Fahrerfiguren ebenso
  // Fahrerfiguren: je Figurtyp ein Satz Instanzen, damit das Feld gemischt ist
  const seen=new Map();
- types.forEach((t,slot)=>{let gi=seen.get(t);if(gi===undefined){const proto=P[(DRIVERS[t]||DRIVERS[0]).k]||P.driver,meshes=[],cnt=types.filter(x=>x===t).length,ng={meshes,used:0};if(proto.userData.rig){ng.pose=[0,4,8].map(o=>{const a=new Float32Array(cnt*4);for(let i=0;i<cnt;i++)for(let j=0;j<4;j++)a[i*4+j]=REST[o+j];return new T.InstancedBufferAttribute(a,4).setUsage(T.DynamicDrawUsage);});}mk(proto,meshes,'CapPaint',cnt,ng.pose?ng:null);gi=inst.groups.length;inst.groups.push(ng);seen.set(t,gi);}
+ types.forEach((t,slot)=>{let gi=seen.get(t);if(gi===undefined){const proto=P[(DRIVERS[t]||DRIVERS[0]).k]||P.driver,meshes=[],cnt=types.filter(x=>x===t).length,ng={meshes,used:0};if(proto.userData.rig){ng.pose=[0,4,8,12].map(o=>{const a=new Float32Array(cnt*4);for(let i=0;i<cnt;i++)for(let j=0;j<4;j++)a[i*4+j]=REST[o+j];return new T.InstancedBufferAttribute(a,4).setUsage(T.DynamicDrawUsage);});}mk(proto,meshes,'CapPaint',cnt,ng.pose?ng:null);gi=inst.groups.length;inst.groups.push(ng);seen.set(t,gi);}
   const gr=inst.groups[gi],br=inst.bodies[gi]||(inst.bodies[gi]=(()=>{const meshes=[];mk(kartProto(t),meshes,'BodyPaint',types.filter(x=>x===t).length);return {meshes,used:0};})());
   inst.dmap[slot]={g:gr,i:gr.used++};inst.bmap[slot]={g:br,i:br.used++};});
  kartInst=inst;}
@@ -966,7 +968,7 @@ function syncKartInstances(){if(!kartInst)return;for(const r of racers){const u=
  if(!u.tail){const mk=(c,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));r.mesh.add(m);return m;};u.tail=mk(0xffa53d,.44,.2);u.tail.position.set(0,.42,-1.02);u.brk=mk(0xff2222,.4,.16);u.brk.position.set(0,.28,-1.04);}
  u.tail.visible=state==='race'&&r.boost>0;if(u.tail.visible)u.tail.scale.setScalar(1+Math.sin(elapsed*22+r.id)*.12);
  u.brk.visible=state==='race'&&r===racers[0]&&r.speed>2&&(held('ArrowDown')||held('KeyS'));
-  const bm=kartInst.bmap[i];if(bm)for(const p of bm.g.meshes)p.im.setMatrixAt(bm.i,r.mesh.matrixWorld);const dm=kartInst.dmap[i];if(dm){for(const p of dm.g.meshes)p.im.setMatrixAt(dm.i,u.parts.driver.matrixWorld);if(dm.g.pose&&r.mood)for(let a=0;a<3;a++){dm.g.pose[a].array.set(r.mood.pose.slice(a*4,a*4+4),dm.i*4);dm.g.pose[a].needsUpdate=true;}}u.parts.wheels.forEach((w,k)=>{for(const p of kartInst.wheel)p.im.setMatrixAt(i*4+k,w.wh.matrixWorld);});}
+  const bm=kartInst.bmap[i];if(bm)for(const p of bm.g.meshes)p.im.setMatrixAt(bm.i,r.mesh.matrixWorld);const dm=kartInst.dmap[i];if(dm){for(const p of dm.g.meshes)p.im.setMatrixAt(dm.i,u.parts.driver.matrixWorld);if(dm.g.pose&&r.mood)for(let a=0;a<4;a++){dm.g.pose[a].array.set(r.mood.pose.slice(a*4,a*4+4),dm.i*4);dm.g.pose[a].needsUpdate=true;}}u.parts.wheels.forEach((w,k)=>{for(const p of kartInst.wheel)p.im.setMatrixAt(i*4+k,w.wh.matrixWorld);});}
  for(const p of kartInst.wheel)p.im.instanceMatrix.needsUpdate=true;
  for(const gr of kartInst.groups.concat(kartInst.bodies))for(const p of gr.meshes)p.im.instanceMatrix.needsUpdate=true;}
 function boostTexture(){return canvasTex(64,128,(q,w,h)=>{q.fillStyle='#ffc93c';q.fillRect(0,0,w,h);q.strokeStyle='#ff5a1f';q.lineWidth=12;q.lineCap='round';for(let y=10;y<h;y+=64){q.beginPath();q.moveTo(8,y+34);q.lineTo(w/2,y+6);q.lineTo(w-8,y+34);q.stroke();}},true);}
@@ -4278,6 +4280,12 @@ function moodTick(dt){moodT-=dt;if(moodT>0||state!=='race'||worldMode||battle)re
  moodOrder=order;for(const r of racers){if(!r.mesh||r.finishTime!==null)continue;if(shotBehind(r)){const m=moodOf(r);setMood(m,'threat',m.kind==='threat'?m.side:r.id%2?1:-1);}}}
 function moodSync(r,dt){const m=moodOf(r),done=r.finishTime!==null&&r.finishTime!==undefined;if(done&&!worldMode){if(!r.moodEnd){r.moodEnd=true;m.kind='';setMood(m,ranking(racers).indexOf(r)<3?'win':'lose',r.id%2?1:-1);}}
  else{r.moodEnd=false;if(r.stun>.3||r.spinO>0)setMood(m,'hit');}
+ // Comic-Zeichen um den Kopf: Dampf aus den Ohren, Traenen, Schweisstropfen, Funken beim Jubeln
+ if(m.kind&&m.kind!=='hit'&&nearPlayer(r,34)&&(m.fx=(m.fx||0)-dt)<=0){m.fx=m.kind==='lose'?.09:.12;const p=r.mesh.position,y=p.y+2.35,a=r.h+m.pose[0],cx=Math.cos(a),cz=-Math.sin(a),sd=Math.random()<.5?-1:1;
+  if(m.kind==='passed')emit(p.x+cx*.55*sd,y+.1,p.z+cz*.55*sd,0xf4f4f4,cx*sd*3.2,1.6,cz*sd*3.2,.45);
+  else if(m.kind==='lose')emit(p.x+cx*.3*sd,y,p.z+cz*.3*sd,0x5cc8ff,cx*sd*1.8,2.2,cz*sd*1.8,.7);
+  else if(m.kind==='threat')emit(p.x+cx*.4*sd,y+.35,p.z+cz*.4*sd,0x8fe0ff,cx*sd*2.2,2.4,cz*sd*2.2,.5);
+  else emit(p.x+cx*.5*sd,y+.4,p.z+cz*.5*sd,[0xffd23a,0xff7ab0,0xffffff][Math.floor(Math.random()*3)],cx*sd*1.6,3,cz*sd*1.6,.6);}
  stepMood(m,dt,clamp(-(r.steerS||0),-1,1));const u=r.mesh.userData.parts?.pose;if(u)setPoseU(u,m.pose);}
 // R69: Fahrer-Brabbeln - kurze Chiptune-Silben in eigener Tonhoehe je Fahrer (wie Comic-Sprechblasen); wuetend tiefer, froh hoeher
 function babble(r,k){const pl=racers[0];if(!pl||!soundOn)return;const dist=Math.hypot(pl.x-r.x,pl.z-r.z);if(dist>40)return;
