@@ -540,7 +540,7 @@ function createPrototypeRecovery(names,prototypes,onRecovered){
    handled=true;onRecovered();return true;}};
 }
 // Leicht-Modus: Low-Poly-Fassungen aus art/r44/make_lod.py (Blender Decimate, gleiche Objekt- und Materialnamen)
-const LO_FILES=new Set(['driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
+const LO_FILES=new Set(['kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
 function loadProto(name){return new Promise(resolve=>{
  const tryLoad=attempt=>{new GLTFLoader().load(`assets/${LITE&&LO_FILES.has(name)?'lo/':''}${name}.glb`,g=>{PRE_MERGE[name]?.(g.scene);let root=NO_MERGE.has(name)?g.scene:mergeByMaterial(g.scene);if(PREP[name])root=PREP[name](root);const merged=liteRoot(root);markShared(merged);P[name]=merged;progress();resolve();},undefined,
   ()=>{if(attempt<2){setTimeout(()=>tryLoad(attempt+1),1200);}else{P[name]=null;progress();resolve();}});};
@@ -941,7 +941,7 @@ const kartProtos=new Map();
 // R56 Karosserien (art/r56/create_kartbodies.py): Keilflitzer (Standard) und Tourenwagen - fuer das eigene Kart waehlbar
 let kartStyle=store.get('kartStyle','fass');const KSTYLES=[['fass','Fass'],['keil','Keil'],['tourer','Tourer'],['klassik','Klassik'],['drache','Drache']];
 function kartProto(t,style){if(!P.kart)return null;if(style==='drache')return dinoProto();
- if(style&&style!=='klassik'){const src=P.kartbodies?.getObjectByName(style==='tourer'?'KB_Tourer':style==='fass'?'KB_Fass':'KB_Keil');if(src){let q=kartProtos.get('S'+style);if(!q){const root=new T.Group();root.add(src.clone(true));if(style==='fass')root.traverse(o=>{if(!o.isMesh||o.material.name!=='Foam')return;const g=o.geometry=o.geometry.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*.85,1.79+(p.getY(i)-1.825)*.42,1.62+(p.getZ(i)-1.23)*.8);p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();});/* R97: Schaumkrone flacher und weiter vorn, sie verdeckte das Gesicht */q=mergeByMaterial(root);markShared(q);kartProtos.set('S'+style,q);}return q;}}
+ if(style&&style!=='klassik'){const src=P.kartbodies?.getObjectByName(style==='tourer'?'KB_Tourer':style==='fass'?'KB_Fass':'KB_Keil');if(src){let q=kartProtos.get('S'+style);if(!q){const root=new T.Group();root.add(src.clone(true));q=mergeByMaterial(root);markShared(q);kartProtos.set('S'+style,q);}return q;}}
  const k=DRIVERS[t]?t:0,kit=P.kartkit?.getObjectByName('KX_'+k);if(!kit)return P.kart;
  let p=kartProtos.get(k);if(p)return p;const root=new T.Group();root.add(P.kart.clone(true),kit.clone(true));
  p=mergeByMaterial(root);markShared(p);kartProtos.set(k,p);return p;}
@@ -6403,6 +6403,7 @@ if(TEST){window.rallyTest={dbg,start,home,use,pause,say,ceremony,hud,classes:()=
  windringInfo:()=>rings.filter(r=>!r.ag).map(r=>({d:r.d,off:r.off,y:r.y,asset:!!P.windring,materials:r.glow?.length||0,precision:r.precision})),
  gliderState:()=>racers.map(r=>({id:r.id,armed:!!r.glideArmed,gliding:!!r.gliding,open:r.gliderOpen||0,visible:!!r.mesh.userData.glider?.visible,asset:!!P.glider})),
  mood:(i,k,s)=>{const r=racers[i],m=moodOf(r);if(k){m.kind='';setMood(m,k,s);}return {kind:m.kind,pose:m.pose.map(v=>+v.toFixed(2))};},
+ kartShot:(style,back,d=5,col=0xe8352e,W=620,H=500)=>{ensureR60Protos();garageSetup();const k=kart(col,false,d,style),cam=new T.PerspectiveCamera(27,W/H,.1,60);cam.position.set(back?-4.6:4.8,3,back?-7:7);cam.lookAt(0,1.15,0);cam.updateMatrixWorld();return garageShot(k,REST,W,H,cam).toDataURL('image/png');},
  mimikFilm:(d,kind,n,W=900,H=900,style='keil',col=0xe8352e)=>{ensureR60Protos();garageSetup();const k=kart(col,false,d,style),m=newMood(1),cam=new T.PerspectiveCamera(27,W/H,.1,60),out=[];k.rotation.y=.3;cam.position.set(1.2,3.1,6.3);cam.lookAt(0,1.7,0);cam.updateMatrixWorld();m.blink=9;for(let i=0;i<n;i++){if(i===4)setMood(m,kind,1,9);stepMood(m,1/30);out.push(garageShot(k,m.pose.slice(),W,H,cam).toDataURL('image/png'));}return out;},
  mimikShot:(d,kind,t=.4,side=1,back=false,W=300,H=340)=>{ensureR60Protos();const k=kart(0xe8352e,false,d,'keil'),u=k.userData.parts.pose,m=newMood(1);if(kind)m.kind=kind;m.t=t;m.side=side;if(u)setPoseU(u,kind?moodTarget(m):REST);
   const cam=new T.PerspectiveCamera(30,W/H,.1,60);cam.position.set(back?1.4:1.6,2.9,back?-6:6);cam.lookAt(0,1.75,0);garageSetup();garageScene.add(k);const os=renderer.getSize(new T.Vector2()),pr=renderer.getPixelRatio();
