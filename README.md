@@ -2563,3 +2563,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karstfelsen und Felsentore im Meer, Korallengrotte zum Durchfahren, Holzsteg, Strandbars, Fackeln, Riesenmuscheln, Segelboote, neue Palmen; Meer mit Tiefenverlauf und Lichtnetzen (`buMeer`). Modelle: `art/r115/create_bucht.py`. Graue Straße, grüne Hügel, Voxelpalmen, Felsbrocken und drei von vier Sandburgen sind weg.
 - Neue Mechanik in `bucht.mjs` (Test `bucht.test.mjs`): *Panzer-Hüpfen* - zweimal vier Riesenschildkröten im Takt des Calypso. Der Sprung reicht genau bis zum nächsten Panzer; alle vier = großer Turbo.
 - Testhaken: `rallyTest.bucht()`.
+
+## Runde 116: Eisstock-See (1.0.18)
+- Zerklüftete Alpengipfel statt Kegel, neue verschneite Tannen, Almhütten mit Licht, Laternen, Eiskristalle, richtige Eisstöcke und Eisbären auf Schlittschuhen (`art/r116/create_eis.py`). Klarer Himmel, blaue Schneefahrbahn. Iglus, Felsbrocken, Eisstockbahn-Deko und Pilzfelder sind weg.
+- Neue Mechanik in `schnee.mjs` (Test `schnee.test.mjs`): *Schneeball-Schieben* - im Tiefschnee wächst vor dem Kart ein Schneeball, am Ende rollt er davon, trifft Gegner und gibt dem Schieber Turbo.
+- Testhaken: `rallyTest.schnee()`.
