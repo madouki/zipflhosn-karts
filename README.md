@@ -2536,3 +2536,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Startkarte mit Strecke, Cup und Rivale statt drei einzelner Textzeilen; während sie steht, kommt nichts anderes.
 - Der Rückspiegel bleibt am Start weg und erscheint von selbst nur noch bei Items von hinten oder dicht aufrückenden Verfolgern. Wetter-Symbole unter dem Rundenschild sind weg.
 - Das Rivalen-Schild wird nah an der Kamera nicht mehr riesig, die Sonne über der Schmiede ist warm statt weiß.
+
+## Runde 111: Wiesnland mit Hügeln, neues Titelbild, neue Spielschrift (1.0.13)
+- **Wiesnland (offene Welt)**: 17 Hügel, der *Höhenweg* (1,9 km Rundweg) und geschwungene Feldwege statt schnurgerader Striche, Berge am Horizont, Windmühle, Almhütten, Eichen, Schafe, fünf Heuwagen im Verkehr (hinten drauf = Heuhupfer mit Turbo), Münzbögen über den Kuppen und die *Hügel-Rallye* (8 Tore, drei Sterne). Rechnung in `huegel.mjs` (Test: `huegel.test.mjs`), Modelle `art/r111/create_wiesnland.py`.
+- **Titelbild** auf breiten Schirmen (`body.titel`, ab 1000x600): eigenes Kart live vor dem Starttor der gewählten Strecke (`titelCam`), Knöpfe rechts, Schriftzug aus einzelnen Buchstaben.
+- **Schrift** `Zipfl` (aus Lilita One) und `Zipfl Logo` (aus Titan One), beide SIL OFL, gebaut mit `art/r111/make_fonts.py`: gleich breite Ziffern, 9 Grad Schräge.
+- Testhaken: `rallyTest.weg/wegFahrt/wiese`.

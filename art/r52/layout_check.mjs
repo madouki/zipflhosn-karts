@@ -93,7 +93,7 @@ for (const v of views) {
   await page.waitForFunction(() => window.rallyTest, null, {timeout: 120000});
   await page.evaluate(() => rallyTest.ready());
   await page.evaluate(() => document.getElementById('testPanel')?.remove());
-  await page.evaluate(() => document.fonts.ready); const fontOk = await page.evaluate(() => document.fonts.check('italic 900 16px Rubik')); if (!fontOk) console.log('!! Rubik not loaded');
+  await page.evaluate(() => document.fonts.ready); const fontOk = await page.evaluate(() => document.fonts.check('italic 900 16px Zipfl')); if (!fontOk) console.log('!! Zipfl not loaded');
   await page.waitForTimeout(700);
   const res = await page.evaluate(CHECK_MENU);
   await page.screenshot({path: `${OUT}/${v}_menu.png`});
