@@ -2509,3 +2509,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 
 - Fünf Fahrer der ersten Generation durch eigene Wiesn-Figuren ersetzt (`art/r106/create_drivers2.py`): Xaverl (Steinpilz-Bub), Hüttinger (Schildkröte mit Almhütten-Panzer), Kessel-Kurt (Braukessel-Roboter), Muckl (Hüttenkater), Topfritter Kunz. Volle Mimik und Gestik.
 - Eingebackene Schattierung für alle Fahrer außer dem Pinguin (jetzt „Frackl“), satterer Metalliclack mit dunklem Verlauf nach unten.
+
+## Runde 107: Rückspiegel
+
+- Geschnitzter Holzrahmen mit Goldleiste, Edelweiß und Rauten (SVG in `game.js`), klareres Glas mit geschliffener Kante und Glanz, der beim Lenken wandert; federt beim Erscheinen von oben herein.
+- Warnung zeigt jetzt das richtige Item (Radieserl wurde als Brezn angezeigt). Im Hochformat kleiner, damit Item-Knopf und Hinweise frei bleiben.
+- Leuchtwald: Licht und Grillen laufen auf dem Takt der Musik (140 Schläge pro Minute) statt auf der Rennuhr. Testhilfe `rallyTest.gefahr()`.

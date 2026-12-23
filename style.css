@@ -2108,11 +2108,9 @@ body.hudmin .driftbar[data-lv="ultra"]{box-shadow:0 0 16px #5ff2ff}body.hudmin .
 @media (pointer:coarse){body.hudmin .position strong{font-size:42px;-webkit-text-stroke:5px #0a1f4a}body.hudmin .position>span{font-size:15px;padding-bottom:4px}body.hudmin .position{padding:3px 12px 4px 11px;border-radius:16px 16px 16px 6px}#talerHud{font-size:15px;padding:1px 8px 1px 2px}#talerHud i{width:19px;height:19px}body.hudmin .driftbar{display:none}}
 /* Rueckspiegel */
 #mirror{position:fixed;z-index:12;pointer-events:none;border:0;border-radius:0;box-shadow:none;background:none;transition:none;margin:0}
-#mirror::before{content:'';position:absolute;inset:-7px;border-radius:44px/50%;border-radius:calc(9% + 12px)/calc(31% + 12px);border:7px solid transparent;background:linear-gradient(#0000,#0000) padding-box,linear-gradient(180deg,#b9773a,#7a4520 45%,#4b2710) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 4px 8px #0008)}
-#mirror::after{content:'';position:absolute;inset:-1px;border-radius:9%/31%;border:2.5px solid #ffd25a;box-shadow:inset 0 0 0 1px #6b3d0a}
-#mirror .mr-l,#mirror .mr-r{position:absolute;top:50%;width:16px;height:30px;margin-top:-15px;border-radius:8px;background:linear-gradient(180deg,#ffe28a,#c98a1c)}#mirror .mr-l{left:-15px}#mirror .mr-r{right:-15px}
-#mirror .mr-warn{display:none;position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);align-items:center;gap:4px;padding:1px 12px 1px 5px;border-radius:999px;background:linear-gradient(180deg,#ff5a46,#c21a14);border:2.5px solid #fff;color:#fff;font:italic 900 17px/1 var(--wk-font,sans-serif);white-space:nowrap;box-shadow:0 3px 9px #0007}
-#mirror.danger .mr-warn{display:flex;animation:wkPulse .5s ease-in-out infinite}#mirror .mr-warn span,#mirror .mr-warn img,#mirror .mr-warn svg{display:block;width:30px;height:30px}#mirror.danger::after{border-color:#ff4a36;box-shadow:0 0 16px #ff4a36,inset 0 0 0 1px #6b0a0a}
+#mirror .mr-rahmen{position:absolute;left:-8.82%;top:-37%;width:117.64%;height:172%;overflow:visible;filter:drop-shadow(0 4px 6px #0009)}
+#mirror .mr-warn{display:none;position:absolute;left:50%;top:calc(118% + 3px);transform:translateX(-50%);align-items:center;gap:4px;padding:1px 12px 1px 5px;border-radius:999px;background:linear-gradient(180deg,#ff5a46,#c21a14);border:2.5px solid #fff;color:#fff;font:italic 900 17px/1 var(--wk-font,sans-serif);white-space:nowrap;box-shadow:0 3px 9px #0007}
+#mirror.danger .mr-warn{display:flex;animation:wkPulse .5s ease-in-out infinite}#mirror .mr-warn span,#mirror .mr-warn img,#mirror .mr-warn svg{display:block;width:30px;height:30px}#mirror.danger .mr-gold{stroke:#ff4a36}#mirror.danger .mr-rahmen{filter:drop-shadow(0 0 5px #ff4a36c0) drop-shadow(0 4px 6px #0009)}
 /* Handy-Steuerung */
 #touch svg{display:block;fill:none;stroke:#fff;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 0 #0005);pointer-events:none}
 body #touch .steer{--s:0;position:relative;gap:0!important;padding:0!important;border-radius:44px;background:linear-gradient(180deg,#2a62bdb0,#0d2c66c4) padding-box,var(--gold) border-box;border:3px solid transparent;box-shadow:0 6px 16px #0006,inset 0 2px 0 #ffffff3a;touch-action:none;pointer-events:auto}
@@ -2138,8 +2136,8 @@ body.autogas #touch .t-gas{display:none!important}
 }
 body.mir #wxStrip{opacity:0!important}
 #mirror .mr-warn b{font:inherit;color:#fff;-webkit-text-stroke:0}
-@media (pointer:coarse){#mirror .mr-warn{left:auto;right:-8px;top:50%;transform:translate(100%,-50%)}}
-@media (pointer:coarse) and (orientation:portrait){#mirror .mr-warn{left:50%;right:auto;top:calc(100% + 3px);transform:translateX(-50%)}}
+@media (pointer:coarse){#mirror .mr-warn{left:auto;right:calc(-8.8% - 6px);top:50%;transform:translate(100%,-50%)}}
+@media (pointer:coarse) and (orientation:portrait){#mirror .mr-warn{left:50%;right:auto;top:calc(136% + 4px);transform:translateX(-50%)}body.mir.racing #toast{top:calc(250px + env(safe-area-inset-top,0px))!important}}
 /* R105: Kamerafahrten - Kinobalken, Anzeigen weg, Tafel kommt erst nach der Zieleinfahrt */
 body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#0b0f1c;z-index:6;pointer-events:none;transition:height .45s cubic-bezier(.3,.8,.3,1)}
 body::before{top:0}body::after{bottom:0}
