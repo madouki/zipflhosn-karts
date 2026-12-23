@@ -2535,3 +2535,4 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Meldungszentrale (`meldung.mjs`): im Rennen gibt es genau einen Platz für Meldungen (blaue Pille mit Goldrand, Farbpunkt für gut/schlecht/Hinweis). Missgeschicke gehen vor, Turbo-Lob wird nicht ständig wiederholt, Wichtiges wartet kurz statt überschrieben zu werden. Tipps nutzen denselben Platz.
 - Startkarte mit Strecke, Cup und Rivale statt drei einzelner Textzeilen; während sie steht, kommt nichts anderes.
 - Der Rückspiegel bleibt am Start weg und erscheint von selbst nur noch bei Items von hinten oder dicht aufrückenden Verfolgern. Wetter-Symbole unter dem Rundenschild sind weg.
+- Das Rivalen-Schild wird nah an der Kamera nicht mehr riesig, die Sonne über der Schmiede ist warm statt weiß.

@@ -1087,7 +1087,7 @@ let lastInput=performance.now();for(const ev of ['pointerdown','keydown'])addEve
 function prebuildTick(){if(TEST||state!=='menu'||!worldReady||revealQueue||performance.now()-lastInput<2000)return;const next=courses.findIndex((_,i)=>!worldCache.has(i));if(next>=0)prebuild(next);}
 function applyTheme(){renderer.toneMappingExposure=theme.exposure;kartLookTheme();
  hemi.color.setHex(theme.hemiSky);hemi.groundColor.setHex(theme.hemiGround);hemi.intensity=theme.hemiInt;sun.color.setHex(theme.sunCol);sun.intensity=theme.sunInt;sun.position.set(...theme.sunPos);fill.color.setHex(theme.fillCol);fill.intensity=theme.fillInt;headlight.intensity=theme.head!==undefined?theme.head:(theme.stars?90:0);
- stars.visible=theme.stars;moon.visible=theme.stars&&!theme.noMoon;sunGlow.visible=!theme.stars;sunGlow.position.set(theme.sunPos[0]*2.6,Math.max(80,theme.sunPos[1]*2),theme.sunPos[2]*2.6);sunGlow.material.color.setHex(course.theme==='canyon'?0xffc28a:course.theme==='dome'?0xffb866:0xffffff);}
+ stars.visible=theme.stars;moon.visible=theme.stars&&!theme.noMoon;sunGlow.visible=!theme.stars;sunGlow.position.set(theme.sunPos[0]*2.6,Math.max(80,theme.sunPos[1]*2),theme.sunPos[2]*2.6);sunGlow.material.color.setHex(course.schmiede?0xff9a4e:course.theme==='canyon'?0xffc28a:course.theme==='dome'?0xffb866:0xffffff);}
 // Flow: enge Stellen der Mittellinie (Radius < 24 m) werden iterativ aufgeweitet, der Rest bleibt wie entworfen
 // Looping: nach der Glaettung wird an der gewuenschten Stelle ein 360-Grad-Kreis in die
 // Mittellinie eingesetzt. Weil das erst danach passiert, passt die Tangente genau und die
@@ -1423,8 +1423,8 @@ function rivalMark(){if(rivalSprite)return rivalSprite;const c=document.createEl
  q.font='italic 900 34px Rubik,"Trebuchet MS",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=7;q.strokeStyle='#15133a';q.strokeText('⚔ RIVALE',128,36);q.fillStyle='#fff';q.fillText('⚔ RIVALE',128,36);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;rivalSprite=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false}));rivalSprite.scale.set(2.9,1,1);rivalSprite.visible=false;rivalSprite.renderOrder=5;scene.add(rivalSprite);return rivalSprite;}
 function updateRival(){const on=rivalId!==null&&(state==='race'||state==='countdown')&&racers[rivalId];const sp=rivalSprite||(on?rivalMark():null);if(!sp)return;
- if(!on){sp.visible=false;return;}const r=racers[rivalId],p=r.mesh.position,me=racers[0];sp.visible=r.mesh.visible&&Math.hypot(me.x-r.x,me.z-r.z)<130&&r.finishTime===null;
- if(sp.visible){const sc=r.mesh.scale.y||1,k=clamp(camera.position.distanceTo(p)/22,1,2.2);sp.scale.set(2.9*k,k,1);sp.position.set(p.x,p.y+3.1*sc+.4*k+(r.stun>0?.5:0),p.z);}}
+ if(!on){sp.visible=false;return;}const r=racers[rivalId],p=r.mesh.position,me=racers[0];sp.visible=r.mesh.visible&&Math.hypot(me.x-r.x,me.z-r.z)<130&&r.finishTime===null&&camera.position.distanceTo(p)>8;
+ if(sp.visible){const sc=r.mesh.scale.y||1,k=clamp(camera.position.distanceTo(p)/22,.5,2.2);sp.scale.set(2.9*k,k,1);sp.position.set(p.x,p.y+3.1*sc+.4*k+(r.stun>0?.5:0),p.z);}}
 function placeRacers(){ensureR60Protos();const cls=CLASSES[cc];racers=[];
  // Online (R55): Startplaetze nach globalem Platz, jeder Browser faehrt sich selbst als Nummer 0
  const on=!!(net&&net.setup),nF=fieldSize(),order=isTT()?[0]:on?gridOrder(nF).map(g=>toLocal(g,net.mySlot)):gridOrder(nF),ai=order.filter(id=>id!==0),info=id=>on?netSlot(id):{human:false,n:AI_NAMES[id],d:AI_DRIVERS[id],c:AI_COLORS[id-1]};
