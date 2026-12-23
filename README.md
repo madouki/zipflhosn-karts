@@ -13,6 +13,7 @@ Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mu
 - **Musik** „Goldrausch-Ritt" (`art/r97/goldrausch.py`, 130 s): Wüste trifft Blaskapelle, mit verzerrten Gitarren.
 - **Almdorf-Galopp fährt sich lebendiger**: Holzbuckel in Reihe mit Turbo (`hopserTick`), Abkürzung, ab der zweiten Runde rollen Heuballen über die Straße (`rollTick`).
 - **Hochstraße**: Schloss-Außenseite mit Fachwerk, Fensterläden, Efeu und Bannern, dazu zwei alte Dorflinden (`art/r100/create_schlossaussen.py`). **Looping** als geschmückte Holzbahn (`almLoop`).
+- **Festportal** am Start (R102): geschindelter Holzbogen mit Rautensäulen, Blumengirlande, Alphörnern, großer Brezn, gebogenem Namensschild in Goldschrift und runden Ampellaternen (`gatePart`, `gateSignMat`).
 - **Behoben**: Die Pfeiler des Startbogens standen im Randstreifen, die Kamera fuhr hindurch. Neues, breiteres Starttor (`art/r101/create_starttor.py`). Doppelte Flächen in Modellen und fast gleich hohe Beläge flackerten gegeneinander.
 - **Items**: Krautköpfe und Radieserl statt grüner und roter Brezn. **Münzen** tragen eine Brezn. **Rauch** weich statt kugelig, auf allen Strecken.
 - QA: 258 Tests, Autopilot auf allen 12 Strecken; Buckel, Heuballen, Rocker, Geysir gezielt angefahren. Nicht geprüft: echtes Handy, echte Grafikkarte; Musik gemessen, nicht gehört.

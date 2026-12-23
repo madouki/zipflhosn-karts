@@ -458,7 +458,7 @@ let loaded=0;const PROTO_FILES=['kart','mushroom','gate','tree','rock','balloon'
 // Villa und Burg sind gross und stehen nur auf je einer Strecke: erst nach dem Start nachladen
 const LATE_FILES=['schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','mansion','castle','schloss','wiesn','gothic','roottree','neongate','magnetarch','coastertruss','ferriswheel','dragon','transform','elements','ow','hazards','landmarks','critters','tower'];
 // Ohne Materialverschmelzung laden: der Drache braucht seine Teile (Glied, Kopf, Kiefer, Schwanz) einzeln
-const NO_MERGE=new Set(['schlossaussen','rocker','gemuese','goldstadt','almdorf','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','kartbodies','wiesn','gothic','dragon','transform','elements','ow','kartkit','hazards','landmarks','critters','tower','clouds','tunnelkit']);
+const NO_MERGE=new Set(['gate','schlossaussen','rocker','gemuese','goldstadt','almdorf','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','kartbodies','wiesn','gothic','dragon','transform','elements','ow','kartkit','hazards','landmarks','critters','tower','clouds','tunnelkit']);
 // R44: weiche Hoehenschattierung als Vertexfarbe (unten dunkler und kuehler, oben hell) - wirkt auch im Leicht-Modus
 // und in den Low-Poly-Fassungen, die Lackfarbe je Instanz (Baumkrone, Pilzhut) bleibt erhalten
 function shadeGeo(g,lo,hi,nw=.25){const p=g.attributes.position,n=g.attributes.normal,old=g.attributes.color;g.computeBoundingBox();const b=g.boundingBox,h=Math.max(1e-3,b.max.y-b.min.y),c=new Float32Array(p.count*3);
@@ -1303,12 +1303,13 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
  buildCoasters();bm('road+skirts');buildGaps();buildMansion();bm('gaps+mansion');
  // Start-Ziel-Tor und Schachbrett
  const start=sample(0),arch=new T.Group();arch.position.copy(start.p);arch.rotation.y=start.angle;world.add(arch);
- if(P.gate){const g=cloneProto(P.gate);applyTint(g,'CapPaint',theme.caps[0]);arch.add(g);}else{box(arch,cream,-9,4,0,.6,8,.6);box(arch,cream,9,4,0,.6,8,.6);box(arch,mat(0xed6350),0,8,0,19,2,.7);}
+ if(P.gate){const g=gatePart('Gate');applyTint(g,'CapPaint',theme.caps[0]);arch.add(g);}else{box(arch,cream,-9,4,0,.6,8,.6);box(arch,cream,9,4,0,.6,8,.6);box(arch,mat(0xed6350),0,8,0,19,2,.7);}
  for(const side of [-1,1]){const p=sample(0,side*12.6).p;addObstacle(p.x,p.z,1.2);}
  // Schriftzug schmaler als der Balken (R44): die Pilzhuete der Pfeiler verdeckten sonst das M und das Y
- const bz=P.gate?.30:.37,lw=16;mesh(new T.PlaneGeometry(lw,1.5),label('ZIPFLHOSN KARTS','#1f78d1','#ffffff',1152,128),arch,0,8,bz);mesh(new T.PlaneGeometry(lw,1.5),label('ZIPFLHOSN KARTS','#1f78d1','#ffffff',1152,128),arch,0,8,-bz).rotation.y=Math.PI;
+ for(const z of [1,-1]){const o=new T.Mesh(gateSignGeo(),gateSignMat());o.position.set(0,0,z*.33);if(z<0)o.rotation.y=Math.PI;arch.add(o);}
  const checker=canvasTex(64,16,(q)=>{for(let x=0;x<16;x++)for(let y=0;y<4;y++){q.fillStyle=(x+y)%2?'#273943':'#fff1d9';q.fillRect(x*4,y*4,4,4);}});checker.magFilter=T.NearestFilter;
- {const panel=new T.Group();panel.position.set(0,5.6,-.75);arch.add(panel);box(panel,dark,0,0,0,5.2,1.5,.3);startLights=[-1.7,0,1.7].map(x=>{const m=stdMat({color:0x220808,emissive:0x000000,roughness:.4});const l=new T.Mesh(new T.SphereGeometry(.5,16,12),m);l.position.set(x,0,-.2);panel.add(l);return m;});lightState=-1;}addStrip(strip(-1.6,1.6,0,15.2,.09,3.2,2),stdMat({map:checker,roughness:.8}));
+ startLights=[-2.1,0,2.1].map(x=>{const m=stdMat({color:0x220808,emissive:0x000000,roughness:.25}),h=new T.Group(),lamp=gatePart('Ampel');h.position.set(x,5.55+1.75*(1-(x/12.6)**2),-.95);if(lamp){applyTint(lamp,'CapPaint',theme.caps[0]);h.add(lamp);}
+  const l=new T.Mesh(new T.SphereGeometry(.54,18,12),m);l.scale.z=.55;l.position.z=-.2;h.add(l);arch.add(h);return m;});lightState=-1;addStrip(strip(-1.6,1.6,0,15.2,.09,3.2,2),stdMat({map:checker,roughness:.8}));
  // Wehende Zielflaggen neben dem Tor - Schachbrett wie auf der Ziellinie, im Wimpel-Wind
  {const ftex=canvasTex(64,64,(q)=>{for(let x=0;x<8;x++)for(let y=0;y<8;y++){q.fillStyle=(x+y)%2?'#273943':'#fff1d9';q.fillRect(x*8,y*8,8,8);}});ftex.magFilter=T.NearestFilter;
   const s0=sample(0,0),poles=[],pens=[];
@@ -1334,7 +1335,7 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
  // Ballonbogen ueber der Fahrbahn, 14 m nach dem Start-Ziel-Tor: beim Countdown steht er
  // hinter dem Tor im Bild, beim Zieleinlauf faehrt man durch ihn ins Ziel.
  // Alle Ballons teilen sich vier Instanz-Meshes (CapPaint je Instanz gefaerbt) - 4 Aufrufe.
- if(P.balloon){const NB=7,arc=[],rope=[];for(let i=0;i<NB;i++){const u=-1+2*i/(NB-1),s=samplePos(14,u*11.2,new T.Vector3()),h=12.6-3.5*u*u;
+ if(false){const NB=7,arc=[],rope=[];for(let i=0;i<NB;i++){const u=-1+2*i/(NB-1),s=samplePos(14,u*11.2,new T.Vector3()),h=12.6-3.5*u*u;
    arc.push({x:s.x,y:s.y+h,z:s.z,s:1.05+.2*(1-u*u),ry:-u*.5,col:FAN_COLS[i%FAN_COLS.length]});rope.push(s.clone().setY(s.y+h-1.1));}
   scatterColored(P.balloon,arc,'CapPaint',glow?.35:0);
   const ends=[samplePos(14,-12.4,new T.Vector3()),samplePos(14,12.4,new T.Vector3())];ends.forEach(p=>p.y=Math.max(0,p.y));
@@ -2001,6 +2002,14 @@ function chHud(){const el=$('owCh');if(el&&owCh)el.textContent=`🏁 Challenges 
 
 // ---------- Wiesnland: Portale, Glockenschalter, Muenzen, Bojen-Slalom (Blender: ow.glb, elements.glb)
 function owPart(name){const src=P.ow;if(!src)return null;let hit=null;src.traverse(o=>{if(!hit&&o.name===name)hit=o;});return hit;}
+// R102: Festportal - Teile aus gate.glb und das gebogene Namensschild (gleicher Bogen wie bow() in create_starttor.py)
+function gatePart(n){const o=P.gate?.getObjectByName(n);if(!o)return n==='Gate'&&P.gate?cloneProto(P.gate):null;const c=cloneProto(o);c.position.set(0,0,0);return c;}
+let _gsG=null,_gsM=null;function gateSignGeo(){if(_gsG)return _gsG;const g=new T.PlaneGeometry(15.0,1.72,30,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,p.getY(i)+7.95+1.75*(1-(x/12.6)**2));}sharedGeo.add(g);return _gsG=g;}
+function gateSignMat(){if(_gsM)return _gsM;const W=2048,H=236,t=canvasTex(W,H,(q)=>{const g=q.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d5bb8');g.addColorStop(.5,'#123f8c');g.addColorStop(1,'#0b2a63');q.fillStyle=g;q.fillRect(0,0,W,H);
+  q.globalAlpha=.13;q.fillStyle='#ffffff';for(let x=-40;x<W+40;x+=74)for(let y=0;y<H+60;y+=118){for(const [dx,dy] of [[0,0],[37,59]]){q.beginPath();q.moveTo(x+dx,y+dy-59);q.lineTo(x+dx+37,y+dy);q.lineTo(x+dx,y+dy+59);q.lineTo(x+dx-37,y+dy);q.fill();}}q.globalAlpha=1;
+  q.font=`italic 900 ${Math.round(H*.66)}px Rubik,"Trebuchet MS",Arial,sans-serif`;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';const tx='ZIPFLHOSN KARTS',cx=W/2,cy=H*.53,mw=W*.80;q.lineWidth=30;q.strokeStyle='#071a40';q.strokeText(tx,cx,cy+7,mw);q.lineWidth=15;q.strokeStyle='#5a2c06';q.strokeText(tx,cx,cy+3,mw);const f=q.createLinearGradient(0,H*.2,0,H*.85);f.addColorStop(0,'#fff8d8');f.addColorStop(.45,'#ffd452');f.addColorStop(.55,'#f7ab1e');f.addColorStop(1,'#ffe39a');q.fillStyle=f;q.fillText(tx,cx,cy,mw);
+  for(const x of [W*.055,W*.945]){q.save();q.translate(x,H*.5);q.fillStyle='#ffd452';q.strokeStyle='#5a2c06';q.lineWidth=8;q.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?26:62;q.lineTo(Math.cos(a)*r,Math.sin(a)*r);}q.closePath();q.stroke();q.fill();q.restore();}},false);
+ _gsM=new T.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.34,roughness:.55});persistentMats.add(_gsM);return _gsM;}
 function labelPlane(text,sub,col,w=16,h=3.6){const tex=canvasTex(512,116,(q,W,H)=>{q.fillStyle='#15133a';q.beginPath();q.roundRect(4,4,W-8,H-8,26);q.fill();q.fillStyle=col;q.beginPath();q.roundRect(12,12,W-24,H-24,20);q.fill();
   q.font='italic 900 50px Rubik, "Baloo 2", sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=10;q.strokeStyle='#15133a';q.strokeText(text,W/2,H/2-(sub?12:0));q.fillStyle='#fff';q.fillText(text,W/2,H/2-(sub?12:0));
   if(sub){q.font='800 24px "Baloo 2", sans-serif';q.fillStyle='#15133a';q.fillText(sub,W/2,H-24);}});
@@ -2009,8 +2018,8 @@ function labelPlane(text,sub,col,w=16,h=3.6){const tex=canvasTex(512,116,(q,W,H)
 function buildOW(){const fx={switches:[],portals:[],slaloms:[],ringMs:[],coins:null,coinParts:[],active:null,done:store.get('owDone',[]),total:0,msg:''};
  // Portale: Torbogen in der Farbe der Zielstrecke, Namensschild obendrauf
  for(const [cp,ti] of course.portals||[]){const d=cpDist(cp),s0=sample(d,0),tc=courses[ti],th=THEMES[tc.theme],col=th.caps?th.caps[0]:0xffd21f,g=new T.Group();g.position.copy(s0.p);g.rotation.y=s0.angle;world.add(g);
-  if(P.gate){const a=cloneProto(P.gate);applyTint(a,'CapPaint',col);g.add(a);}
-  const lab=labelPlane(tc.icon+' '+tc.name,'PORTAL · '+tc.kind.split('·')[0].trim(),'#'+new T.Color(col).getHexString());lab.position.set(0,11.2,0);g.add(lab);
+  if(P.gate){const a=gatePart('Gate');applyTint(a,'CapPaint',col);g.add(a);}
+  const lab=labelPlane(tc.icon+' '+tc.name,'PORTAL · '+tc.kind.split('·')[0].trim(),'#'+new T.Color(col).getHexString());lab.position.set(0,16.2,0);g.add(lab);
   // leuchtender Portalschleier
   const veil=new T.Mesh(new T.PlaneGeometry(16,7.5),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));veil.position.set(0,4.2,0);g.add(veil);
   fx.portals.push({d,ti,veil,lab,cool:0});}
