@@ -2515,3 +2515,10 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Geschnitzter Holzrahmen mit Goldleiste, Edelweiß und Rauten (SVG in `game.js`), klareres Glas mit geschliffener Kante und Glanz, der beim Lenken wandert; federt beim Erscheinen von oben herein.
 - Warnung zeigt jetzt das richtige Item (Radieserl wurde als Brezn angezeigt). Im Hochformat kleiner, damit Item-Knopf und Hinweise frei bleiben.
 - Leuchtwald: Licht und Grillen laufen auf dem Takt der Musik (140 Schläge pro Minute) statt auf der Rennuhr. Testhilfe `rallyTest.gefahr()`.
+
+## Runde 108: Geisterhaus wird zur Ballvilla, neue Turbostreifen
+
+- Strecke 4 neu gestaltet (`art/r108/create_spuk.py` -> `assets/spuk.glb`): helle Mondnacht statt Schwarz, Kürbistore, Herbst- und Knorrenbäume, schiefe Häuser, Gruft, Burg vor dem Vollmond. Herzstück ist die Ballvilla zum Durchfahren, in der drei Gspenster-Paare Walzer tanzen.
+- Entrümpelt: Achterbahn, Pixelmauern, Pixel-Fledermäuse, Rüstungen, Besen-Zauberer und Pilze sind weg.
+- Irrlichter (`spuk.mjs`): sieben Flämmchen schlängeln sich über die Straße, fünf davon einsammeln gibt Turbo und 3 s Schutz.
+- Turbostreifen auf allen Strecken neu: Glasplatte in Goldfassung mit laufenden Leuchtpfeilen, Lichtleisten und Aufblitzen beim Überfahren; sie sind länger und zählen auf der ganzen Länge.
