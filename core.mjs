@@ -73,7 +73,7 @@ export function driveKart(k,dt,input,surf={}){
 export function maxCornerSpeed(kappa,drift=false){if(kappa<1e-4)return 99;let lo=0,hi=60;for(let i=0;i<24;i++){const v=(lo+hi)/2,cap=drift?PHYS.turn*driftFactor(1)*Math.min(1,v/10):PHYS.turn*turnCurve(v);if(v*kappa<=cap)lo=v;else hi=v;}return lo;}
 // Fortschritt entlang der Strecke aus der projizierten Rundendistanz; Spruenge (Abkuerzungen, Teleports) zaehlen nicht.
 export function advanceProgress(k,lapD,length){const prev=((k.distance%length)+length)%length;let d=lapD-prev;if(d>length/2)d-=length;if(d<-length/2)d+=length;if(Math.abs(d)<25)k.distance+=d;return d;}
-export function hitKart(k,stun,keep){k.stun=Math.max(k.stun,stun);k.vx*=keep;k.vz*=keep;k.driftDir=0;k.drift=0;k.combo=0;}
+export function hitKart(k,stun,keep){if(k.glasur>0&&stun>0){k.glasur=0;k.glasurHit=true;return;}k.stun=Math.max(k.stun,stun);k.vx*=keep;k.vz*=keep;k.driftDir=0;k.drift=0;k.combo=0;}
 // Zwei Karts als Kreise: auseinanderschieben und Impuls entlang der Normalen tauschen (leicht elastisch).
 // R53 gegen das Zittern im Pulk: sanfte Beruehrungen (Auffahren, Nebeneinander) sind unelastisch - beide haben danach
 // dasselbe Normaltempo und kleben kurz aneinander, statt jedes Bild erneut abzuprallen; nur harte Stoesse prallen zurueck.

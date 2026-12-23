@@ -2568,3 +2568,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Zerklüftete Alpengipfel statt Kegel, neue verschneite Tannen, Almhütten mit Licht, Laternen, Eiskristalle, richtige Eisstöcke und Eisbären auf Schlittschuhen (`art/r116/create_eis.py`). Klarer Himmel, blaue Schneefahrbahn. Iglus, Felsbrocken, Eisstockbahn-Deko und Pilzfelder sind weg.
 - Neue Mechanik in `schnee.mjs` (Test `schnee.test.mjs`): *Schneeball-Schieben* - im Tiefschnee wächst vor dem Kart ein Schneeball, am Ende rollt er davon, trifft Gegner und gibt dem Schieber Turbo.
 - Testhaken: `rallyTest.schnee()`.
+
+## Runde 117: Schoko-Matsch als Konditorei (1.0.19)
+- Cupcake-Berge, Hochzeitstorte, Eistüten, Lollis, Macaron-Türme, Donutbögen, Kakaotassen und Zuckerstangen-Laternen auf rosa Zuckerguss (`art/r117/create_suess.py`). Die braunen Kugelhügel und die alte Streudeko sind weg, ebenso zwei der drei Matschpfützen und einer von zwei Brocken.
+- Neue Mechanik in `praline.mjs` (Test `praline.test.mjs`): *Praline* - unter dem Schokobrunnen gibt es eine Glasur (fängt einen Treffer ab), auf dem Streuselstreifen wird daraus ein großer Turbo. Der Vorhang wechselt im Takt die Seite.
+- Schneefall und Nebel (`weather.mjs`) behalten jetzt die Farbe der Strecke, statt ferne Landschaft grau zu machen; bei Schnee sieht man weiter.
+- Testhaken: `rallyTest.suess()`.

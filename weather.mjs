@@ -123,8 +123,8 @@ export function weatherLook(base,m){const w=TOD_KEYS.map(k=>m[k]||0),sum=w.reduc
  sunInt*=1-.6*oc;hemiInt*=1-.16*oc;const vis=1-.3*(m.rain||0)-.22*(m.storm||0);fogNear*=vis;fogFar*=vis;
  if(m.storm)skyTop=lerpHex(skyTop,scaleHex(0x2a3040,.3+.7*L),m.storm*.6);
  // Nebel, Schnee, Sand, Asche: eigene Farbe und kurze Sicht
- for(const [k,col,near,far] of [['fog',0xc9d1d8,16,135],['snow',0xe6ecf2,40,230],['sand',0xd9a262,24,165],['ash',0x3a2622,28,210]]){const a=m[k]||0;if(!a)continue;
-  const c=k==='ash'?col:scaleHex(col,.2+.8*L);fog=lerpHex(fog,c,a*.9);skyBottom=lerpHex(skyBottom,c,a*.75);fogNear+=(near-fogNear)*a;fogFar+=(far-fogFar)*a;if(k==='sand'){sunInt*=1-.3*a;skyTop=lerpHex(skyTop,scaleHex(0xb07a48,.3+.7*L),a*.5);}if(k==='ash')skyTop=lerpHex(skyTop,0x1a0c0a,a*.5);}
+ for(const [k,col,near,far] of [['fog',0xc9d1d8,16,135],['snow',0xe6ecf2,90,390],['sand',0xd9a262,24,165],['ash',0x3a2622,28,210]]){const a=m[k]||0;if(!a)continue;
+  const c=k==='ash'?col:scaleHex(col,.2+.8*L);const tn=k==='fog'||k==='snow'?.5:.9;fog=lerpHex(fog,c,a*tn);skyBottom=lerpHex(skyBottom,c,a*tn*.85);fogNear+=(near-fogNear)*a;fogFar+=(far-fogFar)*a;if(k==='sand'){sunInt*=1-.3*a;skyTop=lerpHex(skyTop,scaleHex(0xb07a48,.3+.7*L),a*.5);}if(k==='ash')skyTop=lerpHex(skyTop,0x1a0c0a,a*.5);}
  // Sonnenfinsternis: Sonne fast weg, Himmel dunkel, Scheinwerfer an
  const ec=m.eclipse||0;if(ec){sunInt*=1-.85*ec;hemiInt*=1-.45*ec;skyTop=lerpHex(skyTop,0x070a20,ec*.8);skyBottom=lerpHex(skyBottom,0x2a2a55,ec*.7);fog=lerpHex(fog,0x252a48,ec*.6);exposure+=.18*ec;head=Math.max(head,90*ec);}
  // R53 Himmelsstimmungen der Strecken-Ereignisse: Alpengluehen (rosa Horizont), Blutmond (roter Himmel, roter Mond),
