@@ -2522,3 +2522,10 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Entrümpelt: Achterbahn, Pixelmauern, Pixel-Fledermäuse, Rüstungen, Besen-Zauberer und Pilze sind weg.
 - Irrlichter (`spuk.mjs`): sieben Flämmchen schlängeln sich über die Straße, fünf davon einsammeln gibt Turbo und 3 s Schutz.
 - Turbostreifen auf allen Strecken neu: Glasplatte in Goldfassung mit laufenden Leuchtpfeilen, Lichtleisten und Aufblitzen beim Überfahren; sie sind länger und zählen auf der ganzen Länge.
+
+## Runde 109: Lava-Feste wird zur Zwergenschmiede
+
+- Strecke 5 neu gestaltet (`art/r109/create_schmiede.py` -> `assets/schmiede.glb`): Abendrot statt Braunschwarz, Vulkan mit Lavaströmen, Schmiedehalle zum Durchfahren, Steinriesen mit gekreuzten Hämmern, Zwergenhäuser mit Kupferkuppeln, Basaltsäulen, Vulkankiefern. Lava mit dunkler Kruste.
+- Fallhämmer (`schmiede.mjs`) schlagen im Takt der Musik (178 Schläge pro Minute). Kurz nach dem Schlag glüht die Platte und gibt einen Funkenschub; alle drei einer Gruppe hintereinander sind der Meisterschlag mit Turbo. Unter dem Hammer wird man geplättet, die Straßenmitte ist immer frei.
+- Entrümpelt: Looping, Kanonen, Feuerbälle, Stampfer, Turm, Rohr und Mauerdurchbruch sind weg.
+- Kürbistore und Steinriesen schauen den Fahrern entgegen.
