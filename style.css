@@ -2236,3 +2236,6 @@ html body #menu .menu-title em{font-style:normal;color:transparent}
 @media (min-width:1200px) and (min-height:700px){html body:not(.menu-simple) #menu .menu-panel{zoom:1.16;max-height:86vh}html body:not(.racing):not(.cer):not(.titel) .shade{background:radial-gradient(120% 100% at 50% 45%,#0b1c4a14,#0b1c4a85)}}
 @media (min-width:1700px) and (min-height:900px){html body:not(.menu-simple) #menu .menu-panel{zoom:1.42;max-height:70vh}}
 html body.titel:not(.racing):not(.cer) #toast{top:104px!important;bottom:auto!important}
+
+/* R113: schwache Hardware - nur das Warnschild, kein Spiegel */
+#mirror.nur .mr-rahmen{display:none}#mirror.nur .mr-warn{left:50%;right:auto;top:6px;transform:translateX(-50%)}

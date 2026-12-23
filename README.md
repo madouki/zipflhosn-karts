@@ -2547,3 +2547,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Abendhimmel mit Milchstraße und leuchtendes Schaummeer (Shader, `braeuHimmel`) statt schwarzem Nichts; neue Bier-Fahrbahn (`bierTex`), kupferner Sudkessel zum Durchfahren, Riesenkrüge, Hopfen- und Breznplaneten, Gersteninseln, Sternlaternen (`art/r112/create_sternbraeu.py`).
 - Neue Mechanik in `braeu.mjs` (Test `braeu.test.mjs`): *Zapfstrahl* wechselt im Takt der Polka die Spur (Treffer = Turbo, drei in Folge = großer Turbo), *Prost-Tor* gibt Schub, wenn die Krüge gerade anstoßen.
 - Weniger dafür besser: ein Stampfer, Kegel und schwebendes Gras sind weg.
+
+## Runde 113: Klang, HD-Taler, Spiegel (1.0.15)
+- Neu gespielt mit Blaskapelle (`art/r113/make_jingles.py`, eigene Melodien): Unbesiegbar-Musik (nahtlose Schleife), Letzte-Runde-Fanfare, Münzklang, der beim Sammeln pentatonisch klettert.
+- Wiesn-Taler als HD-Modell (`art/r113/create_taler.py`) statt aus Klötzchen.
+- Rückspiegel im Modus AUTO nur noch auf starker Hardware (`mirSchwach`); sonst bleibt nur das Warnschild. Taste V / Pause: IMMER schaltet ihn ein.
+- Zapfstrahl und Prost-Tor laufen jetzt an der echten Musikposition der Polka.
