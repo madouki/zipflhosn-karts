@@ -2542,3 +2542,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - **Titelbild** auf breiten Schirmen (`body.titel`, ab 1000x600): eigenes Kart live vor dem Starttor der gewählten Strecke (`titelCam`), Knöpfe rechts, Schriftzug aus einzelnen Buchstaben.
 - **Schrift** `Zipfl` (aus Lilita One) und `Zipfl Logo` (aus Titan One), beide SIL OFL, gebaut mit `art/r111/make_fonts.py`: gleich breite Ziffern, 9 Grad Schräge.
 - Testhaken: `rallyTest.weg/wegFahrt/wiese`.
+
+## Runde 112: Bierstraße wird Sternenbräu (1.0.14)
+- Abendhimmel mit Milchstraße und leuchtendes Schaummeer (Shader, `braeuHimmel`) statt schwarzem Nichts; neue Bier-Fahrbahn (`bierTex`), kupferner Sudkessel zum Durchfahren, Riesenkrüge, Hopfen- und Breznplaneten, Gersteninseln, Sternlaternen (`art/r112/create_sternbraeu.py`).
+- Neue Mechanik in `braeu.mjs` (Test `braeu.test.mjs`): *Zapfstrahl* wechselt im Takt der Polka die Spur (Treffer = Turbo, drei in Folge = großer Turbo), *Prost-Tor* gibt Schub, wenn die Krüge gerade anstoßen.
+- Weniger dafür besser: ein Stampfer, Kegel und schwebendes Gras sind weg.
