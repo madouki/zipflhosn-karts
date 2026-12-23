@@ -2493,3 +2493,9 @@ unter `vendor/`, keine Build-Installation und keine CDN-Abhaengigkeit fuer das S
 Wiesnland-Missionen, Fortschritt/Erfolge, Controller-Belegung und Wetterplan (zusammen 110 Tests). Im Browser
 liefert `?test=1` die Test-Schnittstelle `window.rallyTest` (Rennen starten, Zeit vorspulen, Wetter erzwingen,
 Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt keinen menschlichen Langzeit-Spieltest.
+
+## Runde 104: Leuchtwald und Titelbild
+
+- Strecke 3 (Neon-Pilzwald) neu gestaltet: Riesenpilze, Pilzhäuser, Knorrenbäume, Wurzelbögen, Blütenlaternen und die Grillenkapelle (`art/r104/create_leuchtwald.py` -> `assets/leuchtwald.glb`). Alles Leuchtende pulsiert im Takt.
+- Taktplatten (`wald.mjs`): Wer dem hellen Pfad folgt, bekommt je Platte einen Ton und Schub, ab 70 % einen Turbo. Jede Runde ein anderer Pfad. Ersetzt die Taktschranken.
+- Neues Titelbild direkt aus dem Spiel (`art/r104/titelbild_aufnahme.py`), eigenes Vorschaubild `assets/social.jpg`.
