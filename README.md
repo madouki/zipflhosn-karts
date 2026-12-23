@@ -2529,3 +2529,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Fallhämmer (`schmiede.mjs`) schlagen im Takt der Musik (178 Schläge pro Minute). Kurz nach dem Schlag glüht die Platte und gibt einen Funkenschub; alle drei einer Gruppe hintereinander sind der Meisterschlag mit Turbo. Unter dem Hammer wird man geplättet, die Straßenmitte ist immer frei.
 - Entrümpelt: Looping, Kanonen, Feuerbälle, Stampfer, Turm, Rohr und Mauerdurchbruch sind weg.
 - Kürbistore und Steinriesen schauen den Fahrern entgegen.
+
+## Runde 110: Aufgeräumte Meldungen
+
+- Meldungszentrale (`meldung.mjs`): im Rennen gibt es genau einen Platz für Meldungen (blaue Pille mit Goldrand, Farbpunkt für gut/schlecht/Hinweis). Missgeschicke gehen vor, Turbo-Lob wird nicht ständig wiederholt, Wichtiges wartet kurz statt überschrieben zu werden. Tipps nutzen denselben Platz.
+- Startkarte mit Strecke, Cup und Rivale statt drei einzelner Textzeilen; während sie steht, kommt nichts anderes.
+- Der Rückspiegel bleibt am Start weg und erscheint von selbst nur noch bei Items von hinten oder dicht aufrückenden Verfolgern. Wetter-Symbole unter dem Rundenschild sind weg.

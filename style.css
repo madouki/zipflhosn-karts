@@ -2149,3 +2149,42 @@ body.zielcam #hud,body.zielcam #touch,body.zielcam #pause{opacity:0;pointer-even
 body.introcam #hud,body.introcam #touch,body.introcam #coach,body.zielcam #coach,body.zielcam #mirFrame,body.zielcam #mapWrap{opacity:0!important;pointer-events:none}
 body.zielcam #toast{bottom:calc(9vh + env(safe-area-inset-bottom,0px))!important;top:auto!important}
 body:has(#result:not([hidden])) #coach,body.introcam #pause{opacity:0!important;pointer-events:none}
+
+/* =====================================================================
+   R110: Aufgeraeumte Meldungen (Nutzerwunsch "HUD und Meldungen wirken unaufgeraeumt")
+   Ein Platz, eine Form: Emaille-Pille mit Goldrand unten in der Mitte. Farbpunkt links zeigt die Art (gruen gut, rot Missgeschick, gold Hinweis). */
+body.racing #toast{--c:#ffd23f;bottom:calc(9% + env(safe-area-inset-bottom,0px))!important;display:flex;align-items:center;gap:10px;padding:7px 20px 7px 12px!important;border-radius:999px!important;
+  background:var(--em) padding-box,var(--gold) border-box!important;border:2.5px solid transparent;box-shadow:0 5px 14px #0007,inset 0 2px 0 #ffffff40!important;
+  font:italic 900 17px/1.2 var(--wk-font,sans-serif)!important;letter-spacing:.4px!important;text-transform:none;color:#fff!important;text-shadow:0 1px 2px #0a1f4a!important;width:max-content;max-width:min(560px,calc(100vw - 32px))!important;text-align:left;
+  opacity:0;transform:translate(-50%,14px) scale(.94);transition:opacity .16s,transform .2s cubic-bezier(.2,1.5,.4,1)}
+body.racing #toast::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #0a1f4a,0 0 9px var(--c)}
+body.racing #toast.show{opacity:1;transform:translate(-50%,0)}
+body.racing #toast.good{--c:#6dff8f}body.racing #toast.bad{--c:#ff5a46;border-color:#ff7a66!important}
+body.racing #toast.mt-mini{--c:#ffb03a}body.racing #toast.mt-super{--c:#ff6a1a}body.racing #toast.mt-ultra{--c:#5ff2ff}
+/* Tipp: gleiche Pille am selben Platz (die Zentrale zeigt nie beides) */
+#coach{bottom:calc(9% + env(safe-area-inset-bottom,0px))!important;gap:11px;padding:7px 18px 7px 8px;border-radius:24px;background:var(--em) padding-box,var(--gold) border-box;border:2.5px solid transparent;box-shadow:0 5px 14px #0007,inset 0 2px 0 #ffffff40;color:#fff}
+#coach span{font-size:15px;font-weight:700;text-wrap:balance}
+/* Startkarte: Streckenname gross, Cup und Rivale klein, verschwindet vor "O'zapft is" */
+#stage{bottom:calc(8% + env(safe-area-inset-bottom,0px));gap:1px;padding:9px 30px 11px;border-radius:22px;background:var(--em) padding-box,var(--gold) border-box;border:3px solid transparent;box-shadow:0 7px 20px #0008,inset 0 2px 0 #ffffff40}
+#stage small{font:italic 800 12px/1.3 var(--wk-font,sans-serif);letter-spacing:.8px;color:#bcd4ff;opacity:1;text-shadow:none}
+#stage b{font:italic 900 clamp(22px,3vw,32px)/1.12 var(--wk-font,sans-serif);letter-spacing:.3px;color:#ffd23f;text-shadow:0 2px 0 #0a1f4a}
+#stage span{display:block;font:italic 800 13px/1.3 var(--wk-font,sans-serif);color:#fff;letter-spacing:.3px}
+@keyframes stageFade{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes stageFadeOut{from{opacity:1}to{opacity:0;transform:translate(-50%,10px)}}
+/* Wetter-Symbole und Spiegel-Schmuck: nichts Winziges mehr unter dem Rundenschild */
+body.racing.hudmin #wxStrip{display:none}
+/* Countdown gross und klar */
+body.hudmin #message{font-size:clamp(64px,9vw,110px)}
+@media (pointer:coarse) and (orientation:landscape){
+ body.racing #toast{bottom:calc(5% + env(safe-area-inset-bottom,0px))!important;font-size:14px!important;padding:5px 15px 5px 10px!important;gap:8px;max-width:min(300px,34vw)!important;border-radius:20px!important}
+ #coach{bottom:calc(5% + env(safe-area-inset-bottom,0px))!important;max-width:min(320px,36vw);padding:5px 13px 5px 6px}#coach span{font-size:12.5px}#coach b{font-size:11px}
+ #stage{bottom:calc(5% + env(safe-area-inset-bottom,0px));padding:6px 20px 8px}#stage small{font-size:10.5px}#stage b{font-size:20px}#stage span{font-size:11.5px}
+ body.hudmin #message{font-size:54px}
+}
+@media (pointer:coarse) and (orientation:portrait),(max-width:760px) and (orientation:portrait){
+ body.racing #toast{top:calc(108px + env(safe-area-inset-top,0px))!important;bottom:auto!important;font-size:15px!important;max-width:calc(100vw - 150px)!important;border-radius:22px!important}
+ #coach{top:calc(108px + env(safe-area-inset-top,0px));bottom:auto!important;max-width:calc(100vw - 150px)}#coach span{font-size:13px}
+ #stage{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}
+ body.hudmin #message{font-size:58px}
+}
+body.hudmin #draftHud{background:var(--em) padding-box,var(--gold) border-box!important;border:2px solid transparent!important;border-radius:999px!important;box-shadow:0 3px 9px #0006!important}
