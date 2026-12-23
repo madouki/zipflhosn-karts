@@ -22,6 +22,7 @@ import {LB_TOP,ttBoard,wcBoard,lbDraft,lbSerial,lbFilter,lbParse,lbRank,lbBetter
 import {CH,KMH,starsFor,challengeXP,recordBest,fmt,zoneState,zoneStep,zoneResult,driftState,driftStep,driftMul,jumpState,jumpStep} from './challenge.mjs';
 import {EMOJIS,QUICK,HORNS,packChat,unpackChat,chatLimiter,pushLog} from './chat.mjs';
 import {hillFactor,hillColor,hillSpots,butteR,butteColor,volcanoR,volcanoColor,lavaAngle} from './hills.mjs';
+import {almHeight,almColor,wagonAt,ALM_R0,ALM_R1} from './alm.mjs';
 import {packGhost,unpackGhost,ghostLink,parseGhostLink} from './ghostshare.mjs';
 import {CAM_VIEWS,camViewIndex,nextCamView,TRAP_AT,trapCrossed,trapGrade,NEAR,nearMiss} from './arcade.mjs';
 import {engineNote,shiftedUp} from './motor.mjs';
@@ -95,10 +96,14 @@ const THEMES={
 // stands [cp, Querversatz], plateau [cpStart, cpEnde, Hoehe, Rampenlaenge m], gap [cp, Laenge m], swing [cp, Amplitude, Tempo, Phase].
 const courses=[
  // R53: das Maerchenschloss steht nicht mehr am Inselrand, die Strasse fuehrt mitten hindurch (Torbau, Innenhof, Palas)
- {name:'Pilz-Promenade',icon:'✿',kind:'Almwiese · Kühe · Schloss-Durchfahrt',medals:[77,82,91],music:'alm',theme:'forest',seed:7,
+ // R100: Almdorf - eigene Alpenstrecke: Festzelt und Schloss zum Durchfahren, Holztunnel, Bach, Dorf mit Kirche, Festwagen als fahrende Rampe
+ {name:'Almdorf-Galopp',icon:'⛰',kind:'Bergdorf · Festzelt · Schloss-Durchfahrt',medals:[77,82,91],music:'alm',theme:'forest',seed:7,alm:true,
+  look:{hemiGround:0x74785a,road:0x565c66,roadSpot:0x7a808a,curbA:'#1f5fc4',curbB:'#ffffff',grass:0x4aa336,grassSpot:0x86cf4a,leaves:[0x2f7d35,0x4b9a3a,0x6fb043],balloons:3,hemiInt:1.75,sunCol:0xffe9b8,sunInt:3.7,sunPos:[90,95,70]},
   points:[[-45,-45],[-8,-8],[30,30],[72,62],[112,42],[118,-12],[82,-52],[38,-38],[-35,35],[-72,68],[-112,40],[-118,-15],[-85,-58]],sharp:[[9,13]],
-  raise:[[6.55,8.45,8,44,1]],hills:[[10.6,4,.022]],elem:[[2.95,4.3,'bach']],tunnel:[[2.35,2.92,'wood']],gaps:[[11.6,12]],loopc:[[10.75,13,1,1]],builds:[[.9,'roottree'],[1.7,'schloss']],   // R99: ruhigere Einstiegsstrecke - ein Looping, keine Wandfahrt, keine Roehren und Scherz-Figuren
-  ramps:[[4.4,0,9],[9.7,0,8]],pads:[[3.1,-4],[10.0,4]],
+  raise:[[6.55,8.45,8,44,1]],hills:[[10.6,4,.022]],elem:[[2.95,4.3,'bach']],tunnel:[[2.35,2.92,'wood']],gaps:[[11.6,12]],loopc:[[10.75,13,1,1]],builds:[[.9,'festzelt'],[1.7,'schloss']],
+  ramps:[[4.4,0,9],[9.7,0,8]],pads:[[5.0,-3.6],[5.0,3.6],[10.0,4]],
+  village:{hof:[[4.75,1,27],[5.3,1,28],[5.75,1,27],[6.2,1,29],[8.75,-1,27],[9.35,1,28],[10.35,1,28],[12.45,-1,28]],stadel:[[5.05,1,52],[9.05,-1,30],[11.2,-1,30],[12.75,1,27],[6.0,-1,30]],kirche:[[5.5,1,58],[5.6,1,64],[9.2,1,60]],brunnen:[[5.55,1,14.5],[9.55,1,14.5],[12.6,-1,14.5]]},
+  hay:[[4.65,1],[4.7,-1],[5.65,-1],[6.35,1],[8.7,1],[9.15,-1],[9.45,-1],[10.2,1],[12.2,1],[12.7,-1]],wagons:[[4.72,6.35,-3.2],[8.62,9.55,3]],
   landmarks:{maypoles:[[.35,1],[10.0,-1]]},pennants:[0x1a73e8,0xffffff],cows:[[9.45,10.4,2]],boost:[1.9,5.5,12.3],boxes:[1.6,4.9,9.3,12.0],stands:[[.2,18],[5.2,-19]]},
  {name:'Sonnen-Canyon',oil:[[9.1,2.2,2.4]],icon:'☀',kind:'Wüstensturm · Dünen · Sandhosen · Güterzug',medals:[109,115,125],music:'canyon',theme:'canyon',seed:23,
   points:[[0,78],[95,78],[125,45],[120,-20],[85,-45],[105,-88],[50,-102],[2,-50],[-60,-98],[-115,-72],[-122,0],[-105,55],[-55,80]],sharp:[[4,13]],
@@ -256,7 +261,7 @@ const LAYOUT_VER=18;if(store.get('layoutVer',0)!==LAYOUT_VER){try{for(let i=0;i<
 // Seit R38 je Strecke: nur Strecken mit geaendertem Layout verlieren Rekorde und Geister
 // (Geisterhaus und Sternenbahn bekamen eine Achterbahn), der Rest bleibt erhalten.
 // R39: alle Strecken - Schraeg- und Mehrfach-Loopings, laengere Wand- und Ueberkopffahrten.
-const TRACK_VER={0:2,1:2,2:2,3:3,4:2,5:3,6:2,7:1,8:1,9:1,10:1,11:1};
+const TRACK_VER={0:3,1:2,2:2,3:3,4:2,5:3,6:2,7:1,8:1,9:1,10:1,11:1};
 for(const [i,v] of Object.entries(TRACK_VER))if(store.get('trackVer-'+i,0)!==v){try{for(const k of ['tt-','medal-','ghost-','bestlap-'])localStorage.removeItem('mr-'+k+i);for(const cc2 of [50,100,150]){localStorage.removeItem('mr-best-'+i+'-'+cc2);localStorage.removeItem('mr-stars-'+i+'-'+cc2);}}catch(e){}store.set('trackVer-'+i,v);}
 const KART_COLORS=[{c:0xff3b30,n:'Ruby / Rot'},{c:0xffc400,n:'Sunny / Gelb'},{c:0x00c2a8,n:'Mint / Türkis'},{c:0x8b5cff,n:'Nova / Violett'},{c:0xffc93c,n:'Goldpilz',gold:true},
  // R44: Lackierungen, die mit der Fahrerstufe freigeschaltet werden
@@ -315,6 +320,8 @@ const TRACK_SCALE=1.35,ROAD_HALF=7.6,G=30,G_STICK=74,RAMP_LEN=6.2,RAMP_H=1.15,FA
 // Weltgroesse (R41): Rennstrecken liegen auf einer Insel mit 210 m Radius, die Open World ist groesser.
 // WK skaliert Insel, Meer, Streufelder und Kulisse; AK die Anzahl flaechig gestreuter Deko (hoechstens 4x).
 let WK=1,AK=1,hz=null;
+// R100: Item-Bilder aus art/r100/create_itembilder.py; die SVGs aus itemart.mjs bleiben Rueckfall, bis alle Bilder geladen sind
+const ITEM_PIC=new Set();for(const k of ['banana','blue','bomb','boost','cannon','coins','fake','green3','ink','mega','red3','shell','shield','spiky','storm','triple']){const i=new Image();i.onload=()=>ITEM_PIC.add(k);i.src=`assets/items/${k}.webp`;(globalThis._itemPre||=[]).push(i);}
 const ITEM_ICONS={coins:'🪙',spiky:'🦔',green3:'🟢',red3:'🔴',fake:'❓',boost:'⚡',triple:'⚡',shell:'🥨',banana:'🍌',shield:'🍺',bomb:'💣',mega:'💪',ink:'✒',cannon:'🧨',blue:'🔷'},ITEM_NAMES={coins:'MÜNZREGEN',spiky:'XXL-STACHELPANZER',green3:'BREZN-TRIO GRÜN',red3:'BREZN-TRIO ROT',fake:'FAKE-BLOCK',cannon:'BÖLLERSCHUSS',blue:'BLAUE BREZN',boost:'TURBO',triple:'DREIFACH-TURBO',shell:'SUCH-BREZN',banana:'BANANE',shield:'MASS BIER',bomb:'PILZBOMBE',storm:'GEWITTERWOLKE',mega:'RIESENWUCHS',ink:'TINTENPILZ'};
 const ITEM_ART={storm:"<svg viewBox='0 0 48 48'><path d='M14 28a8 8 0 0 1 1-16 11 11 0 0 1 20 2 7 7 0 0 1-1 14z' fill='#5b4f86' stroke='#2b2346' stroke-width='3' stroke-linejoin='round'/><path d='M26 26l-7 10h6l-3 9 10-12h-6l3-7z' fill='#ffe27a' stroke='#b5760c' stroke-width='2' stroke-linejoin='round'/></svg>",empty:"<svg viewBox='0 0 48 48'><path d='M17 17a7 7 0 1 1 9.8 6.4c-1.9.9-2.8 2-2.8 4.1v2' fill='none' stroke='#d8e6dc' stroke-width='5' stroke-linecap='round'/><circle cx='24' cy='37' r='3.2' fill='#d8e6dc'/></svg>",boost:"<svg viewBox='0 0 48 48'><path d='M28 3 10 27h10l-3 18 21-26H27z' fill='#ffe27a' stroke='#b5760c' stroke-width='3' stroke-linejoin='round'/></svg>",triple:"<svg viewBox='0 0 48 48'><path d='M19 4 6 24h7l-2 14 14-18h-7z' fill='#ffe27a' stroke='#b5760c' stroke-width='2.6' stroke-linejoin='round'/><path d='M36 10 25 26h6l-2 12 12-16h-6z' fill='#fff0ad' stroke='#b5760c' stroke-width='2.6' stroke-linejoin='round'/></svg>",shell:"<svg viewBox='0 0 48 48'><path d='M24 40c-6-5-17-9-18-19-.7-7 4-13 10-13 5 0 8 4 8 9 0-5 3-9 8-9 6 0 10.7 6 10 13-1 10-12 14-18 19z' fill='none' stroke='#6e3514' stroke-width='10' stroke-linejoin='round'/><path d='M24 40c-6-5-17-9-18-19-.7-7 4-13 10-13 5 0 8 4 8 9 0-5 3-9 8-9 6 0 10.7 6 10 13-1 10-12 14-18 19z' fill='none' stroke='#c7702e' stroke-width='5.4' stroke-linejoin='round'/><path d='M13 33l22-13M35 33L13 20' stroke='#6e3514' stroke-width='9' stroke-linecap='round'/><path d='M13 33l22-13M35 33L13 20' stroke='#c7702e' stroke-width='4.6' stroke-linecap='round'/><g fill='#fffdf5'><rect x='9' y='14' width='2.4' height='2.4' rx='.6'/><rect x='20' y='11' width='2.4' height='2.4' rx='.6'/><rect x='33' y='12' width='2.4' height='2.4' rx='.6'/><rect x='38' y='22' width='2.4' height='2.4' rx='.6'/><rect x='23' y='24' width='2.4' height='2.4' rx='.6'/><rect x='15' y='30' width='2.4' height='2.4' rx='.6'/><rect x='30' y='31' width='2.4' height='2.4' rx='.6'/></g></svg>",banana:"<svg viewBox='0 0 48 48'><path d='M10 9c1 15 8 25 27 28-3 4-9 5-14 4C11 39 5 28 6 13z' fill='#ffe45c' stroke='#9a7a12' stroke-width='3' stroke-linejoin='round'/><path d='M8 9c-2-2-4-2-5 0' stroke='#6c5a2a' stroke-width='3.4' fill='none' stroke-linecap='round'/></svg>",shield:"<svg viewBox='0 0 48 48'><rect x='9' y='12' width='24' height='31' rx='4' fill='#ffc233' stroke='#6b4a0c' stroke-width='3'/><path d='M33 18h4a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6h-4' fill='none' stroke='#6b4a0c' stroke-width='3.4'/><path d='M8 13c0-5 4-8 8-7 2-3 7-4 10-1 3-2 8-1 9 3 2 1 3 3 2 5z' fill='#fffdf4' stroke='#6b4a0c' stroke-width='2.6' stroke-linejoin='round'/><g fill='#fff3b0' opacity='.9'><circle cx='16' cy='24' r='1.6'/><circle cx='24' cy='32' r='1.3'/><circle cx='19' cy='37' r='1.1'/><circle cx='27' cy='22' r='1.2'/></g><path d='M14 17v22M21 17v22M28 17v22' stroke='#e89a10' stroke-width='1.6' opacity='.55'/></svg>",bomb:"<svg viewBox='0 0 48 48'><circle cx='21' cy='29' r='15' fill='#3b3546' stroke='#14101c' stroke-width='3'/><path d='M30 16c3-6 8-8 12-5' stroke='#a8764a' stroke-width='4' fill='none' stroke-linecap='round'/><path d='M43 8l2-4 2 4-4 1z' fill='#ffb02e'/><circle cx='43.5' cy='10' r='3.6' fill='#ffd45c'/><ellipse cx='16' cy='24' rx='4' ry='2.6' fill='#6a6478' opacity='.8'/></svg>",mega:"<svg viewBox='0 0 48 48'><path d='M24 17C20 9 14 5.5 9 6.5c1 5.5 6.5 9.5 15 10.5z' fill='#4caf50' stroke='#1f6b2a' stroke-width='2.4' stroke-linejoin='round'/><path d='M24 17c4-8 10-11.5 15-10.5-1 5.5-6.5 9.5-15 10.5z' fill='#62c562' stroke='#1f6b2a' stroke-width='2.4' stroke-linejoin='round'/><path d='M24 17c-1-6 0-10 2-13.5' stroke='#1f6b2a' stroke-width='2.4' fill='none' stroke-linecap='round'/><path d='M13 23c0-4.5 4.5-7.5 11-7.5s11 3 11 7.5c0 8-5.5 16-11 23-5.5-7-11-15-11-23z' fill='#fff6f2' stroke='#8a3a4a' stroke-width='3' stroke-linejoin='round'/><path d='M13.6 21c1.6-3.4 5.4-5.5 10.4-5.5s8.8 2.1 10.4 5.5c-3.2 1.7-6.6 2.3-10.4 2.3s-7.2-.6-10.4-2.3z' fill='#ff7aa0'/><path d='M18 29h5M21 35h5' stroke='#d9a3ac' stroke-width='1.8' stroke-linecap='round'/><path d='M41 33V20M36.5 25l4.5-5.5 4.5 5.5' stroke='#ffd45c' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>",ink:"<svg viewBox='0 0 48 48'><rect x='21.5' y='28' width='5' height='17' rx='2.5' fill='#f4f1ea' stroke='#3a3440' stroke-width='2.2'/><path d='M24 3c7 0 11 8 11 18v6H13v-6C13 11 17 3 24 3z' fill='#f4f1ea' stroke='#3a3440' stroke-width='3' stroke-linejoin='round'/><path d='M17 12l3 2M27 9l3 2M20 19l3 2M28 17l3 2M16 24l3 1M26 24l3 1' stroke='#b9b2a6' stroke-width='2' stroke-linecap='round'/><path d='M13 26h22v3c0 2-1.5 4-2.7 2.2S31 34 29.6 31.5s-1.3 4.5-2.8 1.6-1.4 5-2.8 1.7-1.4 4-2.8.9-1.4 3.3-2.8.4-1.5 2-2.6 0-2.7 1.5-2.9-1z' fill='#15121c'/><path d='M18 40c0 3.4-3.4 3.4-3.4 0l1.7-4.4zM33.4 42c0 3.4-3.4 3.4-3.4 0l1.7-4.4z' fill='#15121c'/></svg>"};
 const ITEM_COL={coins:'#ffd23a',spiky:'#9be07a',green3:'#6fe08a',red3:'#ff7a6a',fake:'#f6c23c',storm:'#b7a4ff',boost:'#ffd45c',triple:'#ffd45c',shell:'#f0b46a',banana:'#ffe45c',shield:'#ffc233',bomb:'#ff9a6a',mega:'#ff6b5a',ink:'#c9c2dc'};
@@ -446,9 +453,9 @@ function mergeByMaterial(root){root.updateMatrixWorld(true);const groups=new Map
  const out=new T.Group();for(const e of groups.values()){const mixed=new Set(e.g.map(g=>!!g.index)).size>1;const gs=e.g.map(g=>{g=mixed&&g.index?g.toNonIndexed():g;if(!g.attributes.normal)g.computeVertexNormals();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(k==='uv'&&e.m.map)&&k!=='aPid'&&!(k==='color'&&e.m.vertexColors))g.deleteAttribute(k);return g;});const geo=mergeGeometries(gs,false);if(geo)out.add(new T.Mesh(geo,e.m));else for(const g of gs)out.add(new T.Mesh(g,e.m));}return out;}
 let loaded=0;const PROTO_FILES=['kart','mushroom','gate','tree','rock','balloon','itembox','banana','shell','ramp','grandstand','spectator','bouncepad','podium','trophy','ghost','gravestone','pumpkin','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','glider','crystal','windring','kartkit','coin','clouds','inkcap','tunnelkit','windsock'];
 // Villa und Burg sind gross und stehen nur auf je einer Strecke: erst nach dem Start nachladen
-const LATE_FILES=['voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','mansion','castle','schloss','wiesn','gothic','roottree','neongate','magnetarch','coastertruss','ferriswheel','dragon','transform','elements','ow','hazards','landmarks','critters','tower'];
+const LATE_FILES=['almdorf','schlosshalle','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','mansion','castle','schloss','wiesn','gothic','roottree','neongate','magnetarch','coastertruss','ferriswheel','dragon','transform','elements','ow','hazards','landmarks','critters','tower'];
 // Ohne Materialverschmelzung laden: der Drache braucht seine Teile (Glied, Kopf, Kiefer, Schwanz) einzeln
-const NO_MERGE=new Set(['voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','kartbodies','wiesn','gothic','dragon','transform','elements','ow','kartkit','hazards','landmarks','critters','tower','clouds','tunnelkit']);
+const NO_MERGE=new Set(['almdorf','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','kartbodies','wiesn','gothic','dragon','transform','elements','ow','kartkit','hazards','landmarks','critters','tower','clouds','tunnelkit']);
 // R44: weiche Hoehenschattierung als Vertexfarbe (unten dunkler und kuehler, oben hell) - wirkt auch im Leicht-Modus
 // und in den Low-Poly-Fassungen, die Lackfarbe je Instanz (Baumkrone, Pilzhut) bleibt erhalten
 function shadeGeo(g,lo,hi,nw=.25){const p=g.attributes.position,n=g.attributes.normal,old=g.attributes.color;g.computeBoundingBox();const b=g.boundingBox,h=Math.max(1e-3,b.max.y-b.min.y),c=new Float32Array(p.count*3);
@@ -560,7 +567,7 @@ function createPrototypeRecovery(names,prototypes,onRecovered){
    handled=true;onRecovered();return true;}};
 }
 // Leicht-Modus: Low-Poly-Fassungen aus art/r44/make_lod.py (Blender Decimate, gleiche Objekt- und Materialnamen)
-const LO_FILES=new Set(['driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
+const LO_FILES=new Set(['almdorf','schlosshalle','driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
 function loadProto(name){return new Promise(resolve=>{
  const tryLoad=attempt=>{new GLTFLoader().load(`assets/${LITE&&LO_FILES.has(name)?'lo/':''}${name}.glb`,g=>{PRE_MERGE[name]?.(g.scene);let root=NO_MERGE.has(name)?g.scene:mergeByMaterial(g.scene);if(PREP[name])root=PREP[name](root);const merged=liteRoot(root);markShared(merged);P[name]=merged;progress();resolve();},undefined,
   ()=>{if(attempt<2){setTimeout(()=>tryLoad(attempt+1),1200);}else{P[name]=null;progress();resolve();}});};
@@ -586,6 +593,19 @@ function speckleTextureRaw(base,spot,density,size){return canvasTex(size,size,(q
 // R75: Fahrbahn mit weichen dunklen Reifenspurbändern (abgefahrene Linien bei 1/4 und 3/4 Breite)
 const roadWornCache=new Map();
 function roadWornTexture(base,spot,density=900,size=256){const key=[base,spot,density,size].join();let t=roadWornCache.get(key);if(!t){t=canvasTex(size,size,(q)=>{q.fillStyle=base;q.fillRect(0,0,size,size);for(let i=0;i<density;i++){q.globalAlpha=.12+Math.random()*.25;q.fillStyle=Math.random()<.55?spot:'#00000022';q.fillRect(Math.random()*size,Math.random()*size,2,2);}q.globalAlpha=1;for(const cx of [.27,.73]){const w=.11*size,g=q.createLinearGradient(cx-w,0,cx+w,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.10)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(cx*size-w,0,2*w,size);}},true);roadWornCache.set(key,t);}return t;}
+// R100: Asphalt mit feinem Korn, Flickstellen, Rissen und Reifenspuren; dazu grosse weiche Farbflecken in Weltkoordinaten,
+// staubige Raender und ein leichter Glanz in der Spur (Shader) - ersetzt die einfarbige Flaeche auf allen Strassen
+const roadTexCache=new Map();
+function asphaltTex(base,spot){const key=base+spot;let t=roadTexCache.get(key);if(!t){const S=LITE?256:512;t=canvasTex(S,S,(q)=>{const rnd=rng(77);q.fillStyle=base;q.fillRect(0,0,S,S);
+  for(let i=0;i<S*S/22;i++){q.globalAlpha=.08+rnd()*.26;q.fillStyle=rnd()<.5?spot:rnd()<.5?'#000000':'#ffffff';const r=rnd()<.9?1:2;q.fillRect(rnd()*S,rnd()*S,r,r);}
+  for(const cx of [.27,.73]){const w=.12*S,g=q.createLinearGradient(cx*S-w,0,cx*S+w,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.2)');g.addColorStop(1,'rgba(0,0,0,0)');q.globalAlpha=1;q.fillStyle=g;q.fillRect(cx*S-w,0,2*w,S);}
+  q.strokeStyle='#000';q.lineWidth=S/420;for(let k=0;k<4;k++){q.globalAlpha=.2;let x=(.12+rnd()*.76)*S,y=rnd()*S*.6;q.beginPath();q.moveTo(x,y);for(let i=0;i<7;i++){x+=(rnd()-.5)*S*.07;y+=S*.045;q.lineTo(x,y);}q.stroke();}q.globalAlpha=1;},true);roadTexCache.set(key,t);}return t;}
+function roadMat(){const m=stdMat({map:asphaltTex(hex(theme.road),hex(theme.roadSpot)),roughness:.88}),dust=new T.Color(theme.grass).lerp(new T.Color(0xd9c7a0),.72);
+ m.onBeforeCompile=sh=>{sh.uniforms.uDust={value:dust};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGw=(modelMatrix*vec4(position,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;uniform vec3 uDust;float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}float rdW=0.;')
+   .replace('#include <map_fragment>',`#include <map_fragment>
+{float a=gN(vGw.xz*.045),b=gN(vGw.xz*.21+5.),c=gN(vGw.xz*.9);diffuseColor.rgb*=1.+(a-.5)*.34+(b-.5)*.2;float e=abs(vMapUv.x-.5)*2.;rdW=smoothstep(.22,.0,abs(e-.46));diffuseColor.rgb=mix(diffuseColor.rgb,uDust*.8,smoothstep(.8,1.,e+(c-.5)*.16)*.3);}`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor-=rdW*.2;');};m.customProgramCacheKey=()=>'asphalt100';return m;}
 function clearGroup(g,keep){if(keep&&keep.parent===g)g.remove(keep);const disposed=new Set();g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh||o.isPoints){if(o.geometry&&!sharedGeo.has(o.geometry))o.geometry.dispose();for(const m of [].concat(o.material)){if(m&&!persistentMats.has(m)&&!sharedMat.has(m)&&!disposed.has(m)){m.map?.dispose();m.emissiveMap?.dispose?.();m.dispose();disposed.add(m);}}}});g.clear();if(keep)g.add(keep);}
 const HC={};function setText(id,v){if(HC[id]!==v){HC[id]=v;const e=$(id);if(e){e.textContent=v;
  // Countdown und Einblendungen springen bei jedem neuen Text kurz auf (R41)
@@ -1052,7 +1072,7 @@ function smoothCurve(points,minR=24,sharp=[]){const S=TRACK_SCALE,n0=points.leng
  const c=new T.CatmullRomCurve3(p.map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal');c.arcLengthDivisions=4000;return c;}
 function buildWorld(){mapBase=null;bprof.length=0;bprofT=performance.now();world=new T.Group();obsGrid=new Map();TP=newTP();swayCache=new Map();
  flags=[];balloons=[];ramps=[];pads=[];rings=[];spores=[];swingers=[];gaps=[];zones=[];bats=null;boostPads=[];sunPads=[];sporeMesh=null;crowd=null;fireflies=null;rails=[];forks=[];raises=[];tunnels=[];agrav=[];loops=[];crystals=[];coasters=[];hpipes=[];ferris=null;dragon=null;elems=[];elemFx=null;owFx=null;hz=null;deco=null;r60=null;owCh=null;
- course=courseAt(selected);theme=THEMES[course.theme];WK=(course.worldR||210)/210;AK=Math.min(WK*WK,4)*DENS;
+ course=courseAt(selected);theme=course.look?{...THEMES[course.theme],...course.look}:THEMES[course.theme];almFx=null;WK=(course.worldR||210)/210;AK=Math.min(WK*WK,4)*DENS;
  scene.background=skyTexture(hex(theme.skyTop),hex(theme.skyBottom));scene.fog=new T.Fog(theme.fog,theme.fogNear,theme.fogFar);applyTheme();
  curve=smoothCurve(course.points,course.minR||FLOW_MIN_R,course.sharp||[]);length=curve.getLength();bm('clear+theme');buildTable();bm('table');
  cpU=course.points.map(([x,z])=>projectGlobal(x*TRACK_SCALE,z*TRACK_SCALE));
@@ -1157,7 +1177,7 @@ diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseCol
   // R60 Riesendom: die Stadt steht auf einem Felsplateau hoch ueber einem Wolkenmeer - Insel tiefer, Seiten aus Fels
   const isH=theme.cloudSea?74:12,cliff=theme.cloudSea?stdMat({map:speckleTexture(hex(theme.skirt),hex(0x5a4a44),2400),roughness:1}):grassMat;
   mesh(new T.CylinderGeometry(210*WK,theme.cloudSea?150*WK:210*WK-15,isH,Math.round(96*Math.sqrt(WK))),theme.cloudSea?[cliff,grassMat,cliff]:grassMat,world,0,-isH/2-.3,0).castShadow=false;}
- lakeMask=lakeMask&&elems.some(z=>z.lake)?lakeMask:null;buildHazards();buildLandmarks();buildDeco();buildTrench();buildDesert();buildCharacter();buildR60();if(XMAS)buildXmas();buildChoco();buildVoxel();buildCity();buildDomePix();buildBayIce();buildTsunami();buildOil();buildArcade();if(elems.length)buildElems();if(course.openWorld){buildOW();buildArena();}if(elemFx)buildBuoyInst();
+ lakeMask=lakeMask&&elems.some(z=>z.lake)?lakeMask:null;buildHazards();buildLandmarks();buildDeco();buildTrench();buildDesert();buildCharacter();buildR60();if(course.alm)buildAlm();if(XMAS)buildXmas();buildChoco();buildVoxel();buildCity();buildDomePix();buildBayIce();buildTsunami();buildOil();buildArcade();if(elems.length)buildElems();if(course.openWorld){buildOW();buildArena();}if(elemFx)buildBuoyInst();
  // R60: Bucht - Meer knapp unter dem Strand (die Wellen lecken am Sandrand); Eisstock-See - zugefrorenes Meer ohne Wellen;
  // Riesendom - warmes Wolkenmeer tief unter der Stadt
  const seaY=theme.beach?-2.7:theme.frozen?-1.4:theme.cloudSea?-64:-12;if(r60)r60.seaY=seaY;
@@ -1189,7 +1209,7 @@ diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseCol
   // R29: Deckkraft 60 % und Emission zurueckgenommen - 80 % war dem Nutzer noch zu dicht.
   const rbMat=stdMat({map:rb,emissive:0xffffff,emissiveMap:rb,emissiveIntensity:.55,roughness:.18,metalness:.05,transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide});
   rainbowTex=rb;stripSegs(0,15.2,.065,15.2,rbMat);}
- else stripSegs(0,15.2,.065,6,stdMat({map:roadWornTexture(hex(theme.road),hex(theme.roadSpot),900),roughness:.9}));
+ else stripSegs(0,15.2,.065,6,roadMat());
  buildShoulder();if(!theme.space){const shM=stdMat({map:speckleTexture(hex(new T.Color(theme.road).lerp(new T.Color(0xffffff),.16).getHex()),hex(theme.roadSpot),900),roughness:.92}),edgeM=stdMat({color:theme.line?new T.Color(theme.line):0xffffff,roughness:.7,...(glow?{emissive:0xffffff,emissiveIntensity:.8}:{})});
   for(const side of [-1,1]){const A=side<0?SHT.L:SHT.R;let a=-1;for(let i=0;i<=SHT.n;i++){const on=i<SHT.n&&A[i];if(on&&a<0)a=i;else if(!on&&a>=0){const d0=a*SHT.ds,d1=i*SHT.ds,st=Math.max(2,Math.ceil((d1-d0)/1.6));addStrip(strip(d0,d1,side*9.9,2.7,.058,6,st),shM);addStrip(strip(d0,d1,side*10.95,.2,.07,6,st),edgeM,false);a=-1;}}}}
 const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);q.fillStyle=theme.curbB;q.fillRect(0,32,8,32);},true);curbTex.magFilter=T.NearestFilter;
@@ -1470,13 +1490,13 @@ function buildRails(){const list=[],ds=2;
  for(const r of rails){let on=0,all=0;for(let d=r.d0;d<=r.d1;d+=2){all++;if(shoulderOk(d,r.side))on++;}const wide=all&&on/all>.7;r.off=wide?SHOULDER+.6:RAIL_OFF;r.lim=wide?SHOULDER-.55:RAIL_LIMIT;}
  rails=rails.filter(r=>{for(let d=r.d0;d<=r.d1;d+=3)if(inGap(d))return false;return true;});
  if(!rails.length)return;const [ca,cb,postCol]=RAIL_COL[course.theme]||RAIL_COL.forest;
- const tex=canvasTex(64,16,(q,w,h)=>{q.fillStyle=ca;q.fillRect(0,0,w,h);q.fillStyle=cb;for(let x=-16;x<w;x+=32){q.beginPath();q.moveTo(x,h);q.lineTo(x+16,0);q.lineTo(x+32,0);q.lineTo(x+16,h);q.fill();}q.fillStyle='#0003';q.fillRect(0,h-3,w,3);},true);
- const band=stdMat({map:tex,roughness:.45,metalness:.25,side:T.DoubleSide,...(theme.glow?{emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.55}:{})});
+ const wood=!!course.alm,tex=wood?fenceTex():canvasTex(64,16,(q,w,h)=>{q.fillStyle=ca;q.fillRect(0,0,w,h);q.fillStyle=cb;for(let x=-16;x<w;x+=32){q.beginPath();q.moveTo(x,h);q.lineTo(x+16,0);q.lineTo(x+32,0);q.lineTo(x+16,h);q.fill();}q.fillStyle='#0003';q.fillRect(0,h-3,w,3);},true);
+ const band=stdMat({map:tex,roughness:wood?.9:.45,metalness:wood?0:.25,...(wood?{alphaTest:.5}:{}),side:T.DoubleSide,...(theme.glow?{emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.55}:{})});
  const geos=[],posts=[];for(const r of rails){const steps=Math.max(2,Math.ceil((r.d1-r.d0)/1.6)),n=steps+1,v=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];
- for(let i=0;i<n;i++){const d=r.d0+(r.d1-r.d0)*i/steps,p=samplePos(d,r.side*(r.off||RAIL_OFF),_sp);v.set([p.x,p.y+.3,p.z,p.x,p.y+.84,p.z],i*6);uv.set([(d-r.d0)/2.2,0,(d-r.d0)/2.2,1],i*4);if(i<steps){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}if(i%2===0)posts.push([p.x,p.y,p.z,d]);}
+ for(let i=0;i<n;i++){const d=r.d0+(r.d1-r.d0)*i/steps,p=samplePos(d,r.side*(r.off||RAIL_OFF),_sp);v.set([p.x,p.y+(wood?.18:.3),p.z,p.x,p.y+(wood?1.12:.84),p.z],i*6);uv.set([(d-r.d0)/2.2,0,(d-r.d0)/2.2,1],i*4);if(i<steps){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}if(i%2===0)posts.push([p.x,p.y,p.z,d]);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();geos.push(g);}
  const bm2=new T.Mesh(mergeGeometries(geos),band);bm2.castShadow=true;world.add(bm2);
- const pi=new T.InstancedMesh(new T.BoxGeometry(.14,1.5,.14),mat(postCol,{roughness:.6,metalness:.3}),posts.length);posts.forEach(([x,y,z,d],i)=>{const t=tanAt(d);_e.set(0,Math.atan2(t.x,t.z),rollTot(d),'YXZ');_q.setFromEuler(_e);_m.compose(_v.set(x,y+.1,z),_q,_s.set(1,1,1));pi.setMatrixAt(i,_m);});pi.castShadow=true;world.add(pi);}
+ const pi=new T.InstancedMesh(wood?new T.CylinderGeometry(.13,.17,1.7,7):new T.BoxGeometry(.14,1.5,.14),wood?mat(0x6a4122,{roughness:.95}):mat(postCol,{roughness:.6,metalness:.3}),posts.length);posts.forEach(([x,y,z,d],i)=>{const t=tanAt(d);_e.set(0,Math.atan2(t.x,t.z),rollTot(d),'YXZ');_q.setFromEuler(_e);_m.compose(_v.set(x,y+.1,z),_q,_s.set(1,1,1));pi.setMatrixAt(i,_m);});pi.castShadow=true;world.add(pi);}
 // R99: Hindernisse duerfen nie in eine Fahrbahn ragen. Schlossmauern und Riesenbaum hatten unendlich hohe Kollider und
 // standen damit unsichtbar mitten auf der Bruecke, die darueber hinwegfuehrt - dort blieb man haengen.
 let obsFix={cut:0,drop:0};
@@ -2170,6 +2190,7 @@ function buildGaps(){for(const g of gaps){const h=trackAt(g.start-1).h;
 // ausserhalb der Fahrbahn (Halbbreite 8,9 m) - alles, was hineinragt, laesst Karts haengen.
 // spiegel: Reihen der Form [x, zVon, zBis, Schritt, Radius] werden links und rechts gesetzt.
 const BUILDINGS={
+ festzelt:{file:'almdorf',part:'AD_Zelt',col:0x1a73e8,half:24,zone:30,at:48,rows:[[12.6,-20,20,2.5,.9]]},
  mansion:{col:0x2a2240,half:17,zone:36,
   rows:[[12.3,-15,15,2,1.3],[15,-13,13,3.5,2],[17.6,-13,13,3.5,1.4]],
   single:[[-21.5,-6,3.6],[21,9,2.8]]},
@@ -2197,8 +2218,11 @@ function buildMansion(){
  if(course.castle!==undefined)list.push([course.castle,'castle']);
  for(const b of course.builds||[])list.push(b);
  for(const [cp,kind] of list)placeBuilding(cp,kind);}
+let _cobble=null;function cobbleTex(){if(_cobble)return _cobble;const S=512;_cobble=canvasTex(S,S/2|0,(q,w,h)=>{const rnd=rng(21);q.fillStyle='#4b4238';q.fillRect(0,0,w,h);const rows=8,rh=h/rows,cw=w/20;
+ for(let r=0;r<rows;r++)for(let i=-1;i<21;i++){const x=(i+(r%2)*.5)*cw+1.6,y=r*rh+1.6,k=rnd(),L=118+k*52,c=[L*1.02,L*.94,L*.82].map(v=>v|0);for(const [o,f] of [[0,1],[2.2,1.13]]){q.fillStyle=`rgb(${c.map(v=>Math.min(255,v*f)|0)})`;q.beginPath();q.roundRect(x+o*.4,y+o*.3,cw-3.2-o,rh-3.2-o*1.5,6);q.fill();}}
+ for(const cx of [.27,.73]){const g=q.createLinearGradient((cx-.1)*w,0,(cx+.1)*w,0);g.addColorStop(0,'rgba(30,24,18,0)');g.addColorStop(.5,'rgba(30,24,18,.28)');g.addColorStop(1,'rgba(30,24,18,0)');q.fillStyle=g;q.fillRect((cx-.1)*w,0,.2*w,h);}},true);return _cobble;}
 function placeBuilding(cp,kind){const B=BUILDINGS[kind];if(!B)return;
- const proto=B.part?P[B.file]?.getObjectByName(B.part):P[kind],d=straightSpot(cp,30,30,60),s=sample(d,0),g=proto?cloneProto(proto):new T.Group();
+ const proto=B.part?P[B.file]?.getObjectByName(B.part):P[kind],d=B.at??straightSpot(cp,30,30,60),s=sample(d,0),g=proto?cloneProto(proto):new T.Group();
  if(proto&&B.part)g.position.set(0,0,0);
  if(!proto){for(const sx of [-1,1])box(g,mat(B.col),sx*17,9,0,10,18,26);box(g,mat(B.col),0,17,0,28,6,26);}
  // Wiesn-Tor: Schrift auf der Tafel (vorn und hinten)
@@ -2208,6 +2232,9 @@ function placeBuilding(cp,kind){const B=BUILDINGS[kind];if(!B)return;
  for(const [x,z0,z1,st,r] of B.rows||[])for(const sx of [-1,1])for(let z=z0;z<=z1+1e-6;z+=st)ob(sx*x,z,r);
  for(const [x,z,r] of B.single||[])ob(x,z,r);
  if(B.wings)for(const sx of [-1,1])for(let x=28;x<=50;x+=4)ob(sx*x,0,4.4);
+ if(kind==='schloss'){if(P.schlosshalle)g.add(cloneProto(P.schlosshalle));
+  // Kopfsteinpflaster durch Tor, Hof und Halle
+  const st=48/1.1,m=stdMat({map:cobbleTex(),roughness:.8});addStrip(strip(d-25,d+24,0,15.2,.085,5,Math.ceil(st)),m,false);}
  if(kind==='schloss'&&P.rock)for(const [x,z,sc,ry] of SCHLOSS_ROCKS)for(const sx of [-1,1]){const r=cloneProto(P.rock);applyTint(r,'StonePaint',0x9a958c);r.position.set(sx*x,-.6,z);r.rotation.y=ry*sx;r.scale.set(sc,sc*.8,sc);g.add(r);}
  zones.push({d,half:B.half,x:s.p.x,z:s.p.z,r:B.zone});}
 // Felssockel des Schlosses: [x, z, Groesse, Drehung] in Gebaeudekoordinaten, links und rechts gespiegelt
@@ -2291,7 +2318,8 @@ function updateFerris(dt,now){const f=ferris;if(!f)return;f.rot+=dt*.075;f.wheel
  const L=f.wheel.userData.lights;if(L)L.emissiveIntensity=1.6+.6*Math.sin(now*.004);}
 // R96: Horizont-Huegel (hills.mjs) - gewellte Kuppen mit Verlauf, Zuckerguss (Schoko), Sandfuss (Strand) und Waeldchen (Wiesn/Wald).
 // Lage und Groesse ziehen dieselben Zufallszahlen wie frueher, die uebrige Deko bleibt damit an ihrem Platz.
-function buildHills(random,th){const gs=[],own=rng(course.seed+960),sm=LITE?[22,10]:th==='choco'?[56,24]:[36,16],trees=(th==='forest'||th==='fair')?(LITE?2:4):0,c=[new T.Color(theme.hills[0]),new T.Color(theme.hills[1])].map(q=>[q.r,q.g,q.b]);
+function buildHills(random,th){if(course.alm){for(let i=0;i<16;i++)for(let k=0;k<5;k++)random();buildAlmPanorama();return;}
+ const gs=[],own=rng(course.seed+960),sm=LITE?[22,10]:th==='choco'?[56,24]:[36,16],trees=(th==='forest'||th==='fair')?(LITE?2:4):0,c=[new T.Color(theme.hills[0]),new T.Color(theme.hills[1])].map(q=>[q.r,q.g,q.b]);
  for(let i=0;i<16;i++){const a=i/16*TAU,r=(228+random()*70)*WK,sx=25+random()*25,sy=(28+random()*34)*(theme.beach?.5:1),sz=24+random()*15,x0=Math.cos(a)*r,z0=Math.sin(a)*r,y0=theme.beach?-6:-4;
   const g=new T.SphereGeometry(1,sm[0],sm[1],0,TAU,0,Math.PI*.56),p=g.attributes.position,col=new Float32Array(p.count*3);
   for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),f=hillFactor(x,y,z,i);hillColor(c[i%2],th,x,y,z,i).forEach((v,n)=>col[k*3+n]=v);p.setXYZ(k,x*f*sx+x0,y*f*sy+y0,z*f*sz+z0);}
@@ -2310,16 +2338,17 @@ function rockHill(R,H,x0,y0,z0,rad,col,sink=0){const A=LITE?20:44,V=LITE?9:20,po
 const rockMat=()=>mat(0xffffff,{vertexColors:true,roughness:1}),linRGB=c=>{const q=new T.Color(c);return [q.r,q.g,q.b];};
 function buildSceneryInner(random){const th=course.theme,glow=theme.glow;
  const clear=(x,z,min)=>{if(trainFx&&trainFx.pts.some(p=>Math.abs(p[0]-x)<9&&Math.abs(p[1]-z)<9))return false;const d=projectGlobal(x,z),s=sample(d);return Math.hypot(s.p.x-x,s.p.z-z)>(inTunnel(d)?Math.max(min,22):min)+Math.max(0,s.p.y)*1.6&&zones.every(q=>Math.hypot(q.x-x,q.z-z)>q.r)&&!nearFork(x,z,min+8);};
- if((th==='forest'||th==='night')&&P.hazards&&!course.openWorld){const pp=hzPart('HZ_Pipe'),list=[];for(let i=0;i<Math.round(14*AK);i++){const x=(random()-.5)*340*WK,z=(random()-.5)*320*WK;if(Math.hypot(x,z)>180*WK||!clear(x,z,16))continue;
+ if(false){const pp=hzPart('HZ_Pipe'),list=[];for(let i=0;i<Math.round(14*AK);i++){const x=(random()-.5)*340*WK,z=(random()-.5)*320*WK;if(Math.hypot(x,z)>180*WK||!clear(x,z,16))continue;
   for(let k=0;k<3;k++){const a=random()*TAU,rr=k?2.6+random()*1.2:0,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr,sy=.6+random()*1.1;list.push({x:px,z:pz,y:0,s:1.05,sy,ry:random()*TAU});addObstacle(px,pz,1.5);}}scatterInstanced(pp,list,{PipePaint:glow?0x2de2e6:0x2aa84a},120);}
  // Riesenrad zuerst: seine Sperrzone haelt Baeume und Riesenpilze aus dem Blickfeld
  if(th==='fair'||course.wiesn?.ferris)buildFerris(clear);
  if(th==='forest'||th==='night'||th==='fair'){
   for(let i=0;i<Math.round(190*AK);i++){const x=(random()-.5)*360*WK,z=(random()-.5)*330*WK;if(Math.hypot(x,z)>186*WK||!clear(x,z,15))continue;const s=1+random()*2.3;
-   if(i%3===0){mushroom(x,z,s,theme.caps[i%theme.caps.length],0,glow&&th!=='fair'?.9:0);addObstacle(x,z,.55*s);}else{tree(x,z,s*.8,theme.leaves[i%theme.leaves.length]);addObstacle(x,z,.55*s*.8);}}
-  if(P.rock){const rocks=[];for(let i=0;i<Math.round(30*AK);i++){const x=(random()-.5)*360*WK,z=(random()-.5)*320*WK;if(Math.hypot(x,z)>182*WK||!clear(x,z,13))continue;const s=.6+random()*2.2,sx=.7+random()*.6;rocks.push({x,z,s,sx,ry:random()*TAU});addObstacle(x,z,1.1*s*sx);}scatterInstanced(P.rock,rocks,null,140);}
+   if(course.alm&&i%3!==1){almFir.push({x,z,s:s*.95,sy:.9+(i%5)*.08,ry:i*1.7,col:ALM_FIR[i%3]});addObstacle(x,z,.4*s);}else if(i%3===0){mushroom(x,z,s,theme.caps[i%theme.caps.length],0,glow&&th!=='fair'?.9:0);addObstacle(x,z,.55*s);}else{tree(x,z,s*.8,theme.leaves[i%theme.leaves.length]);addObstacle(x,z,.55*s*.8);}}
+  if(P.rock){const rocks=[];for(let i=0;i<Math.round(30*AK);i++){const x=(random()-.5)*360*WK,z=(random()-.5)*320*WK;if(Math.hypot(x,z)>182*WK||!clear(x,z,course.alm?25:13))continue;const s=(.6+random()*2.2)*(course.alm?.6:1),sx=.7+random()*.6;rocks.push({x,z,s,sx,ry:random()*TAU});addObstacle(x,z,1.1*s*sx);}scatterInstanced(P.rock,rocks,null,140);}
+  if(course.alm){r60Inst(almFirProto(),almFir,.012);almFir=[];}
   const landmarks=th==='night'?[[0,0,6.5,0xff3cac],[30,10,3.6,0x2de2e6],[-30,-10,4.2,0x9d6bff]]:[[10,5,6.5,0xe8352e],[34,14,3.4,0xf5a623],[-28,-12,4,0x8e5bd9]];
-  for(const [x,z,s,c] of landmarks)if(clear(x,z,12)){mushroom(x,z,s,c,0,glow&&th!=='fair'?1.1:0);addObstacle(x,z,.55*s);}
+  if(!course.alm)for(const [x,z,s,c] of landmarks)if(clear(x,z,12)){mushroom(x,z,s,c,0,glow&&th!=='fair'?1.1:0);addObstacle(x,z,.55*s);}
   // Blumen (forest) bzw. Leuchtsteine (night) am Wegesrand fuer Farbe
   const n=Math.round((th==='night'?260:520)*DENS),flowers=new T.InstancedMesh(new T.IcosahedronGeometry(.28,0),stdMat({color:0xffffff,roughness:.6,...(glow?{emissive:0xffffff,emissiveIntensity:.7}:{})}),n),c=new T.Color(),m=new T.Matrix4(),palette=th==='night'?[0x2de2e6,0xff3cac,0xfff05a]:[0xff4d6d,0xffd23f,0xffffff,0xa66bff,0xff8a3d];
   for(let i=0;i<n;i++){const d=random()*length,off=(random()<.5?-1:1)*(11+random()*22),s=sample(d,off);if(inGap(d)||forkRoadNear(d,off,7.5)||inTunnel(d)){m.makeScale(0,0,0);}else m.compose(new T.Vector3(s.p.x,Math.max(0,s.p.y-(Math.abs(off)-8.9)/1.5)+.15,s.p.z),new T.Quaternion(),new T.Vector3(1,.6,1).multiplyScalar(.7+random()*.8));flowers.setMatrixAt(i,m);flowers.setColorAt(i,c.setHex(palette[i%palette.length]));}
@@ -2418,7 +2447,7 @@ function buildRamps(){const list=course.ramps.map(([v,off,w])=>({d:straightSpot(
  for(const {d,off,w,gap} of list){const r={d,off,w,start:d-RAMP_LEN/2,end:d+RAMP_LEN/2,gap};ramps.push(r);const s=sample(d,off);let g;if(P.ramp){g=cloneProto(P.ramp);g.scale.set(w/6.4,1,RAMP_LEN/4.8);if(gap)applyTint(g,'RampPaint',0xffd23f);}else{g=new T.Group();const m=mesh(new T.BoxGeometry(w,.2,RAMP_LEN),mat(0xed6350),g,0,RAMP_H/2,0);m.rotation.x=-Math.atan(RAMP_H/RAMP_LEN);}g.position.copy(s.p);g.rotation.order='YXZ';g.rotation.set(Math.atan(slopeAt(d)),s.angle+Math.PI,s.bank);world.add(g);
   if(gap)continue;
   const rd=r.end+12,rs=sample(rd,off),art=windRingModel(),ring=art.root;ring.position.copy(rs.p);ring.position.y+=3.8;ring.rotation.order='YXZ';ring.rotation.y=rs.angle+Math.PI;world.add(ring);rings.push({d:lapDist(rd),off,y:ring.position.y,mesh:ring,glow:art.glow,flash:0,precision:false});}}
-function buildPads(){for(const [v,off] of course.pads){const d=straightSpot(v,20,55,70),s=sample(d,off);let g;if(P.bouncepad)g=cloneProto(P.bouncepad);else{g=new T.Group();sphere(g,mat(0xed6350),0,.2,0,1.75,.34,1.75);}g.position.copy(s.p);g.rotation.y=s.angle;world.add(g);pads.push({d,off,mesh:g,squash:0});}}
+function buildPads(){for(const [v,off] of course.pads){const d=straightSpot(v,20,55,70),s=sample(d,off);let g;if(course.alm&&P.almdorf){g=almPart('AD_Pauke');}else if(P.bouncepad)g=cloneProto(P.bouncepad);else{g=new T.Group();sphere(g,mat(0xed6350),0,.2,0,1.75,.34,1.75);}g.position.copy(s.p);g.rotation.y=s.angle;world.add(g);pads.push({d,off,mesh:g,squash:0});}}
 // Pendel-Pilze (Neon): schwingen quer ueber die Strecke, Timing statt Glueck.
 // Pendelnde Hindernisse gehoeren nicht in eine Rollzone: dort bildet der Querversatz auf die
 // Hoehe ab, das Pendel steht dann in x/z still auf der Mittellinie - also genau auf der
@@ -2656,7 +2685,7 @@ function r53Part(file,n){const o=P[file]?.getObjectByName(n);if(!o)return null;c
 const DECO_SIZE={cactus:.34,snowman:.26,palm:.36,pumpkin:.24,shroom:.3,mug:.3,lolly:.3},decoGeos={};
 function decoGeo(k){if(decoGeos[k])return decoGeos[k];const m=decoModel(k),d=voxelMesh(m.vox,m.pal,DECO_SIZE[k]||.3,{ground:true}),g=new T.BufferGeometry();
  g.setAttribute('position',new T.BufferAttribute(d.positions,3));g.setAttribute('normal',new T.BufferAttribute(d.normals,3));g.setAttribute('color',new T.BufferAttribute(d.colors,3));g.setIndex(new T.BufferAttribute(d.indices,1));g.computeBoundingSphere();sharedGeo.add(g);return decoGeos[k]=g;}
-function buildVoxDeco(){const kinds=DECO_FOR[course.theme];if(!kinds||course.openWorld||!length)return;let sd=(course.seed||1)*7919+13;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
+function buildVoxDeco(){const kinds=DECO_FOR[course.theme];if(!kinds||course.alm||course.openWorld||!length)return;let sd=(course.seed||1)*7919+13;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
  for(const k of kinds){const want=LITE?10:Math.min(26,Math.round(length/60)),im=new T.InstancedMesh(decoGeo(k),voxMat,want);im.castShadow=!LITE;im.receiveShadow=true;let n=0;
   for(let a=0;a<want*5&&n<want;a++){const d=rnd()*length,side=rnd()<.5?-1:1,of=side*(15+rnd()*24),sp=decoSpot(d,of,1.6);if(!sp)continue;
    const y=Math.max(0,groundAt(d,of).y),sc=.85+rnd()*.45;_e.set(0,rnd()*TAU,0);_q.setFromEuler(_e);_m.compose(_v.set(sp.p.x,y,sp.p.z),_q,_s.setScalar(sc));im.setMatrixAt(n++,_m);addObstacle(sp.p.x,sp.p.z,.9*sc);}
@@ -3137,6 +3166,46 @@ function buildXmas(){const put=(d,of,rad)=>{const s=decoSpot(lapDist(d),of,rad);
   for(let k=0;k<5;k++){const t=put(-26+k*13,s*11.5,.5);if(t)canes.push({...t,ry:t.ry+(s>0?Math.PI/2:-Math.PI/2)});}
   for(let i=1;i<n;i++){const d=(i+(s>0?.5:0))/n*length;for(const o of [16,20,25]){const t=put(d,s*o,2.8);if(t){trees.push({...t,s:.85+(i*7%5)/12});break;}}}}
  r60Inst(xmasTree(),trees);r60Inst(caneProto(),canes);return trees.length;}
+// ================================================================ R100: Almdorf (Strecke 1)
+// Modelle: art/r100/create_almdorf.py (almdorf.glb), Rechnung: alm.mjs. Eigener Entwurf.
+let almFx=null,almFir=[];const ALM_FIR=[0x2c6b34,0x3a7d3a,0x235a30];
+function almPart(n){const o=P.almdorf?.getObjectByName(n);if(!o)return null;const c=o.clone(true);c.position.set(0,0,0);c.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});return c;}
+function fenceTex(){return canvasTex(256,64,(q,w,h)=>{q.clearRect(0,0,w,h);const rnd=rng(5);for(const [y,hh] of [[6,19],[36,19]]){const g=q.createLinearGradient(0,y,0,y+hh);g.addColorStop(0,'#c08a4e');g.addColorStop(.5,'#a06a34');g.addColorStop(1,'#6e431d');q.fillStyle=g;q.fillRect(0,y,w,hh);
+  for(let i=0;i<34;i++){q.globalAlpha=.12+rnd()*.2;q.fillStyle=rnd()<.6?'#4a2a10':'#e2b374';q.fillRect(rnd()*w,y+1+rnd()*(hh-3),20+rnd()*60,1);}q.globalAlpha=1;}},true);}
+function almFirProto(lo=LITE){return r60Proto(lo?'tanne100lo':'tanne100',()=>{const paint=stdMat({color:0xffffff,vertexColors:true,roughness:.95});paint.name='Paint';const gs=[],L=lo?[3,6]:[5,10];
+ for(let i=0;i<L[0];i++){const k=i/(L[0]-1||1),r=1.55-1.12*k,h=1.75-.45*k,g=new T.ConeGeometry(r,h,L[1],1);g.rotateY(i*1.1);const p=g.attributes.position;for(let q=0;q<p.count;q++)if(p.getY(q)<0){const a=Math.atan2(p.getZ(q),p.getX(q)),w=1+.13*Math.sin(a*5+i);p.setXYZ(q,p.getX(q)*w,p.getY(q)-.14*Math.cos(a*5+i),p.getZ(q)*w);}
+  g.translate(0,1.55+k*3.4,0);gs.push([g,i%2?0xffffff:0xdfe8dc]);}
+ const geo=r60Bake(gs);shadeGeo(geo,[.45,.55,.5],[1.15,1.15,1.0],.35);return r60Group([[geo,paint],[r60Bake([[new T.CylinderGeometry(.16,.24,1.1,6).translate(0,.5,0),0x5b3a20]]),r60Mat()]]);});}
+// Bergkranz: ein Netz aus Wiesenhaengen, Bergwald, Fels und Schnee. Der Nebel wirkt nur halb, damit die Gipfel sichtbar bleiben
+// und trotzdem jede Tageszeit annehmen
+function buildAlmPanorama(){const A=LITE?110:240,V=LITE?18:38,pos=[],col=[],ix=[],e=2.5;
+ for(let j=0;j<=V;j++){const r=(ALM_R0+(ALM_R1-ALM_R0)*Math.pow(j/V,1.25))*WK;for(let i=0;i<=A;i++){const a=i%A/A*TAU,x=Math.cos(a)*r,z=Math.sin(a)*r,h=almHeight(x/WK,z/WK),st=Math.hypot(almHeight(x/WK+e,z/WK)-h,almHeight(x/WK,z/WK+e)-h)/e;pos.push(x,h,z);col.push(...almColor(h,st,x,z));}}
+ for(let j=0;j<V;j++)for(let i=0;i<A;i++){const p=j*(A+1)+i,q=p+A+1;ix.push(p,p+1,q,p+1,q+1,q);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();
+ {const n=g.attributes.normal;for(let j=0;j<=V;j++){const p=j*(A+1),q=p+A,x=n.getX(p)+n.getX(q),y=n.getY(p)+n.getY(q),z=n.getZ(p)+n.getZ(q),l=Math.hypot(x,y,z)||1;n.setXYZ(p,x/l,y/l,z/l);n.setXYZ(q,x/l,y/l,z/l);}}
+ const m=mat(0xffffff,{vertexColors:true,roughness:.96,side:T.DoubleSide});m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat fogFactor=smoothstep(fogNear,fogFar*1.9,vFogDepth)*.62;gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif');};m.customProgramCacheKey=()=>'berg100';
+ const o=new T.Mesh(g,m);o.receiveShadow=false;o.castShadow=false;world.add(o);
+ // Bergwald auf den Haengen, Almhuetten auf den Wiesen
+ const rnd=rng(course.seed+100),list=[];for(let k=0;k<(LITE?160:620);k++){const a=rnd()*TAU,r=208+Math.pow(rnd(),.8)*150,x=Math.cos(a)*r,z=Math.sin(a)*r,h=almHeight(x,z);if(r<265&&Math.sin(x*.05)*Math.cos(z*.043)<.12)continue;if(h>66)continue;list.push({x:x*WK,y:h-.4,z:z*WK,s:1.7+rnd()*2.2,sy:.9+rnd()*.35,ry:rnd()*TAU,col:ALM_FIR[k%3]});}
+ const far=r60Inst(almFirProto(true),list);for(const f of far){f.castShadow=false;f.receiveShadow=false;}
+ almFir=[];}
+function almPut(name,list,rad,sc=1,obst=rad*.85){const out=[];for(const [v,side,off] of list||[]){let d=cpDist(v),ok=false;for(const o of [0,8,-8,16,-16,24,-24]){if(decoSpot(lapDist(d+o),side*off,rad)){d=lapDist(d+o);ok=true;break;}}if(!ok)continue;const g=almPart(name);if(!g)continue;const p=lmAt(g,d,side*off,sc);addObstacle(p.x,p.z,obst);zones.push({d:NaN,half:0,x:p.x,z:p.z,r:rad+1});out.push({g,d,off:side*off,x:p.x,z:p.z});}return out;}
+function buildAlm(){almFx={hay:[],wagons:[],t:0,puff:0};if(!P.almdorf)return;const V=course.village||{};
+ almFx.kirche=almPut('AD_Kirche',V.kirche?.slice(0),11,1.15,9).slice(0,1);almPut('AD_Hof',V.hof,8.5,1.12,7.4);almPut('AD_Stadel',V.stadel,6.5,1.1,5.6);almPut('AD_Brunnen',V.brunnen,1.8,1.1,1.7);
+ // Heuballen am Strassenrand: zerplatzen beim Durchfahren, kein Haengenbleiben
+ const rnd=rng(course.seed+7);for(const [v,side] of course.hay||[])for(let k=0;k<3;k++){const d=lapDist(cpDist(v)+k*3.1),off=side*(9.7+(k%2)*.7);if(inGap(d)||inTunnel(d)||inBridge(d)||nearLoop(d)||(elems.length&&elemAt(d,6)))continue;const g=almPart('AD_Heu'),s=sample(d,off);g.position.copy(s.p);g.rotation.y=s.angle+rnd()*.7;g.scale.setScalar(.82);world.add(g);almFx.hay.push({g,d,off,x:s.p.x,y:s.p.y,z:s.p.z,cd:0});}
+ // Festwagen: fahrende Rampe. Hinten hinauf = Sprung mit Schub
+ for(const [a,b,off] of course.wagons||[]){const s=cpDist(a),len=lapDist(cpDist(b)-s),g=almPart('AD_Wagen');if(!g)continue;world.add(g);almFx.wagons.push({g,s,len,off,v:13,d:s,on:false,k:0});}}
+function paukeSound(v=1){sfxTone(118,58,.55,'sine',.34*v);sfxTone(236,120,.18,'triangle',.12*v);sfxTone(1900,300,.05,'square',.03*v);}
+function updateAlm(dt,t,live=true){const F=almFx;F.t=t;
+ for(const h of F.hay){if(h.cd>0){h.cd-=dt;h.g.visible=h.cd<.35;const k=h.cd<=0?1:h.cd<.35?1-h.cd/.35:0;h.g.scale.setScalar(.82*Math.max(.01,k));}}
+ F.wagons.forEach((w,i)=>{const q=wagonAt(t+i*9+4,w.len,w.v);w.on=q.on;w.k=q.k;w.d=lapDist(w.s+q.x);w.g.visible=q.k>.02;if(!q.k)return;const s=sample(w.d,w.off);w.g.position.copy(s.p);w.g.rotation.order='YXZ';w.g.rotation.set(Math.atan(-slopeAt(w.d))+Math.sin(t*9)*.006,s.angle,s.bank||0);w.g.scale.setScalar(1.12*q.k);});
+ if(!live)return;
+ for(const r of racers){if(r.finishTime!==null||r.rescue)continue;const y=r.y||0;
+  for(const h of F.hay){if(h.cd>0)continue;const dx=r.x-h.x,dz=r.z-h.z;if(dx*dx+dz*dz>4.4||y>h.y+1.8)continue;h.cd=7;r.vx*=.94;r.vz*=.94;for(let k=0;k<(LITE?10:20);k++){const a=random01()*TAU,sp=2+random01()*5;emit(h.x,h.y+.9,h.z,k%3?0xe9b84a:0xc48a22,Math.cos(a)*sp+r.vx*.35,2.5+random01()*4,Math.sin(a)*sp+r.vz*.35,.6+random01()*.4);}if(nearPlayer(r,40)){sfxTone(620,90,.16,'triangle',r.id===0?.12:.05);if(r.id===0){SFX.bump(.35);r.squash=.12;}}}
+  for(const w of F.wagons){if(!w.on||r.air)continue;const rel=wrapDiff(r.distance,w.d),lat=r.offset-w.off;if(rel<-6.2||rel>5.6||Math.abs(lat)>2.35)continue;
+   if(rel<-1.6&&r.speed>w.v+3&&(r.wagCd||0)<elapsed){r.wagCd=elapsed+1.2;armGlider(r,'ramp');r.air=true;r.airT=0;r.vy=Math.min(15.5,8.5+r.speed*.16);r.y=y+.5;r.boost=Math.max(r.boost,.8);if(nearPlayer(r,50))SFX.ramp(r.id===0?1:.4);if(r.id===0)toast('FESTWAGEN-SPRUNG!',1,'good');}
+   else if((r.wagCd||0)<elapsed){const sd=Math.sign(lat)||1,tn=tanAt(r.distance);r.x+=tn.z*sd*dt*9;r.z-=tn.x*sd*dt*9;}}}}
 function buildR60(){r60=null;const C=course;if(!C.surf&&!C.tide&&!C.crabs&&!C.bay&&!C.ice&&!C.curling&&!C.blocks&&!C.snow&&!C.sentinels&&!C.dome)return;
  r60={surf:[],tide:null,crabs:[],turtles:[],beam:null,ice:[],curls:[],blocks:[],sents:[],smoke:null,flames:[],lake:null,glowMats:[]};
  // --- Bucht: Brandung, Krabben, Strandleben, Leuchtturm, Schildkroeten im Meer
@@ -4212,8 +4281,8 @@ for(const [name,ms] of Object.entries(FX_INTERVAL)){const play=SFX[name];SFX[nam
 // R65: eigene Chiptune-Stuecke auch fuer Menue, Pilz-Promenade, Sonnen-Canyon, Neon-Pilzwald und Lobby-Welt (art/r61/chiptune.mjs, ffmpeg-MP3)
 // R72: dreizehn Stuecke (alle Strecken und die Lobby) laufen als lokal erzeugte, gemasterte Mixe (assets/audio/drive/, art/audio-20261002/music-v3.mjs) mit exakt kopiertem Loop-Anfang
 const BGM_SRC={menu:typeof XMAS!=='undefined'&&XMAS?'drive/bgm_menu8_xmas.mp3':'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
-const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":70.243902,"polka":78.90411,"canyon":74.805195,"neon":82.285714,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":60.952381,"ice":70.243902,"dome":71.111111,"choco":82.285714,"lava":64.719101,"kirmes":64.0});
-// R97: alle vierzehn Stuecke neu mit echten Instrumenten arrangiert (art/r97/band.py: FluidSynth + FluidR3 GM, MIT). Die Pegel gleichen die gemessene Lautheit auf -14,3 LUFS an (Menue -15,5)
+const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":126.315789,"polka":78.90411,"canyon":74.805195,"neon":82.285714,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":60.952381,"ice":70.243902,"dome":71.111111,"choco":82.285714,"lava":64.719101,"kirmes":64.0});
+// R97: alle vierzehn Stuecke neu mit echten Instrumenten arrangiert (art/r97/band.py: FluidSynth, seit R100 MuseScore General, MIT). Die Pegel gleichen die gemessene Lautheit auf -14,3 LUFS an (Menue -15,5)
 const TRACK_GAIN={alm:0.989,beach:0.989,canyon:0.989,choco:0.989,dome:0.989,gothic8:0.989,ice:1.0,kirmes:0.989,lava:0.989,lobby:0.989,menu:0.861,neon:0.989,polka:1.0,space:0.989,race:1};
 const bgm={current:null,ready:{},failed:{},tracks:{},rate:1};
 for(const [name,src] of Object.entries(BGM_SRC)){const els=[0,1].map(()=>{const a=new Audio('assets/audio/'+src);a.preload=name==='menu'?'auto':'metadata';a.volume=0;return a;});els[0].addEventListener('canplaythrough',()=>bgm.ready[name]=true);els[0].addEventListener('error',()=>bgm.failed[name]=true);bgm.tracks[name]={els,gains:null,active:0,xf:-1,xfReady:false,xfToken:0,t0:0};}
@@ -4603,7 +4672,7 @@ function update(dt){
    else if(gasHeld&&startPress>=2.2&&!ohGas){player.stall=1.1;say('early');toast('ZU FRÜH! Motor abgewürgt',1.4,'bad');}
    for(const r of racers)if(r.id&&Math.random()<CLASSES[cc].skill*.6){r.boost=.9;}}
   for(const r of racers){if(r.net)netDrive(r,dt);else syncKart(r,dt);}syncKartInstances();return;}
- elapsed+=dt;updateSwingers();updateHazards(dt);updateTrain(dt,elapsed);updateDesert(dt,elapsed);updateCharacter(dt,elapsed);updateR60(dt,elapsed);updateChoco(dt,elapsed);updateVoxel(dt,elapsed);updateDomePix(dt,elapsed);updateBayIce(dt,elapsed);updateTsunami(dt,elapsed);updateBlues(dt);updateArcade(dt);setLights(elapsed<2.5?4:0);recordGhost(player);updateGhost();
+ elapsed+=dt;updateSwingers();updateHazards(dt);updateTrain(dt,elapsed);updateDesert(dt,elapsed);updateCharacter(dt,elapsed);if(almFx)updateAlm(dt,elapsed);updateR60(dt,elapsed);updateChoco(dt,elapsed);updateVoxel(dt,elapsed);updateDomePix(dt,elapsed);updateBayIce(dt,elapsed);updateTsunami(dt,elapsed);updateBlues(dt);updateArcade(dt);setLights(elapsed<2.5?4:0);recordGhost(player);updateGhost();
  if(oh.on)ohTick(dt,player);const ohHop=oh.hop>0;oh.hop=0;if(ohHintOn&&(elapsed>4||!oh.on))ohHint(false);
  const order=ranking(racers),placeOf=r=>order.indexOf(r)+1,driftKey=held('ShiftLeft')||held('ShiftRight')||(oh.on&&(oh.drift||ohHop));
  if(!autopilot&&driftKey&&!prevDrift&&player.air&&player.airT>.06&&!player.trick)startTrick(player);prevDrift=driftKey;
@@ -4755,7 +4824,7 @@ function update(dt){
    for(const d of boostPads)if(Math.abs(wrapDiff(r.distance,d))<pl&&Math.abs(r.offset)<pw){const onBeat=course.beatgates&&beatPhase(elapsed)<.24;if(onBeat&&r.boost<1.5&&me){stats.beatBoosts++;toast('IM TAKT! +TURBO',.8,'good');SFX.mt('super');}r.boost=Math.max(r.boost,onBeat?1.7:1);}}
   if(me&&r.boost>oldBoost&&oldBoost===0&&!ds.boostTriggered)SFX.boost();
   if(me&&r.stall>0&&frame%5===0)dropPuff(r);
-  for(const pad of pads)if(!r.air&&r.padCd<=0&&Math.abs(wrapDiff(r.distance,pad.d))<1.9&&Math.abs(r.offset-pad.off)<2){armGlider(r,'bounce');r.air=true;r.airT=0;r.vy=11+Math.max(0,r.speed)*.1;r.y+=.1;r.boost=Math.max(r.boost,.5);r.padCd=.6;pad.squash=.45;if(nearPlayer(r,50))SFX.boing(me?1:.4);}
+  for(const pad of pads)if(!r.air&&r.padCd<=0&&Math.abs(wrapDiff(r.distance,pad.d))<1.9&&Math.abs(r.offset-pad.off)<2){armGlider(r,'bounce');r.air=true;r.airT=0;r.vy=11+Math.max(0,r.speed)*.1;r.y+=.1;r.boost=Math.max(r.boost,.5);r.padCd=.6;pad.squash=.45;if(nearPlayer(r,50)){if(course.alm)paukeSound(me?1:.4);else SFX.boing(me?1:.4);}}
   // Magnet-Ringe (ag) nehmen auch gebunden mit: in der Rollzone haelt die Bahn die Hoehe,
   // deshalb prueft der Luft-Filter dort nicht, nur Streckenmeter und Linie.
   for(const ring of rings)if(r.ringCd<=0&&(ring.ag?inRoll:ring.fly?r.mesh.userData.tf?.cur==='plane':r.air)&&Math.abs(wrapDiff(r.distance,ring.d))<2.2&&Math.abs(r.offset-ring.off)<3.4&&(ring.ag||ring.fly||Math.abs(r.y+.9-ring.y)<2.9)){const precise=isPrecisionFlight(r,ring);r.boost=Math.max(r.boost,ringBoostDuration(precise));r.ringCd=.8;ring.flash=.5;ring.precision=precise;if(me&&worldMode&&ring.fly)owRingHit(ring);if(me){stats.rings++;if(precise)stats.precisionRings++;SFX.ring(precise);toast(precise?'PRÄZISIONSFLUG!  EXTRA TURBO':ring.ag?'RING-BOOST!':'WINDRING-TURBO!',1,'good');burst(r,precise?0xffe5a0:0x59d7cf,precise?24:16);}}
@@ -4977,7 +5046,7 @@ function hud(){if(state==='menu'||state==='ceremony'||!racers.length)return;cons
  else if(p.item){key=p.item;name=ITEM_NAMES[p.item];}
  const tag=key+(chargesFor(key)?p.charges:'');
  if(HC.art!==tag){HC.art=tag;const pic=itemThumbs[key];
-  const html=(ITEM_SVG[key]||(pic?'<img src="'+pic+'" alt="">':ITEM_SVG.empty))+(chargesFor(key)?'<b class="cnt">'+p.charges+'</b>':''),col=ITEM_COL[key]||'#cfe0d4';
+  const html=(ITEM_PIC.has(key)?`<img src="assets/items/${key}.webp" alt="" draggable="false">`:ITEM_SVG[key]||(pic?'<img src="'+pic+'" alt="">':ITEM_SVG.empty))+(chargesFor(key)?'<b class="cnt">'+p.charges+'</b>':''),col=ITEM_COL[key]||'#cfe0d4';
   for(const id of ['itemIcon','titemIcon']){const el=$(id);if(el){el.innerHTML=html;el.parentElement.style.setProperty('--it',col);}}
   $('item').classList.toggle('spin',!!roulette);$('titem').classList.toggle('spin',!!roulette);}
  setText('itemName',name);const ready=p.item?'1':'0';if(HC.ready!==ready){HC.ready=ready;$('titem').classList.toggle('ready',!!p.item);$('item').classList.toggle('ready',!!p.item);}
@@ -5156,7 +5225,7 @@ function animateWorld(dt,now){wxTick(dt,now);updateLoisl(dt);updateDizzy(now);up
  if(!dbg.noSpores)updateSpores(dt,now);if(!dbg.noCrowd&&frame%2===0)updateCrowd(now);
  if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0&&state!=='countdown')setText('message','');}
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').className='';}}
-function updateSwingersMenu(now){updateSwingers(now*.001);updateHazards(.016,now*.001,false);updateTrain(.016,now*.001);updateDesert(.016,now*.001);updateCharacter(.016,now*.001,false);updateR60(.016,now*.001,false);updateChoco(.016,now*.001,false);updateVoxel(.016,now*.001,false);updateDomePix(.016,now*.001,false);updateBayIce(.016,now*.001,false);}
+function updateSwingersMenu(now){updateSwingers(now*.001);updateHazards(.016,now*.001,false);updateTrain(.016,now*.001);updateDesert(.016,now*.001);updateCharacter(.016,now*.001,false);if(almFx)updateAlm(.016,now*.001,false);updateR60(.016,now*.001,false);updateChoco(.016,now*.001,false);updateVoxel(.016,now*.001,false);updateDomePix(.016,now*.001,false);updateBayIce(.016,now*.001,false);}
 // ?fps in der Adresse: Bildrate, Modus, Aufloesungsfaktor und Draw-Calls oben links (zum Testen auf dem Handy)
 const fpsEl=new URLSearchParams(location.search).has('fps')?Object.assign(document.body.appendChild(document.createElement('div')),{id:'fpsMeter'}):null;let fpsN=0,fpsT=0;
 function loop(now){requestAnimationFrame(loop);if(dbg.manual)return;padPoll(now);if(net)netTick(now);chatBubbleTick();const dt=Math.min((now-last)/1000||.016,.05);last=now;
@@ -5540,7 +5609,7 @@ function quickRefresh(){menuToppers();luckyRefresh();weeklyRefresh();seasonRefre
  setText('qHint',nx?`🌐 Noch ${nx.n-onl} Online-Rennen bis zur ${nx.what}`:hasCrown()?'👑 Du trägst die Pixel-Krone – verteidige sie online!':'👑 Gewinne online gegen einen Menschen und hol dir die Pixel-Krone');}
 $('menu').addEventListener('pointerdown',e=>{const b=e.target.closest?.('button');if(b&&!b.matches('.q-btn,.m-tab,.m-icon,.m-lock,.m-tile,.m-hero,.lucky,#weekly,#qBack,#start'))SFX.tick();});
 // R70: Easter Egg - fuenfmal schnell auf den Titel tippen oeffnet den SOUND TEST (alle Chiptune-Stuecke und Klaenge)
-const SONG_TITLES={menu8:'Zipflhosn-Marsch',alm:'Almwiesen-Galopp',canyon:'Wüstenritt',neon:'Leuchtpilz-Beat',lobby:'Festzelt-Boogie',polka:'Maßkrug-Polka',gothic8:'Kerzen im Nordturm',space:'Sturzflug',beach:'Lagunen-Calypso',ice:'Walzer auf dem Eis',dome:'Choral der Wächter',choco:'Schokoladen-Swing',lava:'Magma-Galopp',kirmes:'Rummelwalzer'};
+const SONG_TITLES={menu8:'Zipflhosn-Marsch',alm:'Almdorf-Galopp',canyon:'Wüstenritt',neon:'Leuchtpilz-Beat',lobby:'Festzelt-Boogie',polka:'Maßkrug-Polka',gothic8:'Kerzen im Nordturm',space:'Sturzflug',beach:'Lagunen-Calypso',ice:'Walzer auf dem Eis',dome:'Choral der Wächter',choco:'Schokoladen-Swing',lava:'Magma-Galopp',kirmes:'Rummelwalzer'};
 let titleTaps=[];
 function soundTest(){let box=$('soundTest');if(!box){box=document.createElement('section');box.id='soundTest';box.className='modal';box.hidden=true;document.body.append(box);}
  const bgms=Object.keys(SONG_TITLES).filter(k=>k==='menu8'||BGM_SRC[k]),sfx=['coin','item','lap','mt1','mt2','mt3','boost','trick','ring','levelup','unlock','star','crown','bonus','throw','fake','fakepop','spiky','crush','spin','flat','unflat','win','lose','moo','whistle','bell','glock','horn0','horn1','horn2','horn3','horn4'];
@@ -6574,6 +6643,7 @@ if(TEST){window.rallyTest={dbg,start,home,use,pause,say,ceremony,hud,classes:()=
  arcade:()=>({traps:arcade.traps.map(t=>Math.round(t.d)),camView,length:Math.round(length)}),
  arcCam:()=>{cycleCamView();return camView;},bubble:(i,t,e)=>{chatBubble(racers[i],t,!!e);return true;},
  feat:()=>({name:course.name,len:Math.round(length),loops:loops.length,hp:hpipes.length,co:coasters.length,ag:agrav.length,tu:tunnels.length,ra:raises.length,fk:forks.length,el:elems.length,ramps:ramps.length,gaps:gaps.length,pads:pads.length,rings:rings.length,zones:zones.length,spores:spores.length,swing:swingers.length}),
+ alm:()=>almFx&&{w:almFx.wagons.map(w=>[w.d,w.off,w.k]),hay:almFx.hay.map(h=>[h.d,h.off,h.cd]),pads:pads.map(p=>[p.d,p.off])},
  chr:()=>chr&&{cows:chr.cows.map(c=>[Math.round(c.x),Math.round(c.z),Math.round(c.d)]),gates:chr.gates.map(g=>Math.round(g.d)),hands:chr.hands.map(h=>[Math.round(h.x),Math.round(h.z),+h.up.toFixed(2),Math.round(h.d)]),mets:chr.mets.map(m=>[Math.round(m.x),Math.round(m.z),Math.round(m.d)])},desert:()=>desert&&{tw:desert.twisters.map(q=>[Math.round(q.x),Math.round(q.z),Math.round(q.dd||q.d)]),pits:desert.pits.map(q=>[Math.round(q.x),Math.round(q.z),q.r,Math.round(q.d)])},train:()=>trainFx&&{len:Math.round(trainFx.len),cross:trainFx.crossings.map(c=>Math.round(c.d)),loco:[+trainFx.cars[0].x.toFixed(1),+trainFx.cars[0].z.toFixed(1)]},lm:()=>!!P.landmarks,hz:()=>hz&&{stampers:hz.stampers.map(q=>[Math.round(q.d),q.off,q.g.position.toArray().map(v=>+v.toFixed(1))]),plants:hz.plants.map(q=>[Math.round(q.d),q.side,+q.x.toFixed(1),+q.y.toFixed(1),+q.z.toFixed(1)]),cannons:hz.cannons.map(q=>[Math.round(q.d),q.g?q.g.position.toArray().map(v=>+v.toFixed(1)):'laser']),missiles:hz.missiles.length,lasers:hz.missiles.filter(m=>m.laser).length,waves:(hz.waves||[]).map(w=>w.on?1:0),ships:(hz.waves||[]).flatMap(w=>w.on?w.ships.filter(q=>q.g.visible&&q.d!==undefined).map(q=>[Math.round(wrapDiff(q.d,racers[0].distance)),Math.round(q.h)]):[]),turrets:hz.cannons.filter(c=>c.tur).length,fz:P.fortress===undefined?'pending':P.fortress?'ok':'failed',kb:!!P.kartbodies,drv:!!P.driver_sepp,laserAhead:hz.missiles.filter(m=>m.laser&&m.d!==undefined&&racers[0]).map(m=>Math.round(wrapDiff(m.d,racers[0].distance))),statues:swingers.filter(q=>q.statue).map(q=>q.statue.position.toArray().map(v=>+v.toFixed(1))),loaded:!!P.hazards},jumps:()=>({ramps:ramps.map(r=>[+r.start.toFixed(1),+r.end.toFixed(1),r.gap?1:0,+r.off.toFixed(1)]),gaps:gaps.map(g=>[+g.start.toFixed(1),+g.end.toFixed(1)]),length}),items:()=>({hazards:hazards.length,shots:shots.length,ramps:ramps.length,pads:pads.length,rings:rings.length,spores:spores.length,swingers:swingers.length,gaps:gaps.length,obstacles:[...obsGrid.values()].reduce((a,c)=>a+c.length,0),crowd:crowd?crowd.fans.length:0,protos:Object.fromEntries(PROTO_FILES.map(n=>[n,!!P[n]]))}),
  saveGhost:()=>{try{localStorage.setItem('mr-ghost-'+selected,JSON.stringify({...rec,next:undefined,color:0xffffff}));}catch{}return rec&&rec.x.length;},ghost:()=>ghost&&{n:ghost.data.x.length,dist:ghost.dist,visible:ghost.mesh.visible},medalOf:t=>medalOf(t),aiUse:(id,item)=>{racers[id].item=item;racers[id].charges=chargesFor(item);return useItem(racers[id]);},racers:()=>racers,world:()=>({ramps,pads,rings,spores,gaps,swingers}),keys,
  loops:()=>loops.map(q=>({...q,s:Math.round(q.s),span:Math.round(q.span),R:Math.round(q.R)})),

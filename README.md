@@ -6,6 +6,17 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 100: Almdorf – Strecke 1 neu gebaut
+
+- **Strecke 1 heißt jetzt „Almdorf-Galopp"** und ist eine eigene Alpenlandschaft: Bergpanorama mit Wiesen, Bergwald, Fels und Schnee (`alm.mjs` mit Tests, `buildAlmPanorama`), Dorf mit Höfen, Stadeln, Kirche und Brunnen, Holzzäune, blau-weiße Randsteine, Tannen. Riesenpilze und Röhren sind dort weg, die Röhren im ganzen Spiel. Modelle: `art/r100/create_almdorf.py`.
+- **Neue Spielideen**: Festzelt zum Durchfahren, Festwagen als fahrende Rampe (hinten hinauf = Sprung mit Schub), Pauken als Sprungfelder, Heuballen, die beim Durchfahren zerplatzen (`updateAlm`).
+- **Asphalt** mit Korn, Rissen, Reifenspuren und staubigen Rändern auf allen Straßen (`roadMat`).
+- **Schloss-Durchfahrt** ausgebaut: Fachwerkhof mit Arkaden, Wappen, Lichterketten und Kopfsteinpflaster, Halle mit Buntglas, Rüstungen und Kronleuchtern (`art/r100/create_schlosshalle.py`).
+- **Kuh** neu aus einem Guss mit gemaltem Fell, Lidern und Blumenkranz (`art/r100/create_kuh.py`).
+- **Item-Bilder** als gerenderte 3D-Modelle mit einheitlichem Licht und Kontur (`art/r100/create_itembilder.py`, `assets/items/`); die SVGs bleiben Rückfall.
+- **Musik**: neues, längeres Stück für Strecke 1 (`art/r97/almdorf.py`, 126 s mit Strophe, Refrain und Jodler), alle anderen Stücke mit besseren Instrumenten neu eingespielt.
+- QA: 256 Tests; Autopilot auf allen 12 Strecken; Festwagen, Pauke und Heuballen gezielt angefahren. Nicht geprüft: echtes Handy, echte Grafikkarte; die Musik ist gemessen, nicht gehört.
+
 ## Runde 99: Ausgeglichen, flüssig, eine Insel mit Landschaften
 
 - **Kein Hängenbleiben mehr** (Nutzerhinweis): Kollider von Schloss, Baum und Toren waren unendlich hoch und standen unsichtbar auf Brücken, die darüber führen. `clearRoadObstacles` kappt oder entfernt nach jedem Streckenbau alles, was in eine Fahrbahn ragt. Leichtes Anrempeln ohne Sporen löst keinen Dreher mehr aus, an Planken und Hindernissen gleitet das Kart entlang.
@@ -37,7 +48,7 @@ Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mu
 - **Weniger auf einmal**: seltene Modi unter „Mehr …", Gesperrtes ausgeblendet, Neulinge sehen im Bonus nur Tour, Tagesaufgabe und Glücksbrezn.
 - **Nahtlose Musik** (`loopTake`): Web-Audio-Schleife auf das Sample genau, Audio-Elemente nur noch als Start und Rückfall.
 - **Landschaft** (`hills.mjs`): geschichtete Tafelberge im Sonnen-Canyon, Vulkane mit Lavaströmen und Glutseen in der Lava-Feste.
-- **Klangquelle**: FluidR3_GM SoundFont von Frank Wen (MIT-Lizenz), gespielt mit FluidSynth.
+- **Klangquelle**: MuseScore General SoundFont (MIT-Lizenz), gespielt mit FluidSynth; bis Runde 99 FluidR3_GM von Frank Wen (MIT-Lizenz).
 
 ## Runde 96 (22.12.2026): Menü neu geordnet, Hügel mit Charakter, Schriften im Projekt
 

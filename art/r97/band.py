@@ -1,5 +1,5 @@
 """Zipflhosn Karts R97: Die eigenen Kompositionen aus art/r61/chiptune.mjs, neu arrangiert fuer echte Instrumente.
-Noten: songs.json (Export der SONGS-Tabelle). Klang: FluidR3_GM (MIT-Lizenz, Frank Wen) ueber fluidsynth, Mischung hier.
+Noten: songs.json (Export der SONGS-Tabelle). Klang: MuseScore General (MIT-Lizenz) ueber fluidsynth, Mischung hier.
 Form je Durchgang: A (Solo) - B (Tutti) - A' (Duett in Terzen, Gegenstimme) - B' (volle Besetzung). Schleife ist exakt:
 der Nachklang wird auf den Anfang gefaltet, dahinter haengt der kopierte Kopf fuer die Ueberblendung im Spiel (BGM_LOOP).
 Aufruf: python3 art/r97/band.py songs.json ausgabe/ [stueck ...]"""
@@ -7,7 +7,7 @@ import json, sys, subprocess, os, random, warnings
 import numpy as np, mido
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-warnings.filterwarnings('ignore'); SR = 44100; SF = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
+warnings.filterwarnings('ignore'); SR = 44100; SF = '/usr/share/sounds/sf3/MuseScore_General_Full.sf3'   # MuseScore General (MIT), apt: musescore-general-soundfont
 # GM-Programme (0-basiert)
 ACC, TUBA, TPT, TBN, HORN, BRASS, CLAR, PICC, FLUTE, GLOCK, XYLO, STEELD, MARIMBA = 21, 58, 56, 57, 60, 61, 71, 72, 73, 9, 13, 114, 12
 STR, PIZZ, CHOIR, ORGAN, REED, DRAWB, HARPSI, CELESTA, TUBULAR, TIMP, VIBES, PIANO, TSAX = 48, 45, 52, 19, 20, 16, 6, 8, 14, 47, 11, 0, 66
