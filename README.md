@@ -2574,3 +2574,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Neue Mechanik in `praline.mjs` (Test `praline.test.mjs`): *Praline* - unter dem Schokobrunnen gibt es eine Glasur (fängt einen Treffer ab), auf dem Streuselstreifen wird daraus ein großer Turbo. Der Vorhang wechselt im Takt die Seite.
 - Schneefall und Nebel (`weather.mjs`) behalten jetzt die Farbe der Strecke, statt ferne Landschaft grau zu machen; bei Schnee sieht man weiter.
 - Testhaken: `rallyTest.suess()`.
+
+## Runde 118: Riesendom als Himmelsstadt (1.0.20)
+- Weißer Marmor, blaue Dächer, Gold: großer Dom, Glockentürme, Kapellen, schwebende Inseln über dem Wolkenmeer, Kandelaber, Blütenbäume (`art/r118/create_dom.py`). Beige Häuserreihen, Rotunden, Pixel-Deko und Steinbögen sind weg.
+- Neue Mechanik in `glocken.mjs` (Test `glocken.test.mjs`): *Glockensprung* - der Blasebalg wirft das Kart hoch, dort pendelt eine Glocke im Takt. Treffer = Ton und Turbo, alle drei Glocken = Dreiklang mit großem Turbo.
+- Testhaken: `rallyTest.dom()`.
