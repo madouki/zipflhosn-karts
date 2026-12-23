@@ -20,6 +20,7 @@ import {LOOP,loopSpec,loopFrame as loopFrameAt,agravSegments,agravRoll,agravRing
 import {orbitOf,NET_VER,MAX_PLAYERS,SEND_HZ,INTERP_MS,HEARTS,BATTLE_SECS,LOBBY_SECS,LOBBY_SOLO_SECS,LOBBY_GO_SECS,voteTally,lobbyReturnAt,battleHit,battleResult,makeCode,normCode,toLocal,toGlobal,assignSlots,packKart,unpackKart,F as NF,snapBuf,pushSnap,sampleSnap} from './net.mjs';
 import {LB_TOP,ttBoard,wcBoard,lbDraft,lbSerial,lbFilter,lbParse,lbRank,lbBetter} from './lb.mjs';
 import {neu as mzNeu,melde as mzMelde,takt as mzTakt} from './meldung.mjs';
+import {KR,kroeteX,kroeteV,kroeteTrifft,kroeteSprung,kroeteTon} from './bucht.mjs';
 import {KM,lukasHoehe,lukasVoll,lukasSprung,magnetKraft,magnetZug} from './kirmes.mjs';
 import {ZAPF,zapfX,zapfTrifft,prostKipp,prostJetzt} from './braeu.mjs';
 import {HG,hoehenweg,wegAt,huegelListe,huegelH,huegelS,huegelAb,feldweg,rallyeTore,MBOGEN} from './huegel.mjs';
@@ -188,19 +189,21 @@ const courses=[
  // Schildkroeten-Bucht: Strandpromenade mit Brandungswellen (surf), Sandbank-Abkuerzung mit Ebbe und Flut (tide = Index
  // der Abzweigung), Bootsfahrt durch die Lagune, Wellen-Looping an der Steilkueste, Krabben queren den Strand.
  // bay:{palms,huts,chairs,shades,boards,light,turtles} [cp, Seite, Versatz m]
- {name:'Schildkröten-Bucht',icon:'🏝',kind:'Lagune · Gezeiten · Brandung · Tsunami',medals:[109,114,125],music:'beach',bgmRate:1.04,theme:'beach',seed:177,
+ {name:'Schildkröten-Bucht',icon:'🏝',kind:'Schildkröten-Hüpfen · Korallengrotte · Tsunami',medals:[109,114,125],music:'beach',bgmRate:1.04,theme:'beach',seed:177,bucht:true,
+  look:{skyTop:0x0f78ea,skyBottom:0xbff0ff,fog:0xc4eef8,fogNear:260,fogFar:900,road:0x9c8f86,roadSpot:0xb0a398,grass:0xf4dda6,grassSpot:0xe8c988,sea:0x10b6cc,hemiInt:1.45,sunInt:3.4,exposure:1.08,fillInt:.45},
+  kroeten:[285,578],steg:[46,196],builds:[[11.55,'grotte']],
   points:[[-60,98],[10,102],[75,92],[118,62],[130,10],[112,-38],[66,-46],[98,-98],[32,-132],[-45,-118],[-104,-84],[-124,-22],[-100,28],[-116,70]],
   surf:[[.5,1.9]],fork:[[6.3,8.9,.3]],tide:[0],elem:[[9.45,10.9,'bach']],hills:[[5.1,4,.03],[12.2,3,.02]],crabs:[[12.05,13.45,2]],
-  ramps:[[2.45,0,9]],pads:[[2.95,4],[11.25,-4]],boost:[.3,4.6,11.7],boxes:[1.3,3.1,5.4,9.05,12.3],stands:[[.2,18],[5.8,-19]],
-  wiesn:{stalls:[[.6,1],[12.75,1]],benches:[[.85,1,24],[12.95,1,24]],steins:[[1.05,1],[13.2,1]],barrels:[[.45,1]]},
+  ramps:[[2.45,0,9]],pads:[],boost:[.3,4.6,12.3],boxes:[1.3,3.1,5.4,9.05,12.8],stands:[[.2,18],[5.8,-19]],
+  wiesn:{stalls:[[.6,1],[12.75,1]],benches:[[.85,1,24],[12.95,1,24]],},
   bay:{palms:[[.15,1],[.4,-1],[.75,-1],[1.15,1],[1.6,-1],[2.1,1],[2.6,-1],[4.2,1],[5.5,1],[9.3,1],[11.0,1],[11.8,-1],[12.5,-1],[13.05,-1],[13.6,1]],
-   huts:[[1.35,1,26],[12.35,1,26],[5.35,-1,30]],chairs:[[.3,-1,17],[.95,-1,17],[1.45,-1,18],[13.3,-1,17]],shades:[[.62,-1,20],[1.25,-1,21],[13.5,-1,20],[12.9,-1,21]],
+   huts:[],chairs:[[.3,-1,17],[.95,-1,17],[1.45,-1,18],[13.3,-1,17]],shades:[[.62,-1,20],[1.25,-1,21],[13.5,-1,20],[12.9,-1,21]],
    boards:[[.52,1,16],[1.7,1,16],[12.6,1,17]],light:[4.45,1,34],turtles:9},
   // R61 (Nutzerhinweis "zu generisch"): Schildkroetenpanzer-Insel und Wrack draussen in der Lagune (automatisch seewaerts),
   // Riesen-Sandburgen, Rettungstuerme, springende Delfine
   // R61 Tsunami (Nutzerwunsch): bei 44 s Rennzeit rollt eine Riesenwelle ueber die Insel, alle fahren als Wave-Rider
   tsunami:{at:44,dir:2.3},
-  bay2:{isle:[1.1],wreck:[5.0],castles:[[3.0,1,24],[3.1,-1,26],[11.9,-1,26],[8.2,1,30]],guards:[[.9,-1,15],[4.9,1,15],[12.2,1,15],[13.8,-1,15]],dolphins:[1.0,1.5,4.8,5.3,9.1,12.6,13.4]}},
+  bay2:{isle:[1.1],wreck:[5.0],castles:[[8.2,1,30]],guards:[[.9,-1,15],[4.9,1,15]],dolphins:[1.0,1.5,4.8,5.3,9.1,12.6,13.4]}},
  // Eisstock-See: zugefrorener Bergsee - Glatteis (weniger Seitenhalt, Drift laedt schneller), Eisstoecke gleiten quer,
  // Eisbloecke zerspringen, Gletscherspalte, Eishoehle, Bobbahn (Halfpipe). snow:{firs,men,huts,cabin,chapel,lane}
  {name:'Eisstock-See',icon:'❄',kind:'Glatteis · Eisstöcke · Eishöhle · Bobbahn',medals:[105,111,121],music:'ice',bgmRate:.97,theme:'ice',seed:211,
@@ -474,9 +477,9 @@ function mergeByMaterial(root){root.updateMatrixWorld(true);const groups=new Map
  const out=new T.Group();for(const e of groups.values()){const mixed=new Set(e.g.map(g=>!!g.index)).size>1;const gs=e.g.map(g=>{g=mixed&&g.index?g.toNonIndexed():g;if(!g.attributes.normal)g.computeVertexNormals();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(k==='uv'&&e.m.map)&&k!=='aPid'&&!(k==='color'&&e.m.vertexColors))g.deleteAttribute(k);return g;});const geo=mergeGeometries(gs,false);if(geo)out.add(new T.Mesh(geo,e.m));else for(const g of gs)out.add(new T.Mesh(g,e.m));}return out;}
 let loaded=0;const PROTO_FILES=['kart','mushroom','gate','tree','rock','balloon','itembox','banana','shell','ramp','grandstand','spectator','bouncepad','podium','trophy','ghost','gravestone','pumpkin','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl','driver_knight','kartbodies','glider','crystal','windring','kartkit','coin','clouds','inkcap','tunnelkit','windsock'];
 // Villa und Burg sind gross und stehen nur auf je einer Strecke: erst nach dem Start nachladen
-const LATE_FILES=['taler','kirmes','sternbraeu','wiesnland','schmiede','spuk','leuchtwald','schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','mansion','castle','schloss','wiesn','gothic','roottree','neongate','magnetarch','coastertruss','ferriswheel','dragon','transform','elements','ow','hazards','landmarks','critters','tower'];
+const LATE_FILES=['taler','bucht','kirmes','sternbraeu','wiesnland','schmiede','spuk','leuchtwald','schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','mansion','castle','schloss','wiesn','gothic','roottree','neongate','magnetarch','coastertruss','ferriswheel','dragon','transform','elements','ow','hazards','landmarks','critters','tower'];
 // Ohne Materialverschmelzung laden: der Drache braucht seine Teile (Glied, Kopf, Kiefer, Schwanz) einzeln
-const NO_MERGE=new Set(['taler','kirmes','sternbraeu','wiesnland','schmiede','spuk','leuchtwald','gate','schlossaussen','rocker','gemuese','goldstadt','almdorf','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','kartbodies','wiesn','gothic','dragon','transform','elements','ow','kartkit','hazards','landmarks','critters','tower','clouds','tunnelkit']);
+const NO_MERGE=new Set(['taler','bucht','kirmes','sternbraeu','wiesnland','schmiede','spuk','leuchtwald','gate','schlossaussen','rocker','gemuese','goldstadt','almdorf','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','kartbodies','wiesn','gothic','dragon','transform','elements','ow','kartkit','hazards','landmarks','critters','tower','clouds','tunnelkit']);
 // R44: weiche Hoehenschattierung als Vertexfarbe (unten dunkler und kuehler, oben hell) - wirkt auch im Leicht-Modus
 // und in den Low-Poly-Fassungen, die Lackfarbe je Instanz (Baumkrone, Pilzhut) bleibt erhalten
 function shadeGeo(g,lo,hi,nw=.25){const p=g.attributes.position,n=g.attributes.normal,old=g.attributes.color;g.computeBoundingBox();const b=g.boundingBox,h=Math.max(1e-3,b.max.y-b.min.y),c=new Float32Array(p.count*3);
@@ -588,7 +591,7 @@ function createPrototypeRecovery(names,prototypes,onRecovered){
    handled=true;onRecovered();return true;}};
 }
 // Leicht-Modus: Low-Poly-Fassungen aus art/r44/make_lod.py (Blender Decimate, gleiche Objekt- und Materialnamen)
-const LO_FILES=new Set(['taler','kirmes','sternbraeu','wiesnland','schmiede','spuk','driver_knight','leuchtwald','schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
+const LO_FILES=new Set(['taler','bucht','kirmes','sternbraeu','wiesnland','schmiede','spuk','driver_knight','leuchtwald','schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
 function loadProto(name){return new Promise(resolve=>{
  const tryLoad=attempt=>{new GLTFLoader().load(`assets/${LITE&&LO_FILES.has(name)?'lo/':''}${name}.glb`,g=>{PRE_MERGE[name]?.(g.scene);let root=NO_MERGE.has(name)?g.scene:mergeByMaterial(g.scene);if(PREP[name])root=PREP[name](root);const merged=liteRoot(root);markShared(merged);P[name]=merged;progress();resolve();},undefined,
   ()=>{if(attempt<2){setTimeout(()=>tryLoad(attempt+1),1200);}else{P[name]=null;progress();resolve();}});};
@@ -1064,8 +1067,8 @@ const bprof=[];let bprofT=0;const bm=l=>{const n=performance.now();bprof.push([l
 let builtSel=-1,worldDirty=true,boxInst=[],boxQ=null,mapBase=null,agravWalls=[],agravGates=[],UG_MAT=null,UG_GEO=null;
 // Jede gebaute Strecke bleibt als eigene Szenengruppe im Speicher: Zurueckwechseln = Gruppe tauschen (kein Neubau, kein Upload)
 const worldCache=new Map();
-const courseState=()=>({braeuFx,kmFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,bg:scene.background,fog:scene.fog,revealed:true,modSpot,talerSpots});
-function loadCourse(c){({braeuFx,kmFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,modSpot,talerSpots}=c);scene.background=c.bg;scene.fog=c.fog;applyTheme();}
+const courseState=()=>({braeuFx,kmFx,buFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,bg:scene.background,fog:scene.fog,revealed:true,modSpot,talerSpots});
+function loadCourse(c){({braeuFx,kmFx,buFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,modSpot,talerSpots}=c);scene.background=c.bg;scene.fog=c.fog;applyTheme();}
 function disposeCourse(i){const c=worldCache.get(i);if(!c)return;if(c.world.parent)c.world.parent.remove(c.world);clearGroup(c.world);worldCache.delete(i);}
 let revealQueue=null;
 function startReveal(){const kids=world.children.slice();for(const k of kids)k.visible=false;world.visible=true;revealQueue=kids;}
@@ -1115,7 +1118,7 @@ function smoothCurve(points,minR=24,sharp=[]){const S=TRACK_SCALE,n0=points.leng
  const c=new T.CatmullRomCurve3(p.map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal');c.arcLengthDivisions=4000;return c;}
 function buildWorld(){mapBase=null;bprof.length=0;bprofT=performance.now();world=new T.Group();obsGrid=new Map();TP=newTP();swayCache=new Map();
  flags=[];balloons=[];ramps=[];pads=[];rings=[];spores=[];swingers=[];gaps=[];zones=[];bats=null;boostPads=[];sunPads=[];sporeMesh=null;crowd=null;fireflies=null;rails=[];forks=[];raises=[];tunnels=[];agrav=[];loops=[];crystals=[];coasters=[];hpipes=[];ferris=null;dragon=null;elems=[];elemFx=null;owFx=null;hz=null;deco=null;r60=null;owCh=null;
- course=courseAt(selected);theme=course.look?{...THEMES[course.theme],...course.look}:THEMES[course.theme];almFx=null;waldFx=null;spukFx=null;schmFx=null;owHg=null;braeuFx=null;kmFx=null;WK=(course.worldR||210)/210;AK=Math.min(WK*WK,4)*DENS;
+ course=courseAt(selected);theme=course.look?{...THEMES[course.theme],...course.look}:THEMES[course.theme];almFx=null;waldFx=null;spukFx=null;schmFx=null;owHg=null;braeuFx=null;kmFx=null;buFx=null;WK=(course.worldR||210)/210;AK=Math.min(WK*WK,4)*DENS;
  scene.background=skyTexture(hex(theme.skyTop),hex(theme.skyBottom));scene.fog=new T.Fog(theme.fog,theme.fogNear,theme.fogFar);applyTheme();
  curve=smoothCurve(course.points,course.minR||FLOW_MIN_R,course.sharp||[]);length=curve.getLength();bm('clear+theme');buildTable();bm('table');
  cpU=course.points.map(([x,z])=>projectGlobal(x*TRACK_SCALE,z*TRACK_SCALE));
@@ -1220,14 +1223,14 @@ diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseCol
   // R60 Riesendom: die Stadt steht auf einem Felsplateau hoch ueber einem Wolkenmeer - Insel tiefer, Seiten aus Fels
   const isH=theme.cloudSea?74:12,cliff=theme.cloudSea?stdMat({map:speckleTexture(hex(theme.skirt),hex(0x5a4a44),2400),roughness:1}):grassMat;
   mesh(new T.CylinderGeometry(210*WK,theme.cloudSea?150*WK:210*WK-15,isH,Math.round(96*Math.sqrt(WK))),theme.cloudSea?[cliff,grassMat,cliff]:grassMat,world,0,-isH/2-.3,0).castShadow=false;}
- lakeMask=lakeMask&&elems.some(z=>z.lake)?lakeMask:null;buildHazards();buildLandmarks();buildDeco();buildTrench();buildDesert();buildCharacter();buildR60();if(course.alm)buildAlm();if(course.gold)buildGold();if(course.wald)buildWald();if(course.spuk)buildSpuk();if(course.schmiede)buildSchmiede();if(course.braeu)buildBraeu();if(course.kirmes)buildKirmes();if(XMAS&&!course.braeu)buildXmas();buildChoco();buildVoxel();buildCity();buildDomePix();buildBayIce();buildTsunami();buildOil();buildArcade();if(elems.length)buildElems();if(course.openWorld){buildOW();buildArena();}if(elemFx)buildBuoyInst();
+ lakeMask=lakeMask&&elems.some(z=>z.lake)?lakeMask:null;buildHazards();buildLandmarks();buildDeco();buildTrench();buildDesert();buildCharacter();buildR60();if(course.alm)buildAlm();if(course.gold)buildGold();if(course.wald)buildWald();if(course.spuk)buildSpuk();if(course.schmiede)buildSchmiede();if(course.braeu)buildBraeu();if(course.kirmes)buildKirmes();if(course.bucht)buildBucht();if(XMAS&&!course.braeu)buildXmas();buildChoco();buildVoxel();buildCity();buildDomePix();buildBayIce();buildTsunami();buildOil();buildArcade();if(elems.length)buildElems();if(course.openWorld){buildOW();buildArena();}if(elemFx)buildBuoyInst();
  // R60: Bucht - Meer knapp unter dem Strand (die Wellen lecken am Sandrand); Eisstock-See - zugefrorenes Meer ohne Wellen;
  // Riesendom - warmes Wolkenmeer tief unter der Stadt
  const seaY=theme.beach?-2.7:theme.frozen?-1.4:theme.cloudSea?-64:-12;if(r60)r60.seaY=seaY;
  const seaMat=mat(theme.sea,theme.lavaSea?{roughness:.65,emissive:0xff3a08,emissiveIntensity:.95}:theme.cloudSea?{roughness:1,emissive:0xa0521e,emissiveIntensity:.55}:theme.frozen?{roughness:.16,metalness:.12}:{roughness:.3});
  if(theme.frozen){const it=r60IceTex().clone();it.repeat.set(70,70);it.needsUpdate=true;seaMat.map=it;}
  if(theme.lavaSea){const lt=lavaTex();seaMat.map=lt;seaMat.emissiveMap=lt;seaMat.emissive.setHex(0xffffff);seaMat.emissiveIntensity=.8;seaMat.color.setHex(0x9a7a70);}
- if(!theme.frozen)seaMat.onBeforeCompile=sh=>{sh.uniforms.uTime=shaderTime;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;varying float vWave;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat w=sin(position.x*.035+uTime*1.3)*.8+sin(position.y*.05-uTime*1.1)*.6+sin((position.x+position.y)*.02+uTime*.7)*.9;transformed.z+=w;vWave=w;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWave;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb+=vec3(.10,.15,.15)*smoothstep(.7,2.1,vWave);');};
+ if(course.bucht)buMeer(seaMat);else if(!theme.frozen)seaMat.onBeforeCompile=sh=>{sh.uniforms.uTime=shaderTime;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;varying float vWave;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat w=sin(position.x*.035+uTime*1.3)*.8+sin(position.y*.05-uTime*1.1)*.6+sin((position.x+position.y)*.02+uTime*.7)*.9;transformed.z+=w;vWave=w;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWave;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb+=vec3(.10,.15,.15)*smoothstep(.7,2.1,vWave);');};
  const sea=mesh(new T.PlaneGeometry(1800*WK,1800*WK,90,90),seaMat,world,0,seaY,0);sea.rotation.x=-Math.PI/2;sea.castShadow=false;sea.visible=!theme.space;
  foamRing=mesh(new T.RingGeometry(204*WK,217*WK,Math.round(72*Math.sqrt(WK))),new T.MeshBasicMaterial({color:theme.foam,transparent:true,opacity:.22,depthWrite:false}),world,0,seaY+(theme.frozen?.05:.65),0);foamRing.rotation.x=-Math.PI/2;foamRing.castShadow=false;foamRing.visible=!theme.space&&!theme.cloudSea;if(course.braeu)world.remove(sea,foamRing);
  bm('ground+sea');
@@ -1341,7 +1344,7 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
     const m2=addStrip(strip(q.s+.4,q.s+q.span-.4,0,14.6,.09,7,Math.ceil(q.span*(q.sig*1.9+1)/1.2),q.sig+1),gm,false);m2.castShadow=false;}
    if(!holz)for(const d of [q.s+1,q.s+q.span-1]){const s=sample(d,0),g=new T.Mesh(new T.TorusGeometry(12.4,.42,8,24),neon);
     g.position.copy(s.p);g.position.y+=1.1;g.rotation.order='YXZ';g.rotation.y=s.angle;g.castShadow=false;world.add(g);}}}
- buildCoasters();bm('road+skirts');buildGaps();buildMansion();if(course.spuk)buildBall();if(course.schmiede)buildHaemmer();if(course.braeu)buildZapf();if(course.kirmes)buildKirmesSpiel();bm('gaps+mansion');
+ buildCoasters();bm('road+skirts');buildGaps();buildMansion();if(course.spuk)buildBall();if(course.schmiede)buildHaemmer();if(course.braeu)buildZapf();if(course.kirmes)buildKirmesSpiel();if(course.bucht)buildKroeten();bm('gaps+mansion');
  // Start-Ziel-Tor und Schachbrett
  const start=sample(0),arch=new T.Group();arch.position.copy(start.p);arch.rotation.y=start.angle;world.add(arch);
  if(P.gate){const g=gatePart('Gate');applyTint(g,'CapPaint',theme.caps[0]);arch.add(g);}else{box(arch,cream,-9,4,0,.6,8,.6);box(arch,cream,9,4,0,.6,8,.6);box(arch,mat(0xed6350),0,8,0,19,2,.7);}
@@ -2323,6 +2326,7 @@ const BUILDINGS={
  neongate:{col:0x1a1730,half:14,zone:28,
   rows:[[14.2,-3.2,3.2,3.2,2.5],[16.4,-2,2,4,1.5]],
   single:[[-19.5,0,1.6],[19.5,0,1.6]]},
+ grotte:{file:'bucht',part:'BU_Grotte',col:0x9a8a7a,half:19,zone:30,rows:[[13.7,-14,14,2.2,1.9],[18,-12,12,4,4]],single:[[-17.5,14,4],[17.5,14,4],[-17.5,-14,4],[17.5,-14,4]]},
  sudkessel:{file:'sternbraeu',part:'SB_Kessel',col:0x9a4a20,half:19,zone:30,rows:[[13.6,-10,10,2.4,1.6]],single:[[-12.6,13.2,1],[12.6,13.2,1],[-12.6,-13.2,1],[12.6,-13.2,1]]},
  schmiedehalle:{file:'schmiede',part:'SM_Halle',col:0x5a5064,half:21,zone:30,rows:[[12.9,-17.5,17.5,2.2,1.2],[16,-16,16,4,3]]},
  zwergentor:{file:'schmiede',part:'SM_Tor',dreh:1,col:0x5a5064,half:6,zone:21,single:[[-16.4,0,4],[16.4,0,4]]},
@@ -2438,7 +2442,7 @@ function updateFerris(dt,now){const f=ferris;if(!f)return;f.rot+=dt*.075;f.wheel
  const L=f.wheel.userData.lights;if(L)L.emissiveIntensity=1.6+.6*Math.sin(now*.004);}
 // R96: Horizont-Huegel (hills.mjs) - gewellte Kuppen mit Verlauf, Zuckerguss (Schoko), Sandfuss (Strand) und Waeldchen (Wiesn/Wald).
 // Lage und Groesse ziehen dieselben Zufallszahlen wie frueher, die uebrige Deko bleibt damit an ihrem Platz.
-function buildHills(random,th){if(course.alm){for(let i=0;i<16;i++)for(let k=0;k<5;k++)random();buildAlmPanorama();return;}
+function buildHills(random,th){if(course.bucht&&P.bucht){for(let i=0;i<16;i++)for(let k=0;k<5;k++)random();return;}if(course.alm){for(let i=0;i<16;i++)for(let k=0;k<5;k++)random();buildAlmPanorama();return;}
  const gs=[],own=rng(course.seed+960),sm=LITE?[22,10]:th==='choco'?[56,24]:[36,16],trees=(th==='forest'||th==='fair'&&!course.kirmes)?(LITE?2:4):0,c=[new T.Color(theme.hills[0]),new T.Color(theme.hills[1])].map(q=>[q.r,q.g,q.b]);
  for(let i=0;i<16;i++){const a=i/16*TAU,r=(228+random()*70)*WK,sx=25+random()*25,sy=(28+random()*34)*(theme.beach?.5:course.spuk?.42:course.kirmes?.45:1),sz=24+random()*15,x0=Math.cos(a)*r,z0=Math.sin(a)*r,y0=theme.beach?-6:-4;
   const g=new T.SphereGeometry(1,sm[0],sm[1],0,TAU,0,Math.PI*.56),p=g.attributes.position,col=new Float32Array(p.count*3);
@@ -2811,7 +2815,7 @@ function r53Part(file,n){const o=P[file]?.getObjectByName(n);if(!o)return null;c
 const DECO_SIZE={cactus:.34,snowman:.26,palm:.36,pumpkin:.24,shroom:.3,mug:.3,lolly:.3},decoGeos={};
 function decoGeo(k){if(decoGeos[k])return decoGeos[k];const m=decoModel(k),d=voxelMesh(m.vox,m.pal,DECO_SIZE[k]||.3,{ground:true}),g=new T.BufferGeometry();
  g.setAttribute('position',new T.BufferAttribute(d.positions,3));g.setAttribute('normal',new T.BufferAttribute(d.normals,3));g.setAttribute('color',new T.BufferAttribute(d.colors,3));g.setIndex(new T.BufferAttribute(d.indices,1));g.computeBoundingSphere();sharedGeo.add(g);return decoGeos[k]=g;}
-function buildVoxDeco(){const kinds=DECO_FOR[course.theme];if(!kinds||course.alm||course.gold||course.wald||course.spuk||course.schmiede||course.braeu||course.kirmes||course.openWorld||!length)return;let sd=(course.seed||1)*7919+13;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
+function buildVoxDeco(){const kinds=DECO_FOR[course.theme];if(!kinds||course.alm||course.gold||course.wald||course.spuk||course.schmiede||course.braeu||course.kirmes||course.bucht||course.openWorld||!length)return;let sd=(course.seed||1)*7919+13;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
  for(const k of kinds){const want=LITE?10:Math.min(26,Math.round(length/60)),im=new T.InstancedMesh(decoGeo(k),voxMat,want);im.castShadow=!LITE;im.receiveShadow=true;let n=0;
   for(let a=0;a<want*5&&n<want;a++){const d=rnd()*length,side=rnd()<.5?-1:1,of=side*(15+rnd()*24),sp=decoSpot(d,of,1.6);if(!sp)continue;
    const y=Math.max(0,groundAt(d,of).y),sc=.85+rnd()*.45;_e.set(0,rnd()*TAU,0);_q.setFromEuler(_e);_m.compose(_v.set(sp.p.x,y,sp.p.z),_q,_s.setScalar(sc));im.setMatrixAt(n++,_m);addObstacle(sp.p.x,sp.p.z,.9*sc);}
@@ -3065,7 +3069,7 @@ function desertHits(r,me,dt){if(!desert)return;
 // "Schwerelos": Mondschwerkraft-Zone (weite, lenkbare Spruenge) und Sternschnuppen mit Warnkreis.
 const BEAT=60/140; // Leuchtpilz-Beat: 140 Schlaege pro Minute, erster Schlag bei 0
 // Zeit der laufenden Musik, damit Licht und Grillen wirklich auf dem Schlag sitzen; ohne Ton laeuft die Rennzeit
-function beatTime(t){const nm=bgm.current;if(nm!=='neon'&&nm!=='lava'&&nm!=='polka'&&nm!=='kirmes'||TEST&&dbg.manual)return t;const tr=bgm.tracks[nm],l=tr?.loop;if(l){l.pos+=(ctx.currentTime-l.last)*(bgm.rate||1);l.last=ctx.currentTime;return l.pos;}const a=tr?.els[tr.active||0];return a&&!a.paused&&a.currentTime>0?a.currentTime:t;}
+function beatTime(t){const nm=bgm.current;if(nm!=='neon'&&nm!=='lava'&&nm!=='polka'&&nm!=='kirmes'&&nm!=='beach'||TEST&&dbg.manual)return t;const tr=bgm.tracks[nm],l=tr?.loop;if(l){l.pos+=(ctx.currentTime-l.last)*(bgm.rate||1);l.last=ctx.currentTime;return l.pos;}const a=tr?.els[tr.active||0];return a&&!a.paused&&a.currentTime>0?a.currentTime:t;}
 // R59: huebschere Almkuh aus cow.glb (art/r59/create_cow.py), sonst die alte aus critters.glb
 function cowPart(n){const o=P.cow?.getObjectByName(n.replace('CR_Cow','CW_'));if(!o)return crPart(n);const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});return c;}
 function crPart(n){const o=P.critters?.getObjectByName(n);if(!o)return null;const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});return c;}
@@ -3148,7 +3152,7 @@ function r60Spots(list,off0,rad,obst=true){const out=[];for(const [v,side,o2] of
 function stripeTex(a,b,n=8,vert=false){return canvasTex(64,64,(q,w,h)=>{for(let i=0;i<n;i++){q.fillStyle=i%2?b:a;if(vert)q.fillRect(i*w/n,0,w/n+1,h);else q.fillRect(0,i*h/n,w,h/n+1);}});}
 
 // ---------- Modelle Schildkroeten-Bucht
-function palmProto(){return r60Proto('palm',()=>{const trunk=[],leaf=[];let x=0,y=0;
+function palmProto(){if(course.bucht&&P.bucht)return buPart('BU_PalmeA');return r60Proto('palm',()=>{const trunk=[],leaf=[];let x=0,y=0;
  for(let i=0;i<7;i++){const h=1.25,r0=.36-.026*i,r1=r0-.026,tilt=.04+i*.035,g=new T.CylinderGeometry(r1,r0*1.1,h,7,1);g.rotateZ(-tilt);g.translate(x+Math.sin(tilt)*h/2,y+Math.cos(tilt)*h/2,0);trunk.push([g,i%2?0x8e6c46:0x7a5a38]);x+=Math.sin(tilt)*h;y+=Math.cos(tilt)*h;}
  for(let k=0;k<3;k++){const a=k*2.1;trunk.push([new T.SphereGeometry(.24,8,6).translate(x+Math.cos(a)*.3,y-.28,Math.sin(a)*.3),0x5a3a1e]);}
  for(let k=0;k<9;k++){const a=k/9*TAU+(k%2)*.25,L=3.4+(k%3)*.5,g=new T.PlaneGeometry(1,L,1,7),pos=g.attributes.position;
@@ -3448,7 +3452,7 @@ let _lavaT=null;function lavaTex(){if(_lavaT)return _lavaT;const S=512,rnd=rng(7
   const P0=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)P0.push([(i+.5+(rnd()-.5)*.8)*S/6,(j+.5+(rnd()-.5)*.8)*S/6,24+rnd()*20,rnd()*9]);for(const [x,y,r,s] of P0){const n=9;for(const [k,c] of [[1.16,'rgba(214,52,8,.9)'],[1,'#8a2412'],[.84,'#5c1a14']]){for(const dx of [-S,0,S])for(const dy of [-S,0,S]){q.beginPath();for(let a=0;a<=n;a++){const t=a/n*TAU,w=r*k*(1+.22*Math.sin(t*3+s)+.12*Math.sin(t*5+s*2));q[a?'lineTo':'moveTo'](x+dx+Math.cos(t)*w,y+dy+Math.sin(t)*w*.8);}q.closePath();q.fillStyle=c;q.fill();}}}},true);_lavaT.wrapS=_lavaT.wrapT=T.RepeatWrapping;_lavaT.repeat.set(26,26);return _lavaT;}
 // ---------------------------------------------------------------- R112: Sternenbraeu (Bierstrasse). Modelle: art/r112/create_sternbraeu.py, Rechnung: braeu.mjs. Eigener Entwurf.
 // Vorher: schwarzes Nichts mit bunten Kegeln und schwebendem Gras. Jetzt: Abendhimmel ueber einem leuchtenden Schaummeer, Sudkessel zum Durchfahren.
-let braeuFx=null,kmFx=null;
+let braeuFx=null,kmFx=null,buFx=null;
 function sbPart(n){const o=P.sternbraeu?.getObjectByName(n);if(!o)return null;const c=o.clone(true);c.position.set(0,0,0);c.traverse(q=>{if(q.isMesh){const g=q.material.name?.startsWith('Glut');q.castShadow=!g;q.receiveShadow=!g;}});return c;}
 function bierTex(){return canvasTex(512,512,(q,w,h)=>{const g=q.createLinearGradient(0,0,w,0);[['#fff0cc',0],['#ffc95c',.05],['#f09a20',.16],['#d97c0c',.5],['#f09a20',.84],['#ffc95c',.95],['#fff0cc',1]].forEach(([c,k])=>g.addColorStop(k,c));q.fillStyle=g;q.fillRect(0,0,w,h);
   const rn=rng(5612);for(let i=0;i<9;i++){const x=70+rn()*(w-140),b=14+rn()*36,k=q.createLinearGradient(x-b,0,x+b,0);k.addColorStop(0,'rgba(255,222,130,0)');k.addColorStop(.5,`rgba(255,226,140,${.12+rn()*.16})`);k.addColorStop(1,'rgba(255,222,130,0)');q.fillStyle=k;q.fillRect(x-b,0,b*2,h);}
@@ -3500,6 +3504,43 @@ function updateBraeu(dt,t,live=true){const S=braeuFx,b=S.b=beatTime(t)*ZAPF.bpm/
    if(me){const f=440*Math.pow(2,[0,4,7][Math.min(2,r.zpN-1)]/12);sfxTone(f*.5,f,.16,'sine',.2);sfxNoise(.22,1800,600,.1,1);if(voll){toast('DIE MASS IST VOLL! TURBO',1.3,'good');[0,4,7,12].forEach((n,i)=>sfxTone(440*Math.pow(2,n/12),440*Math.pow(2,n/12),.18,'triangle',.12,i*.07));r.zpN=0;}else toast('FRISCH GEZAPFT!',.7,'good');}}
   for(const q of S.tor){const dd=wrapDiff(r.distance,q.d);if(Math.abs(dd)<2.2&&prostJetzt(b)&&(r.prT||-9)<elapsed-4){r.prT=elapsed;r.boost=Math.max(r.boost,.9);if(me){toast('PROST!',.8,'good');SFX.boost();}}}}}
 const _brP=new T.Vector3();
+// ---------------------------------------------------------------- R115: Schildkroeten-Bucht. Modelle: art/r115/create_bucht.py, Rechnung: bucht.mjs. Eigener Entwurf.
+function buPart(n){const o=P.bucht?.getObjectByName(n);if(!o)return null;const c=o.clone(true);c.position.set(0,0,0);c.traverse(q=>{if(q.isMesh){const g=q.material.name?.startsWith('Glut');q.castShadow=!g;q.receiveShadow=!g;}});return c;}
+// Meer: tuerkis und hell am Strand, tiefblau draussen, wandernde Lichtnetze im Flachen
+function buMeer(m){m.onBeforeCompile=sh=>{sh.uniforms.uTime=shaderTime;sh.uniforms.uR={value:200*WK};
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;varying vec2 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position.xy;transformed.z+=sin(position.x*.035+uTime*1.3)*.4+sin(position.y*.05-uTime*1.1)*.3;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTime,uR;varying vec2 vP;'+BR_NOISE).replace('#include <color_fragment>',`#include <color_fragment>
+{float r=length(vP)-uR+(n2(vP*.02)-.5)*46.;float a=smoothstep(4.,58.,r),b=smoothstep(60.,240.,r);vec3 c=mix(vec3(.30,.90,.80),vec3(.02,.55,.70),a);c=mix(c,vec3(.01,.20,.50),b);
+vec2 p=vP*.16;float k=1.-abs(n2(p+uTime*.25)-n2(p*1.35-uTime*.2+7.))*5.;c+=vec3(.35,.4,.34)*pow(max(0.,k),3.)*(1.-a*.85)*.6;float w=n2(vec2(vP.x*.11+uTime*.3,vP.y*.35));c+=.10*smoothstep(.72,.9,w)*a;diffuseColor.rgb=c;}`);};m.customProgramCacheKey=()=>'buMeer';}
+function buildBucht(){const S=buFx||(buFx={kr:[],mu:[],glut:[],boot:[],n:{},b:0,hops:0});if(!P.bucht)return;const rn=rng(415);
+ const put=(n,l,rad,sc=1,obst=rad*.8)=>{const out=[];for(const [d0,side,off] of l)for(const o of [0,6,-6,12,-12,18,-18]){const d=lapDist(d0+o);if(!decoSpot(d,side*off,rad))continue;const g=buPart(n);if(!g)return out;const p=lmAt(g,d,side*off,sc);if(obst)addObstacle(p.x,p.z,obst);zones.push({d:NaN,half:0,x:p.x,z:p.z,r:rad+1});out.push(g);break;}S.n[n]=out.length;return out;};
+ put('BU_Bar',[[118,1,22],[352,1,24],[1022,1,23]],5.4,1.15,4.6);
+ for(const g of put('BU_MuschelU',[[214,1,16],[640,-1,17],[985,1,16],[78,1,17]],2.6,1.05,2.3)){const o=buPart('BU_MuschelO');o.position.set(0,.1,0);const pv=new T.Group();pv.position.set(0,.05,-1.5);o.position.z=1.5;pv.add(o);g.add(pv);S.mu.push({pv,ph:rn()*9});}
+ put('BU_Koralle',[[238,-1,15],[402,1,16],[470,1,16],[620,1,15],[1000,-1,15],[684,1,15]],2.6,1.1,1.6);
+ // Fackeln saeumen Steg, Schildkroeten-Gerade und Zielkurve
+ const F=[];for(const [a,b] of [[50,196],[262,372],[556,664],[952,1046]])for(let d=a;d<b;d+=18)for(const sd of [-1,1]){const q=decoSpot(d,sd*11.4,.5);if(!q)continue;const s=sample(d,sd*11.4);F.push({x:s.p.x,y:Math.max(0,groundAt(d,sd*11.4).y)-.1,z:s.p.z,s:1.05,ry:s.angle});addObstacle(s.p.x,s.p.z,.35);}r60Inst(buPart('BU_Fackel'),F);S.n.fackel=F.length;
+ // Karstfelsen und Felsentore im Meer ringsum
+ const seaY=-2.7;[[.15,262,1.15,0],[.62,300,1.5,1],[1.15,258,.85,0],[1.6,320,1.8,0],[2.1,270,1.2,1],[2.65,300,1.3,0],[3.2,262,1.0,0],[3.65,310,1.7,1],[4.15,268,1.25,0],[4.7,300,1.6,0],[5.2,262,.95,1],[5.75,310,1.55,0]].forEach(([a,r,sc,k])=>{const g=buPart(k?'BU_KarstB':'BU_KarstA');g.position.set(Math.cos(a)*r*WK,seaY+.2,Math.sin(a)*r*WK);g.rotation.y=k?-a+Math.PI/2+(rn()-.5)*.6:rn()*TAU;g.scale.set(sc,sc*(.85+rn()*.35),sc);g.traverse(q=>{if(q.isMesh)q.castShadow=false;});world.add(g);});
+ for(const [a,r] of [[.9,232],[2.35,236],[3.95,230],[5.45,234]]){const g=buPart('BU_Boot');g.scale.setScalar(1.7);g.position.set(Math.cos(a)*r*WK,seaY+.4,Math.sin(a)*r*WK);g.rotation.y=rn()*TAU;world.add(g);S.boot.push({g,y:seaY+.4,p:rn()*9});}}
+// Nach den Bauwerken: Holzsteg und Schildkroeten
+function buildKroeten(){const S=buFx=buFx||{kr:[],mu:[],glut:[],boot:[],n:{},b:0,hops:0};
+ if(course.steg){const [a,b]=course.steg,m=stdMat({map:plankTex().clone(),roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});m.map.needsUpdate=true;m.map.repeat.set(2,1);addStrip(strip(a,b,0,15.1,.045,5.4,Math.ceil((b-a)/1.4)),m,true);}
+ if(!P.bucht)return;
+ for(const d0 of course.kroeten||[])for(let i=0;i<KR.n;i++){const d=lapDist(d0+i*KR.abstand);if(inGap(d)||inTunnel(d)||(elems.length&&elemAt(d,8))||ramps.some(r=>{const w=wrapDiff(d,r.d);return w>-8&&w<26;}))continue;
+  const g=new T.Group(),k=buPart('BU_Kroete'),fl=[];g.add(k);for(const [sx,z,sc] of [[1,1.9,1.05],[-1,1.9,1.05],[1,-1.8,.8],[-1,-1.8,.8]]){const p=new T.Group(),f=buPart('BU_Flosse');p.position.set(sx*2.1,.42,z);p.scale.set(sx*sc,sc,sc);p.add(f);g.add(p);fl.push(p);}world.add(g);S.kr.push({g,k,fl,d,i,x:0,sq:0,p:new T.Vector3()});}}
+function updateBucht(dt,t,live=true){const S=buFx,b=S.b=beatTime(t)*KR.bpm/60,pl=racers[0];
+ for(const m of S.mu)m.pv.rotation.x=-.38-.55*(.5+.5*Math.sin(t*.9+m.ph));
+ for(const q of S.boot){q.g.position.y=q.y+Math.sin(t*1.1+q.p)*.25;q.g.rotation.z=Math.sin(t*.9+q.p)*.06;}
+ for(const k of S.kr){if(live&&pl&&Math.abs(wrapDiff(k.d,pl.distance))>190&&frame%6)continue;k.x=kroeteX(b,k.i);const s=sample(k.d,k.x),v=kroeteV(b,k.i)/(KR.spur*TAU/KR.cyc);samplePos(k.d,k.x,k.p);k.sq=Math.max(0,k.sq-dt*3.2);const q=k.sq>0?Math.sin(k.sq*Math.PI*2.2)*k.sq*.3:0;
+  k.g.position.copy(k.p);k.g.position.y+=Math.abs(Math.sin(b*Math.PI/2))*.07;k.g.rotation.set(0,s.angle+Math.PI-v*1.15,Math.sin(b*Math.PI/2)*.03);k.g.scale.set(1+q*.5,1-q,1+q*.5);
+  k.fl.forEach((f,i)=>{const w=Math.sin(b*Math.PI/2+(i===0||i===3?0:Math.PI));f.rotation.y=(i%2?-1:1)*w*.42*Math.abs(v);f.rotation.z=(i%2?-1:1)*Math.max(0,w)*.2;});}
+ if(!live)return;
+ for(const r of racers){if(r.finishTime!==null||r.rescue)continue;const me=r.id===0;
+  for(const k of S.kr){if(Math.abs(wrapDiff(r.distance,k.d))>4||(r.krP===k&&elapsed-r.krT<1))continue;const h=(r.y||0)-k.p.y;if(!kroeteTrifft(r.x-k.p.x,r.z-k.p.z,h)||r.air&&r.vy>4)continue;
+   if(elapsed-(r.krT??-99)>1.6)r.krN=0;r.krP=k;r.krT=elapsed;r.krN=(r.krN||0)+1;k.sq=1;S.hops++;armGlider(r,'ramp');r.air=true;r.airT=0;r.trick=0;r.y=Math.max(r.y||0,k.p.y+KR.hoch*.8);r.vy=kroeteSprung(Math.abs(r.speed),G);const alle=r.krN>=KR.n;r.boost=Math.max(r.boost,alle?1.6:.45+.15*r.krN);
+   if(nearPlayer(r,50))for(let i=0;i<(LITE?6:12);i++){const a=random01()*TAU;emit(k.p.x+Math.cos(a)*2,k.p.y+1.8,k.p.z+Math.sin(a)*2,i%2?0xfff0c0:0x8ff0a0,Math.cos(a)*5,3+random01()*4,Math.sin(a)*5,.55);}
+   if(me){const f=kroeteTon(r.krN);sfxTone(f*.5,f,.16,'sine',.16);sfxTone(f,f*1.01,.3,'triangle',.12,.04);toast(alle?'ALLE PANZER! TURBO':r.krN>1?`PANZER-HUPFER ×${r.krN}`:'PANZER-HUPFER!',alle?1.3:.7,'good');}
+   if(alle)r.krN=0;break;}}}
 // ---------------------------------------------------------------- R114: Magnet-Kirmes. Modelle: art/r114/create_kirmes.py, Rechnung: kirmes.mjs. Eigener Entwurf.
 let kmWatte=[];
 function kmPart(n){const o=P.kirmes?.getObjectByName(n);if(!o)return null;const c=o.clone(true);c.position.set(0,0,0);c.traverse(q=>{if(q.isMesh){const g=q.material.name?.startsWith('Glut');q.castShadow=!g;q.receiveShadow=!g;}});return c;}
@@ -4215,7 +4256,7 @@ function r60ForkOk(f,r,sp){const T6=r60&&r60.tide;if(!T6||T6.f!==f)return true;r
 // Landschaft der drei Themen (zufaellig verteilt, frei von Strecke, Zonen und Abzweigungen)
 function r60Scenery(random,clear){const th=course.theme,list=(n,min,R=184,s0=1,s1=1)=>{const out=[];for(let i=0;i<Math.round(n*AK);i++){const x=(random()-.5)*2*R*WK,z=(random()-.5)*2*R*WK;if(Math.hypot(x,z)>R*WK||!clear(x,z,min))continue;const s=s0+random()*(s1-s0);out.push({x,z,s,ry:random()*TAU});addObstacle(x,z,.5*s);}return out;};
  if(th==='beach'){r60Inst(palmProto(),list(70,13,190,.85,1.35),.018);
-  if(P.rock){const rocks=list(22,12,196,.6,1.8).map(t=>({...t,sx:.8+random()*.5,sy:.5+random()*.5}));scatterInstanced(P.rock,rocks,{StonePaint:0x9a8a7a,MossPaint:0x7a9a5a},140);}
+  if(P.rock&&!course.bucht){const rocks=list(22,12,196,.6,1.8).map(t=>({...t,sx:.8+random()*.5,sy:.5+random()*.5}));scatterInstanced(P.rock,rocks,{StonePaint:0x9a8a7a,MossPaint:0x7a9a5a},140);}
   // Muscheln und Seesterne am Strand (winzig, ohne Hindernis)
   const sh=[];for(let i=0;i<Math.round(160*DENS);i++){const d=random()*length,off=(random()<.5?-1:1)*(12+random()*18);if(inGap(d)||forkRoadNear(d,off,7.5)||inTunnel(d))continue;const q=sample(d,off).p;sh.push({x:q.x,y:.05,z:q.z,s:.5+random()*.6,ry:random()*TAU,col:[0xffffff,0xffb0a0,0xffd28a,0xff7a5a][i%4]});}
   r60Inst(r60Proto('muschel',()=>r60Group([[new T.ConeGeometry(.35,.18,5).translate(0,.09,0),stdMat({name:'Paint',color:0xffffff,roughness:.6}),false]])),sh);}
@@ -4440,6 +4481,7 @@ function aiInput(r,dt){const sk=r.skill,sp=Math.max(0,r.speed),look=5+sp*.38;
   for(const m of chr.mets){if(m.ring.material.opacity<.05)continue;const ahead=wrapDiff(m.d,r.distance);if(ahead>0&&ahead<36&&Math.abs(m.off-line)<4.2)line=m.off>line?m.off-5:m.off+5;}
   for(const gt of chr.gates){const ahead=wrapDiff(gt.d,r.distance);if(ahead>0&&ahead<40){const ph=Math.floor((elapsed+ahead/Math.max(sp,5))/BEAT)%4;if(ph===0)line=Math.max(line,3.5);else if(ph===2)line=Math.min(line,-3.5);}}}
  if(schmFx)for(const h of schmFx.ham){const ahead=wrapDiff(h.d,r.distance);if(ahead<=0||ahead>38)continue;const u=hamU(schmFx.b+ahead/Math.max(sp,8)*HAM.bpm/60,h.ph);if(hamHits(u)||u>.9){if(Math.abs(h.off-line)<4.4)line=h.off>0?-1.2:1.2;}else if(sk>.5&&hamHot(u)&&ahead<26)line=h.off*.9;break;}
+ if(buFx&&sk>.3){let h=null,hd=60;for(const k of buFx.kr){const a=wrapDiff(k.d,r.distance);if(a>1&&a<hd){hd=a;h=k;}}if(h&&hd<46)line+=(kroeteX(buFx.b+hd/Math.max(sp,8)*KR.bpm/60,h.i)-line)*Math.min(1,sk*1.1);}
  if(kmFx)for(const L of kmFx.luk){const ahead=wrapDiff(L.d,r.distance);if(ahead>0&&ahead<40)line=lukasVoll(kmFx.b+ahead/Math.max(sp,8)*KM.bpm/60)||sk<.45?0:line;}
  if(kmFx&&sk>.3)for(const m of kmFx.mag){const ahead=wrapDiff(m.d,r.distance);if(ahead>0&&ahead<32){if(magnetKraft(kmFx.b+ahead/Math.max(sp,8)*KM.bpm/60,m.ph)>.5)line+=(m.x-line)*sk;break;}}
  if(waldFx&&sk>.35)for(const k of waldFx.takt){const rel=wrapDiff(r.distance,k.d)+12;if(rel>0&&rel<k.rows*TAKT.rowL){const o=taktOff(taktLane(Math.floor(rel/TAKT.rowL),k.seed));line+=(o-line)*Math.min(1,sk);break;}}
@@ -5148,7 +5190,7 @@ function update(dt){
    else if(gasHeld&&startPress>=2.2&&!ohGas){player.stall=1.1;say('early');toast('ZU FRÜH! Motor abgewürgt',1.4,'bad');}
    for(const r of racers)if(r.id&&Math.random()<CLASSES[cc].skill*.6){r.boost=.9;}}
   for(const r of racers){if(r.net)netDrive(r,dt);else syncKart(r,dt);}syncKartInstances();return;}
- elapsed+=dt;updateSwingers();updateHazards(dt);updateTrain(dt,elapsed);updateDesert(dt,elapsed);updateCharacter(dt,elapsed);if(almFx)updateAlm(dt,elapsed);if(waldFx)updateWald(dt,elapsed);if(spukFx)updateSpuk(dt,elapsed);if(schmFx)updateSchmiede(dt,elapsed);if(braeuFx)updateBraeu(dt,elapsed);if(kmFx)updateKirmes(dt,elapsed);updateR60(dt,elapsed);updateChoco(dt,elapsed);updateVoxel(dt,elapsed);updateDomePix(dt,elapsed);updateBayIce(dt,elapsed);updateTsunami(dt,elapsed);updateBlues(dt);updateArcade(dt);setLights(elapsed<2.5?4:0);recordGhost(player);updateGhost();
+ elapsed+=dt;updateSwingers();updateHazards(dt);updateTrain(dt,elapsed);updateDesert(dt,elapsed);updateCharacter(dt,elapsed);if(almFx)updateAlm(dt,elapsed);if(waldFx)updateWald(dt,elapsed);if(spukFx)updateSpuk(dt,elapsed);if(schmFx)updateSchmiede(dt,elapsed);if(braeuFx)updateBraeu(dt,elapsed);if(kmFx)updateKirmes(dt,elapsed);if(buFx)updateBucht(dt,elapsed);updateR60(dt,elapsed);updateChoco(dt,elapsed);updateVoxel(dt,elapsed);updateDomePix(dt,elapsed);updateBayIce(dt,elapsed);updateTsunami(dt,elapsed);updateBlues(dt);updateArcade(dt);setLights(elapsed<2.5?4:0);recordGhost(player);updateGhost();
  if(oh.on)ohTick(dt,player);const ohHop=oh.hop>0;oh.hop=0;if(ohHintOn&&(elapsed>4||!oh.on))ohHint(false);
  const order=ranking(racers),placeOf=r=>order.indexOf(r)+1,driftKey=held('ShiftLeft')||held('ShiftRight')||(oh.on&&(oh.drift||ohHop));
  if(!autopilot&&driftKey&&!prevDrift&&player.air&&player.airT>.06&&!player.trick)startTrick(player);prevDrift=driftKey;
@@ -5723,7 +5765,7 @@ function animateWorld(dt,now){wxTick(dt,now);updateLoisl(dt);updateDizzy(now);up
  if(!dbg.noSpores)updateSpores(dt,now);if(!dbg.noCrowd&&frame%2===0)updateCrowd(now);
  if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0&&state!=='countdown')setText('message','');}
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').className='';}else{const e=mzTakt(mz,dt,mzZu()||coachT>0);if(e==='ende')$('toast').className='';else if(e==='zeigen')mzShow(mz.text,mz.cls);}}
-function updateSwingersMenu(now){updateSwingers(now*.001);updateHazards(.016,now*.001,false);updateTrain(.016,now*.001);updateDesert(.016,now*.001);updateCharacter(.016,now*.001,false);if(almFx)updateAlm(.016,now*.001,false);if(waldFx)updateWald(.016,now*.001,false);if(spukFx)updateSpuk(.016,now*.001,false);if(schmFx)updateSchmiede(.016,now*.001,false);if(braeuFx)updateBraeu(.016,now*.001,false);if(kmFx)updateKirmes(.016,now*.001,false);updateR60(.016,now*.001,false);updateChoco(.016,now*.001,false);updateVoxel(.016,now*.001,false);updateDomePix(.016,now*.001,false);updateBayIce(.016,now*.001,false);}
+function updateSwingersMenu(now){updateSwingers(now*.001);updateHazards(.016,now*.001,false);updateTrain(.016,now*.001);updateDesert(.016,now*.001);updateCharacter(.016,now*.001,false);if(almFx)updateAlm(.016,now*.001,false);if(waldFx)updateWald(.016,now*.001,false);if(spukFx)updateSpuk(.016,now*.001,false);if(schmFx)updateSchmiede(.016,now*.001,false);if(braeuFx)updateBraeu(.016,now*.001,false);if(kmFx)updateKirmes(.016,now*.001,false);if(buFx)updateBucht(.016,now*.001,false);updateR60(.016,now*.001,false);updateChoco(.016,now*.001,false);updateVoxel(.016,now*.001,false);updateDomePix(.016,now*.001,false);updateBayIce(.016,now*.001,false);}
 // ?fps in der Adresse: Bildrate, Modus, Aufloesungsfaktor und Draw-Calls oben links (zum Testen auf dem Handy)
 const fpsEl=new URLSearchParams(location.search).has('fps')?Object.assign(document.body.appendChild(document.createElement('div')),{id:'fpsMeter'}):null;let fpsN=0,fpsT=0;
 function loop(now){requestAnimationFrame(loop);if(dbg.manual)return;padPoll(now);if(net)netTick(now);chatBubbleTick();const dt=Math.min((now-last)/1000||.016,.05);last=now;
@@ -7144,6 +7186,7 @@ if(TEST){window.rallyTest={dbg,start,home,use,pause,say,ceremony,hud,classes:()=
  obsFix:()=>obsFix,
  weg:(u,o=0,v=28)=>{const p=racers[0],c=wegAt(owHg.W,u*owHg.W.L),x=c.x+Math.cos(c.a)*o,z=c.z-Math.sin(c.a)*o;Object.assign(p,{x,z,h:c.a,vx:Math.sin(c.a)*v,vz:Math.cos(c.a)*v,speed:v,air:false,vy:0,boost:0,stun:0});const g=project(x,z,projectGlobal(x,z,0));p.distance=g.d;p.offset=g.off;p.safeD=g.d;p.y=huegelY(x,z);p.lastGround=p.y;syncKart(p,0);syncKartInstances();camH=p.h;updateCamera(1,true);return +p.y.toFixed(1);},
  wegFahrt:()=>{const p=racers[0];let b=0,bd=1e9;owHg.W.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;b=i;}});const q=owHg.W[(b+4)%owHg.W.length],e=angleDiff(Math.atan2(q.x-p.x,q.z-p.z),p.h);keys.add('ArrowUp');keys[e>.05?'add':'delete']('ArrowLeft');keys[e<-.05?'add':'delete']('ArrowRight');return {u:+(b/owHg.W.length).toFixed(3),ab:+bd.toFixed(1),y:+(p.y||0).toFixed(1),h:+huegelY(p.x,p.z).toFixed(1),v:+Math.abs(p.speed).toFixed(1),air:p.air,sp:p.spores,trip:trip&&{n:trip.n,t:+(elapsed-trip.t0).toFixed(1)},cam:camera.position.toArray().map(v=>+v.toFixed(1))};},
+ bucht:()=>buFx&&{b:buFx.b,kr:buFx.kr.map(k=>[Math.round(k.d),+k.x.toFixed(1)]),n:buFx.n,hops:buFx.hops,bau:zones.filter(z=>z.kind).map(z=>[z.kind,Math.round(z.d)])},
  kirmes:()=>kmFx&&{b:kmFx.b,luk:kmFx.luk.map(l=>Math.round(l.d)),mag:kmFx.mag.map(m=>[Math.round(m.d),m.x,m.ph]),n:kmFx.n,treffer:kmFx.tr},
  braeu:()=>braeuFx&&{X:braeuFx.zapf.map(z=>z.x),zapf:braeuFx.zapf.map(z=>[Math.round(z.d),+z.x.toFixed(1)]),tor:braeuFx.tor.map(z=>Math.round(z.d)),b:+braeuFx.b.toFixed(1),mug:braeuFx.mug.length,bau:zones.filter(z=>z.kind).map(z=>[z.kind,Math.round(z.d)])},
  wiese:()=>owHg&&{H:owHg.H.map(h=>[h.x|0,h.z|0,h.r,h.h]),L:owHg.W.L,wege:owHg.wege.length,strasse:Math.min(...owHg.H.map(h=>{const q=sample(projectGlobal(h.x,h.z)).p;return Math.hypot(q.x-h.x,q.z-h.z)-h.r;}))|0,par:owFx.sprints.at(-1)?.par,wagen:owHg.wagen?.l.map(w=>+(((w.s-5.5)/owHg.W.L+1)%1).toFixed(4)),schafe:owHg.schafe?.g.length},

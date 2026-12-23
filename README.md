@@ -2558,3 +2558,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Buden, Festzelte, Kettenkarusselle, Freifallturm, Riesenrad in Fahrtrichtung, Lichterbögen, Zuckerwattebäume und Lauflichter an der Achterbahn (`art/r114/create_kirmes.py`). Pilze, Felsen, Voxel-Krüge, Ölpfütze und die dunklen Kegelberge sind weg, die Fahrbahn ist heller.
 - Neue Mechanik in `kirmes.mjs` (Test `kirmes.test.mjs`): *Hau den Lukas* (steht der Zeiger oben, gibt es einen weiten Sprung mit Turbo, sonst einen Hopser) und *Wechselmagnete* (ziehen im Takt des Walzers zur leuchtenden Spur, alle drei = großer Turbo).
 - Testhaken: `rallyTest.kirmes()`; mit `dbg.weiter` friert `pose` das Rennen nicht mehr ein.
+
+## Runde 115: Schildkröten-Bucht (1.0.17)
+- Karstfelsen und Felsentore im Meer, Korallengrotte zum Durchfahren, Holzsteg, Strandbars, Fackeln, Riesenmuscheln, Segelboote, neue Palmen; Meer mit Tiefenverlauf und Lichtnetzen (`buMeer`). Modelle: `art/r115/create_bucht.py`. Graue Straße, grüne Hügel, Voxelpalmen, Felsbrocken und drei von vier Sandburgen sind weg.
+- Neue Mechanik in `bucht.mjs` (Test `bucht.test.mjs`): *Panzer-Hüpfen* - zweimal vier Riesenschildkröten im Takt des Calypso. Der Sprung reicht genau bis zum nächsten Panzer; alle vier = großer Turbo.
+- Testhaken: `rallyTest.bucht()`.
