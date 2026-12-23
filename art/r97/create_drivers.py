@@ -77,6 +77,15 @@ def torus(m, c, R, r, ro=None, seg=22, s2=7, sc=(1, 1)):
 def box(m, c, s, ro=None, bev=.02):
     x, y, z = (q / 2 for q in s); v = [rot((a * x, b * y, d * z), ro) + Vector(c) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]
     o = clean(mesh(v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m)); b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 2; return o
+def schatten_figur(o, rays=26, reach=.42): # R106: Umgebungsschatten als Vertexfarbe (Halsfalten, unter Hut und Armen); bewegliche Gesichtsteile bleiben hell
+    from mathutils.bvhtree import BVHTree
+    me = o.data; T = BVHTree.FromPolygons([w.co for w in me.vertices], [tuple(q.vertices) for q in me.polygons]); pid = me.attributes['_PID'].data; C = []
+    D = [Vector((math.cos(i * 2.39996) * math.sqrt(1 - ((i + .5) / rays) ** 2), math.sin(i * 2.39996) * math.sqrt(1 - ((i + .5) / rays) ** 2), (i + .5) / rays)) for i in range(rays)]
+    for i, w in enumerate(me.vertices):
+        n = w.normal; t = n.orthogonal().normalized(); u = n.cross(t); q = w.co + n * .014; occ = 0
+        for d in D: h = T.ray_cast(q, t * d.x + u * d.y + n * d.z, reach); occ += (1 - .75 * h[3] / reach) if h[0] is not None else 0
+        f = .35 if 1.5 < pid[i].value < 6.5 else .85; k = max(.42, 1 - f * occ / rays); C += [k ** .8, k, k ** 1.02, 1]   # Rotanteil bleibt waermer: Haut wirkt durchblutet statt grau
+    at = me.color_attributes.new('Schatten', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', C); me.color_attributes.active_color = at; me.color_attributes.render_color_index = me.color_attributes.find('Schatten')
 def save(name, cut=.9):
     bpy.context.view_layer.update(); obs = [o for o in bpy.data.objects if o.type == 'MESH']; dg = bpy.context.evaluated_depsgraph_get()
     for o in obs: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
@@ -87,7 +96,9 @@ def save(name, cut=.9):
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs: o.select_set(True)
     bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = name
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'driver_{name.lower()}.glb'), export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False, export_attributes=True, export_yup=True)
+    ao = name not in ('Penguin',)
+    if ao: schatten_figur(o)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'driver.glb' if name == 'Xaverl' else f'driver_{name.lower()}.glb'), export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False, export_attributes=True, export_yup=True, export_vertex_color='ACTIVE' if ao else 'NONE')
     print(name, len(o.data.polygons), 'Flaechen', len(o.data.materials), 'Materialien')
 def base():
     mat('Skin', (.95, .60, .43), .55); mat('Cheek', (.95, .30, .27), .65); mat('Eye', (.012, .012, .02), .12); mat('White', (.97, .97, .96), .3); mat('Dark', (.10, .035, .03), .5)

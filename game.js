@@ -293,19 +293,20 @@ const MIRROR_LVL=3;let mirrorOn=store.get('mirror',false),raceMirror=false;
 let camView=camViewIndex(store.get('camView',0));const arcade={traps:[],lastD:null};
 // Jede Figur faehrt ihr eigenes Kart: Beschleunigung, Hoechsttempo, Grip, Lenkung und Bauform
 const DRIVERS=[
- {k:'driver',n:'Pilzi',i:'🍄',kart:'Sporenflitzer',acc:1,top:1,grip:1,turn:1,sc:[1,1,1],tip:'ausgewogen'},
- {k:'driver_turtle',n:'Schildi',i:'🐢',kart:'Panzerwagen',acc:.87,top:1.09,grip:1.07,turn:.93,sc:[1.09,.95,1.05],tip:'schnell, traege'},
- {k:'driver_robot',n:'Volt',i:'🤖',kart:'Voltstoss',acc:1.18,top:.95,grip:1.03,turn:1.03,sc:[.97,1.07,.98],tip:'spurtstark'},
- {k:'driver_cat',n:'Mochi',i:'🐱',kart:'Kurvenkatze',acc:1.05,top:.97,grip:1.02,turn:1.15,sc:[.94,.96,.96],tip:'wendig'},
- // R51 Tux, der Linux-Pinguin: rutscht wie auf Eis (weniger Grip), dafuer schnell und driftfreudig
- {k:'driver_penguin',n:'Tux',i:'🐧',kart:'Kernel-Kufe',acc:.95,top:1.05,grip:.95,turn:1.06,sc:[.98,1,1.02],tip:'rutschig, schnell'},
+ // R106: die fuenf Fahrer der ersten Generation als eigene Wiesn-Figuren neu (art/r106/create_drivers2.py)
+ {k:'driver',n:'Xaverl',i:'🍄',kart:'Schwammerl-Schlitten',acc:1,top:1,grip:1,turn:1,sc:[1,1,1],tip:'ausgewogen'},
+ {k:'driver_turtle',n:'Hüttinger',i:'🐢',kart:'Almhüttn-Express',acc:.87,top:1.09,grip:1.07,turn:.93,sc:[1.09,.95,1.05],tip:'schnell, traege'},
+ {k:'driver_robot',n:'Kessel-Kurt',i:'🫖',kart:'Sudhaus-Rakete',acc:1.18,top:.95,grip:1.03,turn:1.03,sc:[.97,1.07,.98],tip:'spurtstark'},
+ {k:'driver_cat',n:'Muckl',i:'🐱',kart:'Kurvenkater',acc:1.05,top:.97,grip:1.02,turn:1.15,sc:[.94,.96,.96],tip:'wendig'},
+ // R51 Pinguin, eigener Entwurf fuer Linux-Freunde: rutscht wie auf Eis (weniger Grip), dafuer schnell und driftfreudig
+ {k:'driver_penguin',n:'Frackl',i:'🐧',kart:'Kernel-Kufe',acc:.95,top:1.05,grip:.95,turn:1.06,sc:[.98,1,1.02],tip:'rutschig, schnell'},
  // R56 Wiesn-Fahrer (art/r56/create_drivers.py): Bursch in Lederhosn, Madl im Dirndl, Lebkuchenherz, dunkler Braumeister
  {k:'driver_sepp',n:'Sepp',i:'🥨',kart:'Wadlbeißer',acc:1.02,top:1.02,grip:1,turn:.98,sc:[1.02,1,1.02],tip:'kräftig'},
  {k:'driver_vroni',n:'Vroni',i:'👗',kart:'Dirndlflitzer',acc:1.08,top:.98,grip:1.02,turn:1.08,sc:[.97,1,.98],tip:'flink'},
  {k:'driver_lebi',n:'Lebi',i:'💝',kart:'Zuckerguss',acc:1.12,top:.96,grip:1.05,turn:1.04,sc:[.95,.98,.96],tip:'süß & spritzig'},
  {k:'driver_finster',n:'Finster',i:'🎩',kart:'Schwarzbier',acc:.9,top:1.08,grip:1.02,turn:.95,sc:[1.05,.97,1.05],tip:'dunkel & schnell'},
  // R60 Ritter in schwerer Ruestung (Nutzerwunsch, eigener Entwurf, prozedural): traege, aber schwer aus der Spur zu bringen
- {k:'driver_knight',n:'Ritter Kunz',i:'🛡',kart:'Rüstungsrenner',acc:.88,top:1.07,grip:1.07,turn:.94,sc:[1.05,1,1.05],tip:'gepanzert & standfest'},
+ {k:'driver_knight',n:'Topfritter Kunz',i:'🍲',kart:'Rüstungsrenner',acc:.88,top:1.07,grip:1.07,turn:.94,sc:[1.05,1,1.05],tip:'gepanzert & standfest'},
  // R98 Weihnachten: Klaus und Renate (art/r97/create_drivers.py), im Advent auch im KI-Feld
  {k:'driver_klaus',n:'Klaus',i:'🎅',kart:'Rutenrenner',acc:.93,top:1.07,grip:1.03,turn:.98,sc:[1.05,1,1.05],tip:'gemütlich & flott'},
  {k:'driver_renate',n:'Renate',i:'🦌',kart:'Sternenspur',acc:1.13,top:.98,grip:1.03,turn:1.07,sc:[.97,1,.98],tip:'sprungstark'},
@@ -461,7 +462,7 @@ function mergeByMaterial(root){root.updateMatrixWorld(true);const groups=new Map
   const key=KEEP_MATS.has(m.name)?'n:'+m.name:m.uuid,e=groups.get(key)||{m,g:[]};e.g.push(g);groups.set(key,e);});
  if(baked.length)groups.set('baked',{m:stdMat({name:'Baked',vertexColors:true,roughness:rough/cnt,metalness:Math.min(.35,metal/cnt)}),g:baked});
  const out=new T.Group();for(const e of groups.values()){const mixed=new Set(e.g.map(g=>!!g.index)).size>1;const gs=e.g.map(g=>{g=mixed&&g.index?g.toNonIndexed():g;if(!g.attributes.normal)g.computeVertexNormals();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(k==='uv'&&e.m.map)&&k!=='aPid'&&!(k==='color'&&e.m.vertexColors))g.deleteAttribute(k);return g;});const geo=mergeGeometries(gs,false);if(geo)out.add(new T.Mesh(geo,e.m));else for(const g of gs)out.add(new T.Mesh(g,e.m));}return out;}
-let loaded=0;const PROTO_FILES=['kart','mushroom','gate','tree','rock','balloon','itembox','banana','shell','ramp','grandstand','spectator','bouncepad','podium','trophy','ghost','gravestone','pumpkin','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','glider','crystal','windring','kartkit','coin','clouds','inkcap','tunnelkit','windsock'];
+let loaded=0;const PROTO_FILES=['kart','mushroom','gate','tree','rock','balloon','itembox','banana','shell','ramp','grandstand','spectator','bouncepad','podium','trophy','ghost','gravestone','pumpkin','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl','driver_knight','kartbodies','glider','crystal','windring','kartkit','coin','clouds','inkcap','tunnelkit','windsock'];
 // Villa und Burg sind gross und stehen nur auf je einer Strecke: erst nach dem Start nachladen
 const LATE_FILES=['leuchtwald','schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','voxdome','loisl','choco','voxel','domecity','bayice','cow','eggs','lab','gothic2','fortress','mansion','castle','schloss','wiesn','gothic','roottree','neongate','magnetarch','coastertruss','ferriswheel','dragon','transform','elements','ow','hazards','landmarks','critters','tower'];
 // Ohne Materialverschmelzung laden: der Drache braucht seine Teile (Glied, Kopf, Kiefer, Schwanz) einzeln
@@ -483,7 +484,7 @@ const PREP={tree:r=>shadeProto(r,'CapPaint',[.55,.62,.55],[1.1,1.1,1.02]),mushro
 // Chrom-Felgen, glaenzende Brillen - und bekommen ein Cartoon-Randlicht in der Himmelsfarbe der Strecke.
 // Nur Karts/Fahrer: die Welt behaelt ihr mattes Bilderbuch-Licht. Staerke je Thema ueber zwei geteilte Uniforms.
 // [Rauheit hoechstens, Metall mindestens, Spiegel-Anteil]
-const KART_LOOK={BodyPaint:[.32,.1,1.1],CapPaint:[.42,0,.85],Rim:[.22,.9,1.3],Gold:[.26,.92,1.25],Brass:[.26,.88,1.2],Glass:[.06,0,1.5],VisorGlass:[.05,0,1.6],Eye:[.16,0,1.1],VoltEye:[.2,0,1],KartLight:[.2,0,1],White:[.45,0,.75],Pink:[.4,0,.8],Dark:[.78,0,.35],Seat:[.58,0,.5],Suit:[.6,0,.55],Scarf:[.68,0,.45],Beak:[.4,0,.7],Feather:[.55,0,.6]};
+const KART_LOOK={BodyPaint:[.3,.18,1.2],CapPaint:[.42,0,.85],Rim:[.22,.9,1.3],Gold:[.26,.92,1.25],Brass:[.26,.88,1.2],Glass:[.06,0,1.5],VisorGlass:[.05,0,1.6],Eye:[.16,0,1.1],VoltEye:[.2,0,1],KartLight:[.2,0,1],White:[.45,0,.75],Pink:[.4,0,.8],Dark:[.78,0,.35],Seat:[.58,0,.5],Suit:[.6,0,.55],Scarf:[.68,0,.45],Beak:[.4,0,.7],Feather:[.55,0,.6]};
 const kartRim={value:new T.Color(0xffffff)},kartRimK={value:.3},kartEnvK={value:1},looked=new WeakSet();let kartEnvTex=null;
 function kartEnv(){if(kartEnvTex)return kartEnvTex;const s=new T.Scene();
  s.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
@@ -497,20 +498,20 @@ function lookMat(m){if(LITE||!m||!m.isMeshStandardMaterial||looked.has(m))return
  if(L){m.roughness=Math.min(m.roughness,L[0]);m.metalness=Math.max(m.metalness,L[1]);m.envMapIntensity=L[2];}else m.envMapIntensity=.6;
  m.envMap=kartEnv();const prev=m.onBeforeCompile,pk=prev===T.Material.prototype.onBeforeCompile?'':String(prev);
  m.onBeforeCompile=(sh,r)=>{if(pk)prev.call(m,sh,r);sh.uniforms.uRim=kartRim;sh.uniforms.uRimK=kartRimK;sh.uniforms.uEnvK=kartEnvK;
+  if(m.name==='BodyPaint'){sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;').replace('#include <color_fragment>','#include <color_fragment>\n{float L=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=max(vec3(0.),mix(vec3(L),diffuseColor.rgb,1.28))*mix(.62,1.04,smoothstep(.25,1.15,vLp.y));vec3 q=floor(vLp*95.);float h=fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);diffuseColor.rgb*=1.+.22*step(.93,h);}');}
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uRim;uniform float uRimK,uEnvK;')
    .replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\nradiance*=uEnvK;clearcoatRadiance*=uEnvK;iblIrradiance*=uEnvK*.3;')
    .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float fr=pow(1.0-saturate(dot(normal,geometryViewDir)),3.0);totalEmissiveRadiance+=uRim*fr*uRimK;}');};
- m.customProgramCacheKey=()=>'kartlook'+pk;m.needsUpdate=true;return m;}
+ m.customProgramCacheKey=()=>'kartlook'+(m.name==='BodyPaint'?'lack':'')+pk;m.needsUpdate=true;return m;}
 function kartLook(root){if(!LITE&&root)root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(lookMat):lookMat(o.material);});return root;}
 // Lack der Karosserie mit Klarlack (MeshPhysical): kraeftiger Glanz ueber der Farbe, auch bei Instanz-Farben
 function clearcoatRoot(root){if(LITE)return root;root.traverse(o=>{if(!o.isMesh||o.material?.name!=='BodyPaint'||o.material.isMeshPhysicalMaterial)return;const s=o.material,p=new T.MeshPhysicalMaterial();T.MeshStandardMaterial.prototype.copy.call(p,s);p.defines={STANDARD:'',PHYSICAL:''};p.clearcoat=1;p.clearcoatRoughness=.12;o.material=p;});return root;}
-for(const k of ['kartbodies','kart','kartkit','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl'])PREP[k]=r=>prepDriver(kartLook(k==='kart'||k==='kartkit'||k==='kartbodies'?clearcoatRoot(r):r),k);
-// R54 Pilzi in Tracht: gruene Weste und rotes Halstuch statt blau-gelb (eigenstaendiger Look). Vor dem
-// Verschmelzen umfaerben - danach stecken die Farben in den Vertexfarben.
-const PRE_MERGE={driver:r=>{applyTint(r,'Suit',0x3f7a44);applyTint(r,'Scarf',0xd0342c);tagDriver(r);}};
+for(const k of ['kartbodies','kart','kartkit','kartwheel','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl','driver_knight'])PREP[k]=r=>prepDriver(kartLook(k==='kart'||k==='kartkit'||k==='kartbodies'?clearcoatRoot(r):r),k);
+const PRE_MERGE={};
 // ---------- R97 Mimik und Gestik: jeder Punkt einer Fahrerfigur traegt sein Koerperteil (aPid), der Vertex-Shader dreht Kopf, Arme,
 // Brauen, Mund und Augen. So bewegen sich auch die instanzierten KI-Fahrer einzeln, ohne Knochen. Logik: mimik.mjs
-const DRIVER_KEYS=['driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl'];
+const DRIVER_KEYS=['driver_knight','driver','driver_turtle','driver_robot','driver_cat','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','driver_klaus','driver_renate','driver_liesl','driver_wolperl'];
 for(const k of DRIVER_KEYS)PRE_MERGE[k]??=r=>tagDriver(r);
 function tagDriver(root){root.updateMatrixWorld(true);const c=new T.Vector3();root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry=o.geometry.clone(),own=g.attributes._pid;
   if(own){const a=new Float32Array(own.count);for(let i=0;i<a.length;i++)a[i]=own.getX(i);g.setAttribute('aPid',new T.BufferAttribute(a,1));g.deleteAttribute('_pid');return;}
@@ -518,7 +519,7 @@ function tagDriver(root){root.updateMatrixWorld(true);const c=new T.Vector3();ro
   const id=/Shoulder|Upper|Elbow|Lower|Cuff|Glove|Flipper/.test(n)?(R?8:7):/Brow/.test(n)?(R?3:2):/Mouth|Tongue/.test(n)?4:/Eye|Pupil/.test(n)?(R?6:5):/Scarf|Shell|Plate|Pad|Neck/.test(n)?0:c.y>.52?1:0;
   g.setAttribute('aPid',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(id),1));});}
 // Drehpunkte je Figur: Hals, Schultern; Lebi ist ganz Kopf (Arme drehen mit, Kopfdrehung gedaempft)
-const POSE_RIG={driver:{n:.46,s:[.3,.35,.07]},driver_turtle:{n:.42,s:[.36,.35,.02]},driver_robot:{n:.5,s:[.36,.4,0]},driver_cat:{n:.44,s:[.35,.36,0]},driver_penguin:{n:.8,s:[.38,.64,0]},
+const POSE_RIG={driver:{n:.82,s:[.31,.7,0]},driver_turtle:{n:.82,s:[.3,.66,0]},driver_robot:{n:.86,s:[.42,.62,0]},driver_cat:{n:.83,s:[.29,.67,0]},driver_knight:{n:.82,s:[.36,.66,0]},driver_penguin:{n:.8,s:[.38,.64,0]},
  driver_sepp:{n:.84,s:[.31,.72,0]},driver_vroni:{n:.82,s:[.4,.68,.04]},driver_lebi:{n:.42,s:[.6,.92,0],yaw:.55,all:1},driver_finster:{n:.86,s:[.31,.72,0]},driver_klaus:{n:.84,s:[.33,.7,0]},driver_renate:{n:.84,s:[.3,.68,0]},driver_liesl:{n:.84,s:[.33,.68,0]},driver_wolperl:{n:.82,s:[.29,.62,0]}};
 const poseU=()=>({uMa:{value:new T.Vector4(0,0,0,1)},uMb:{value:new T.Vector4()},uMc:{value:new T.Vector4(0,0,1,0)},uMd:{value:new T.Vector4(1,1,1,0)}}),POSE_U0=poseU();
 const setPoseU=(u,q)=>{u.uMa.value.fromArray(q,0);u.uMb.value.fromArray(q,4);u.uMc.value.fromArray(q,8);u.uMd.value.fromArray(q,12);};
@@ -577,7 +578,7 @@ function createPrototypeRecovery(names,prototypes,onRecovered){
    handled=true;onRecovered();return true;}};
 }
 // Leicht-Modus: Low-Poly-Fassungen aus art/r44/make_lod.py (Blender Decimate, gleiche Objekt- und Materialnamen)
-const LO_FILES=new Set(['leuchtwald','schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
+const LO_FILES=new Set(['driver_knight','leuchtwald','schlossaussen','rocker','gemuese','goldstadt','almdorf','schlosshalle','driver_klaus','driver_renate','driver_liesl','driver_wolperl','kartbodies','driver_penguin','driver_sepp','driver_vroni','driver_lebi','driver_finster','balloon', 'castle', 'rock', 'coastertruss', 'coin', 'dragon', 'driver', 'driver_cat', 'driver_robot', 'driver_turtle', 'elements', 'ferriswheel', 'gate', 'ghost', 'glider', 'grandstand', 'gravestone', 'itembox', 'kart', 'kartkit', 'kartwheel', 'mansion', 'mushroom', 'pumpkin', 'roottree', 'spectator', 'tree', 'clouds']);
 function loadProto(name){return new Promise(resolve=>{
  const tryLoad=attempt=>{new GLTFLoader().load(`assets/${LITE&&LO_FILES.has(name)?'lo/':''}${name}.glb`,g=>{PRE_MERGE[name]?.(g.scene);let root=NO_MERGE.has(name)?g.scene:mergeByMaterial(g.scene);if(PREP[name])root=PREP[name](root);const merged=liteRoot(root);markShared(merged);P[name]=merged;progress();resolve();},undefined,
   ()=>{if(attempt<2){setTimeout(()=>tryLoad(attempt+1),1200);}else{P[name]=null;progress();resolve();}});};

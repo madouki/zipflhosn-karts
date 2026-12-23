@@ -17,7 +17,7 @@ body.racing .shade,body.cer .shade{background:linear-gradient(0deg,#092c3340,tra
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 55%,rgba(9,40,40,.30) 100%)}
 
 /* Ladebildschirm mit Unreal-Key-Art */
-#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;padding:0 20px 12vh;background:#163d38 url(assets/keyart.jpg?v=104) center/cover no-repeat;transition:opacity .5s}
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;padding:0 20px 12vh;background:#163d38 url(assets/keyart.jpg?v=106) center/cover no-repeat;transition:opacity .5s}
 #loader.done{opacity:0;pointer-events:none}
 .loader-card{display:flex;flex-direction:column;align-items:center;gap:10px;background:#163d38d0;border:1px solid #fff3;border-radius:22px;padding:22px 34px;backdrop-filter:blur(6px);min-width:min(420px,90vw)}
 .loader-card b{font-size:28px;letter-spacing:2px}.loader-card small{font-size:15px;color:#d7e6d6}
@@ -1386,8 +1386,8 @@ body.battle .position,body.battle #owPanel,body.battle #rivalTag{display:none!im
 body #menu #drivers{flex-wrap:wrap;max-width:260px}
 /* ===== R56 Ladebildschirm: neues Titelbild (Blender, art/r56/create_keyart.py), helle Karte mit weiss-blauen Rauten,
    Rauten-Fortschrittsbalken; hochkant eigenes Bild ===== */
-body #loader{background:#14264a url(assets/keyart.jpg?v=104) center/cover no-repeat;padding-bottom:9vh}
-@media (orientation:portrait){body #loader{background-image:url(assets/keyart_portrait.jpg?v=104)}}
+body #loader{background:#14264a url(assets/keyart.jpg?v=106) center/cover no-repeat;padding-bottom:9vh}
+@media (orientation:portrait){body #loader{background-image:url(assets/keyart_portrait.jpg?v=106)}}
 body #loader:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#14264a00 55%,#14264acc);pointer-events:none}
 body .loader-card{position:relative;z-index:1;overflow:hidden;background:linear-gradient(180deg,#fffffff0,#e9f1ffe8);color:var(--wk-ink);border:3px solid #fff;border-radius:24px;
  box-shadow:0 0 0 3px var(--wk-ink),0 9px 0 3px var(--wk-ink),0 30px 60px -20px #000c;padding:26px 30px 20px;backdrop-filter:none}

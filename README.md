@@ -2504,3 +2504,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 
 - Startaufstellung in vier Einstellungen (Kran, Fahrt am Feld entlang, Nahaufnahme, Schwenk), Zieleinfahrt mit Zeitlupe und ausrollendem Feld; Schnittplan in `kamera.mjs`. Jede Taste überspringt, bei Wiederholung derselben Strecke läuft nur die Kurzfassung.
 - Karosserien mit eingebackener Schattierung, neue Felgen, neues Kart „Haferlschuh“ statt „Klassik“ (`art/r97/create_karts.py`). `lenkprobe()` bricht den Bau ab, wenn das Lenkrad die Scheibe berührt.
+
+## Runde 106: Fahrer und Lack
+
+- Fünf Fahrer der ersten Generation durch eigene Wiesn-Figuren ersetzt (`art/r106/create_drivers2.py`): Xaverl (Steinpilz-Bub), Hüttinger (Schildkröte mit Almhütten-Panzer), Kessel-Kurt (Braukessel-Roboter), Muckl (Hüttenkater), Topfritter Kunz. Volle Mimik und Gestik.
+- Eingebackene Schattierung für alle Fahrer außer dem Pinguin (jetzt „Frackl“), satterer Metalliclack mit dunklem Verlauf nach unten.
