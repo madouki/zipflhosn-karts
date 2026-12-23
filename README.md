@@ -2553,3 +2553,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Wiesn-Taler als HD-Modell (`art/r113/create_taler.py`) statt aus Klötzchen.
 - Rückspiegel im Modus AUTO nur noch auf starker Hardware (`mirSchwach`); sonst bleibt nur das Warnschild. Taste V / Pause: IMMER schaltet ihn ein.
 - Zapfstrahl und Prost-Tor laufen jetzt an der echten Musikposition der Polka.
+
+## Runde 114: Magnet-Kirmes wird ein echter Rummelplatz (1.0.16)
+- Buden, Festzelte, Kettenkarusselle, Freifallturm, Riesenrad in Fahrtrichtung, Lichterbögen, Zuckerwattebäume und Lauflichter an der Achterbahn (`art/r114/create_kirmes.py`). Pilze, Felsen, Voxel-Krüge, Ölpfütze und die dunklen Kegelberge sind weg, die Fahrbahn ist heller.
+- Neue Mechanik in `kirmes.mjs` (Test `kirmes.test.mjs`): *Hau den Lukas* (steht der Zeiger oben, gibt es einen weiten Sprung mit Turbo, sonst einen Hopser) und *Wechselmagnete* (ziehen im Takt des Walzers zur leuchtenden Spur, alle drei = großer Turbo).
+- Testhaken: `rallyTest.kirmes()`; mit `dbg.weiter` friert `pose` das Rennen nicht mehr ein.
