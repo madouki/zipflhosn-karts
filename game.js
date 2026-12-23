@@ -867,7 +867,7 @@ function kart(color,goldLook=false,dtype=0,style){let g;if(P.kart){g=new T.Group
  if(!UG_MAT){UG_MAT=new T.MeshBasicMaterial({map:canvasTex(64,64,(q)=>{const r0=q.createRadialGradient(32,32,4,32,32,30);r0.addColorStop(0,'rgba(255,255,255,.95)');r0.addColorStop(.45,'rgba(140,245,255,.5)');r0.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=r0;q.fillRect(0,0,64,64);}),color:0x9feaff,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false});}
  const ug=new T.Mesh(UG_GEO||(UG_GEO=new T.PlaneGeometry(3.1,4.2).rotateX(-Math.PI/2)),UG_MAT);
  ug.position.y=.14;ug.visible=false;g.add(ug);
- g.userData={...g.userData,shield,flames,brakes,underglow:ug};fitKart(g.userData,style);attachGlider(g,color);attachTransform(g,color);return g;}
+ g.userData={tall:dtype===11,...g.userData,shield,flames,brakes,underglow:ug};fitKart(g.userData,style);attachGlider(g,color);attachTransform(g,color);return g;}
 // ---------------------------------------------------------------- R60 Ritter Kunz und der Drachen-Dino (prozedural)
 // Nutzerwunsch: ein Ritter in schwerer Ruestung als Fahrer (Topfhelm mit Sehschlitz, Schulterplatten, Waffenrock, Umhang,
 // Schwert auf dem Ruecken - eigener Entwurf) und als Gefaehrt eine Kreuzung aus Reit-Dino und Drache: runder Dino mit
@@ -5316,7 +5316,7 @@ let garageKey='',garageScene=null,garageCam=null;
 function garageSetup(){if(garageScene)return;garageScene=new T.Scene();garageScene.add(new T.HemisphereLight(0xffffff,0x5a6472,2.2));const dl=new T.DirectionalLight(0xfff2dc,2.6);dl.position.set(3,5,4);garageScene.add(dl);const d2=new T.DirectionalLight(0x9fc7ff,1.1);d2.position.set(-3,2,-3);garageScene.add(d2);
  garageCam=new T.PerspectiveCamera(29,640/520,.1,60);garageCam.position.set(3.9,3.5,6.1);garageCam.lookAt(0,1.5,0);}
 function garageKart(){garageSetup();let k;try{k=kart(KART_COLORS[colorIndex].c,!!KART_COLORS[colorIndex].gold,driverIndex,kartStyle);}catch(e){return null;}k.rotation.y=.45;const tid=myTopper();if(tid){const top=voxObj('top_'+tid);top.position.set(-.15,3.05,-.32);top.rotation.y=.15;k.add(top);}return k;}
-function garageShot(k,pose,W,H,cam=garageCam){if(k.userData.parts?.pose)setPoseU(k.userData.parts.pose,pose);garageScene.add(k);
+function garageShot(k,pose,W,H,cam=garageCam){const zm=k.userData.tall?.84:1;if(cam.zoom!==zm){cam.zoom=zm;cam.updateProjectionMatrix();}if(k.userData.parts?.pose)setPoseU(k.userData.parts.pose,pose);garageScene.add(k);
  const rt=new T.WebGLRenderTarget(W,H,{samples:4});rt.texture.colorSpace=T.SRGBColorSpace;const buf=new Uint8Array(W*H*4),oc=new T.Color();renderer.getClearColor(oc);const oa=renderer.getClearAlpha();
  renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.clear();renderer.render(garageScene,cam);renderer.readRenderTargetPixels(rt,0,0,W,H,buf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);rt.dispose();garageScene.remove(k);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d'),img=q.createImageData(W,H);for(let y=0;y<H;y++)img.data.set(buf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);q.putImageData(img,0,0);return cv;}
