@@ -2579,3 +2579,12 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Weißer Marmor, blaue Dächer, Gold: großer Dom, Glockentürme, Kapellen, schwebende Inseln über dem Wolkenmeer, Kandelaber, Blütenbäume (`art/r118/create_dom.py`). Beige Häuserreihen, Rotunden, Pixel-Deko und Steinbögen sind weg.
 - Neue Mechanik in `glocken.mjs` (Test `glocken.test.mjs`): *Glockensprung* - der Blasebalg wirft das Kart hoch, dort pendelt eine Glocke im Takt. Treffer = Ton und Turbo, alle drei Glocken = Dreiklang mit großem Turbo.
 - Testhaken: `rallyTest.dom()`.
+
+## Runde 119: Haupttribüne und Domgarten (1.0.21)
+- Neue Tribüne (`art/r119/create_tribuene.py`): bis zu fünf Segmente mit acht Reihen, gestreiftes Dach, Mittelbau mit Uhr und Brezn, Ecktürme; drei Fan-Figuren mit La Ola. `standPlan` belegt den Platz vor der Deko und lässt Segmente weg, die der Bahn zu nahe kämen.
+- Riesendom: Kirchenschiff mit Portal, Fensterrose, Strebewerk und Kuppel um den Tunnel, Marmorplatten mit Goldfugen auf der Straße, Rosenbeete, Brunnen, Säulengänge. Die Handy-Fassung (`assets/lo`) kommt ohne Fasen aus und ist deutlich leichter.
+
+## Runde 120: Effekte in voll statt 8-Bit (1.0.21)
+- Publikum mit Ton: Raunen aus Richtung der Tribüne, Jubel über der Ziellinie, Aufschrei beim Überholen, „Ohhh" bei Treffern; letzte Runde und Zieleinlauf lauter (`crowdTick`).
+- Boost, Raketenstart, Mini-Turbos, Treffer, Rempler, Landung, Dreher, Platscher, Item, Ring, Trick, Runde, Ampel und mehr neu gebaut aus Orchesterinstrumenten und Geräuschschichten (`art/r120/make_sfx.py`).
+- Testhaken: `rallyTest.crowd()`.
