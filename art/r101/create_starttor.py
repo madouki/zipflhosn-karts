@@ -47,6 +47,11 @@ lathe('HolzD', [(0, 0), (1.5, 0), (1.3, .35), (.7, .55), (.55, .9), (0, .9)], (0
 [box('Weiss', (x * .9, Y + 1.25 + y, z * .36), (.15, .15, .08), (x, y, x * 2), .01) for x, y in ((-1.4, 1.65), (1.35, 1.8), (-.9, -.05), (1.0, .05), (0, .16), (-1.6, .9), (1.6, .95), (.55, 1.78), (-.5, 1.72)) for z in (-1, 1)]
 for s in (-1, 1): tube('HolzH', [(s * .9, Y + .55, .0), (s * 2.6, Y + 1.15, 0), (s * 4.3, Y + 1.35, 0), (s * 5.6, Y + 1.1, 0), (s * 6.4, Y + 1.65, 0)], [.07, .12, .19, .30, .48], 14, 7); [torus('Gold', (s * a, Y + b, 0), r, .035, (0, 0, math.pi / 2 + s * .2), 14, 5) for a, b, r in ((2.6, 1.15, .14), (4.3, 1.35, .21))]; lathe('Gold', [(.50, 0), (.56, .05), (.50, .1)], (s * 6.42, Y + 1.66, 0), 18, ro=(0, 0, -s * .85)); flower('Rot', (s * 3.4, Y + 1.25, .32), .30, 1); flower('Rot', (s * 3.4, Y + 1.25, -.32), .30, -1); [ball('Laub', (s * (3.4 + q * .4), Y + 1.22, z * .22), (.34, .18, .16), 7, 5) for q in (-1, 1) for z in (-1, 1)]
 finish('Gate')
-# Ampel-Laterne: Holzring mit Haube, das Glas setzt das Spiel ein
-torus('Gold', (0, 0, -.28), .66, .10, (math.pi / 2, 0, 0), 24, 7); lathe('HolzD', [(0, -.30), (.62, -.30), (.70, -.2), (.70, .26), (.60, .30), (.60, .12), (0, .12)], (0, 0, 0), 22, ro=(-math.pi / 2, 0, 0)); tube('Eisen' if 'Eisen' in S else 'HolzD', [(0, .68, 0), (0, 1.15, 0)], .05, 6, 1); v = [(math.cos(a) * .82, math.sin(a) * .82) for a in [.25 + i * (math.pi - .5) / 8 for i in range(9)]]; mesh([(x, y, z) for z in (-.75, .1) for x, y in v], [(i, i + 1, i + 10, i + 9) for i in range(8)], 'CapPaint', True)
-finish('Ampel'); export('gate.glb')
+# Ampel: haengender Masskrug (Glas setzt das Spiel als eigenes Material, das Bier fuellt sich im Countdown) mit Holzdach und Goldreifen
+mat('Glas', (.80, .92, 1), .06); mat('Schaum', (1, .98, .92), .6)
+lathe('Glas', [(.50, -.62), (.56, -.60), (.58, .52), (.52, .54)], (0, 0, 0), 24); [torus('Gold', (0, y, 0), .575, .045, None, 28, 6) for y in (-.60, .50)]; [tube('Glas', [(math.cos(a) * .58, -.5, math.sin(a) * .58), (math.cos(a) * .59, .42, math.sin(a) * .59)], .035, 5, 1) for a in [i * math.tau / 10 for i in range(10)]]
+tube('Glas', [(.55, .32, 0), (.92, .30, 0), (1.0, -.02, 0), (.90, -.36, 0), (.55, -.38, 0)], .085, 10, 6); lathe('Gold', [(0, -.70), (.44, -.70), (.54, -.62), (0, -.62)], (0, 0, 0), 24)
+for s in (-1, 1): tube('HolzD', [(s * .66, .55, 0), (s * .66, .98, 0)], .035, 5, 1)
+lathe('CapPaint', [(.98, 0), (.90, .10), (.45, .42), (.12, .72), (0, .78)], (0, .92, 0), 22); torus('Gold', (0, .93, 0), .96, .045, None, 26, 6); ball('Gold', (0, 1.72, 0), .10, 9, 6)
+finish('Ampel')
+[ball('Schaum', (math.cos(a) * r, .05 + (r < .2) * .10, math.sin(a) * r), .22 + (i % 3) * .03, 9, 6) for i, (a, r) in enumerate([(k * .785, .34) for k in range(8)] + [(k * 2.1, .13) for k in range(3)])]; [ball('Schaum', (x, -.13, z), (.09, .17, .07), 8, 6) for x, z in ((.30, -.46), (-.22, -.50), (-.45, .28), (.12, .54))]; finish('AmpelSchaum'); export('gate.glb')

@@ -6,6 +6,15 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 103: Startampel, Rückspiegel, HUD und Handy-Steuerung
+
+- **Startampel** aus drei Maßkrügen am Festportal: füllen sich im Countdown mit Bier, bei LOS leuchten sie grün und schäumen über (`lightTick`). Der Loisl kommt nur noch bei Rettung und Falschfahrt.
+- **Rückspiegel** neu: echtes, seitenverkehrtes Spiegelbild im Holz-Gold-Rahmen, zeigt Item und Abstand der Gefahr, Warnton wird schneller. AUTO / IMMER / AUS über Taste V oder Pause (`renderMirror`, jedes zweite Bild in eine kleine Textur).
+- **HUD** im Festschild-Look: Platzschild mit Aufstiegs-Animation, Rundenbalken, Taler-Anzeige, Drift-Balken nur beim Driften (`hudR103`).
+- **Handy**: stufenloses Lenkfeld mit wanderndem Nullpunkt (`tst`), Ladering um den Drift-Knopf, Symbole statt Text, Vibration (abschaltbar), kein Gas-Knopf bei Auto-Gas.
+- **Holzlooping** klappert: Bretterschläge im Takt des Tempos (`plank`).
+- QA: 258 Tests; Spiegel, Lenkfeld und Ampel im Browser geprüft (Desktop, Handy quer). Nicht geprüft: echtes Handy, Vibration, Klang nur gerechnet, nicht gehört.
+
 ## Runde 101: Goldrausch-Canyon, Haferl-Rocker und mehr Leben auf dem Almdorf-Galopp
 
 - **Strecke „Goldrausch-Canyon"** (vorher Sonnen-Canyon), komplett eigener Entwurf: Tafelberg-Panorama (`mesaHeight` in `alm.mjs`, Tests), Goldgräberstadt, Goldmühle zum Durchfahren, Goldloren im Stollen (Rammen gibt 3 Taler), Geysire als Sprunghilfe, Fässer. Die Zeitsprung-Nummer mit Uhrturm und die Punktpilze sind raus. Modelle: `art/r101/create_goldstadt.py`.
