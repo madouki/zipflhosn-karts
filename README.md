@@ -6,6 +6,16 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 99: Ausgeglichen, flüssig, eine Insel mit Landschaften
+
+- **Kein Hängenbleiben mehr** (Nutzerhinweis): Kollider von Schloss, Baum und Toren waren unendlich hoch und standen unsichtbar auf Brücken, die darüber führen. `clearRoadObstacles` kappt oder entfernt nach jedem Streckenbau alles, was in eine Fahrbahn ragt. Leichtes Anrempeln ohne Sporen löst keinen Dreher mehr aus, an Planken und Hindernissen gleitet das Kart entlang.
+- **Auto-Gas** ist am Handy und Tablet voreingestellt (abschaltbar in Optionen und Pause).
+- **Strecken entschlackt**: höchstens ein großer Höhepunkt je Strecke statt Looping, Wandfahrt und Spirale zugleich, keine Scherz-Figuren und Röhren mehr, weniger Hindernisse, Deko-Listen halbiert. Alle Bestzeiten beginnen neu (`TRACK_VER`), Medaillenzeiten angepasst.
+- **Wiese und Straßenrand**: Farbflecken und Mähstreifen im Bodenshader, dichteres Gras, Blumeninseln (`buildFlowers`).
+- **Wiesnland**: Rund um jedes Tor eine eigene Landschaft (`owBiomes`), fünf Querfeldein-Sprints auf Zeit mit Sternen, und zwischen zwei Cup-Rennen die **Anreise**: das letzte Stück bis zum nächsten Tor selbst fahren, Münzen bringen Startguthaben (`trip.mjs`, Tests; überspringbar, im Pausenmenü abschaltbar).
+- **Item-Bilder** als eigene gezeichnete Symbolreihe (`itemart.mjs`, Test), dazu die Wiesn-Kiste mit Rauten und Herz als Item-Box.
+- **Liesl** (Almkuh) und **Wolperl** (Wolpertinger) als Fahrer 13 und 14.
+
 ## Runde 98: Weihnachten
 
 - **Klaus und Renate**: Weihnachtsmann und Rentier (Lichterkette im Geweih) als Fahrer 11 und 12, mit voller Mimik und Gestik (`art/r97/create_drivers.py`).

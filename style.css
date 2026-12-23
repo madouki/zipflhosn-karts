@@ -2051,8 +2051,8 @@ html body #menu #tracks.many .track b{font-size:17px}
 .m-world{background:linear-gradient(180deg,#59d36a,#1f9a4b);color:#fff}.m-world b{text-shadow:0 2px 0 #0d5a2a}
 @media (max-width:700px) and (orientation:portrait){.m-tile{flex-direction:column;gap:3px;height:74px}.m-tile b{font-size:12px;text-align:center}.m-tile b small{font-size:9.5px;margin-top:2px}}
 
-/* ===== R98: Weihnachten (body.xmas) - Lichterkette und Schnee im Menue; sechs Fahrer je Reihe ===== */
-html body #menu #drivers{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+/* ===== R98: Weihnachten (body.xmas) - Lichterkette und Schnee im Menue; sieben Fahrer je Reihe ===== */
+html body #menu #drivers{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
 #xmasFx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 #xmasFx b{position:absolute;top:-14px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px #fffc;animation:xmFall var(--t) linear var(--d) infinite}
 @keyframes xmFall{to{transform:translate(var(--x),105vh)}}
@@ -2063,3 +2063,16 @@ html body #menu #drivers{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @keyframes xmGlow{50%{opacity:.45}}
 @media(max-width:700px){#xmasFx .xl i:nth-child(n+15),#xmasFx b:nth-of-type(n+20){display:none}}
 @media(prefers-reduced-motion:reduce){#xmasFx b,#xmasFx .xl i{animation:none}#xmasFx b{top:calc(var(--s)*9)}}
+
+/* ===== R99: Anreise - kleiner Knopf unten rechts statt grossem Portal-Knopf ===== */
+#owPortal.skip{left:auto;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));transform:skewX(-8deg);padding:9px 16px;background:linear-gradient(180deg,#3d66b5,#1d3f86)}
+#owPortal.skip b{font-size:16px}
+@media(pointer:coarse){#owPortal.skip{right:auto;left:50%;bottom:auto;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%) skewX(-8deg);padding:7px 14px}#owPortal.skip span{display:none}}
+
+/* ===== R99: Item-Feld - heller Emaille-Teller in Item-Farbe, grosse gezeichnete Symbole ===== */
+body #item{background:radial-gradient(circle at 50% 34%,#ffffff 0 8%,color-mix(in srgb,var(--it) 34%,#fff) 34%,color-mix(in srgb,var(--it) 78%,#20407a) 100%)!important}
+body #item:not(.ready):not(.spin){background:linear-gradient(180deg,#24427ccc,#10234dcc)!important}
+body #item #itemIcon svg,body #titem #titemIcon svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 2px #0005)}
+body #item:not(.ready):not(.spin) #itemIcon{opacity:.8;filter:none}
+body.hudmin #item #itemIcon{width:68px;height:68px}
+body #item .cnt,body #titem .cnt{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#e0242e;color:#fff;border:2.5px solid #fff;font:900 13px/17px var(--wk-font);text-align:center;box-shadow:0 2px 4px #0006}
