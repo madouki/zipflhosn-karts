@@ -2140,3 +2140,14 @@ body.mir #wxStrip{opacity:0!important}
 #mirror .mr-warn b{font:inherit;color:#fff;-webkit-text-stroke:0}
 @media (pointer:coarse){#mirror .mr-warn{left:auto;right:-8px;top:50%;transform:translate(100%,-50%)}}
 @media (pointer:coarse) and (orientation:portrait){#mirror .mr-warn{left:50%;right:auto;top:calc(100% + 3px);transform:translateX(-50%)}}
+/* R105: Kamerafahrten - Kinobalken, Anzeigen weg, Tafel kommt erst nach der Zieleinfahrt */
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#0b0f1c;z-index:6;pointer-events:none;transition:height .45s cubic-bezier(.3,.8,.3,1)}
+body::before{top:0}body::after{bottom:0}
+body.introcam::before,body.introcam::after,body.zielcam::before,body.zielcam::after{height:7vh}
+body.zielcam #result{opacity:0;pointer-events:none;transform:translateY(26px)}
+body #result{transition:opacity .38s ease-out,transform .45s cubic-bezier(.2,1.2,.4,1)}
+body.zielcam #hud,body.zielcam #touch,body.zielcam #pause{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){body::before,body::after,body #result{transition:none}}
+body.introcam #hud,body.introcam #touch,body.introcam #coach,body.zielcam #coach,body.zielcam #mirFrame,body.zielcam #mapWrap{opacity:0!important;pointer-events:none}
+body.zielcam #toast{bottom:calc(9vh + env(safe-area-inset-bottom,0px))!important;top:auto!important}
+body:has(#result:not([hidden])) #coach,body.introcam #pause{opacity:0!important;pointer-events:none}

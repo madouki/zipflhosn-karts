@@ -2499,3 +2499,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Strecke 3 (Neon-Pilzwald) neu gestaltet: Riesenpilze, Pilzhäuser, Knorrenbäume, Wurzelbögen, Blütenlaternen und die Grillenkapelle (`art/r104/create_leuchtwald.py` -> `assets/leuchtwald.glb`). Alles Leuchtende pulsiert im Takt.
 - Taktplatten (`wald.mjs`): Wer dem hellen Pfad folgt, bekommt je Platte einen Ton und Schub, ab 70 % einen Turbo. Jede Runde ein anderer Pfad. Ersetzt die Taktschranken.
 - Neues Titelbild direkt aus dem Spiel (`art/r104/titelbild_aufnahme.py`), eigenes Vorschaubild `assets/social.jpg`.
+
+## Runde 105: Kamerafahrten und Karts
+
+- Startaufstellung in vier Einstellungen (Kran, Fahrt am Feld entlang, Nahaufnahme, Schwenk), Zieleinfahrt mit Zeitlupe und ausrollendem Feld; Schnittplan in `kamera.mjs`. Jede Taste überspringt, bei Wiederholung derselben Strecke läuft nur die Kurzfassung.
+- Karosserien mit eingebackener Schattierung, neue Felgen, neues Kart „Haferlschuh“ statt „Klassik“ (`art/r97/create_karts.py`). `lenkprobe()` bricht den Bau ab, wenn das Lenkrad die Scheibe berührt.

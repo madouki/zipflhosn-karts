@@ -29,11 +29,12 @@ class Hull:
 def cockpit(h, zc, hx, hz, rim='Seat', depth=.4):
     P = [(math.cos(a) * hx, h.top(math.cos(a) * hx, zc + math.sin(a) * hz) + .02, zc + math.sin(a) * hz) for a in [2 * math.pi * k / 28 for k in range(29)]]
     tube(rim, P, .075, 8, 1, False); y = min(p[1] for p in P); lathe('Dark', [(.99, y + .06), (.95, y - .1), (.8, y - depth), (.0, y - depth)], (0, 0, zc), 28, (hx, hz), None)
-def controls(seat=True, back=.62):
+def controls(seat=True, back=.62, fuss=None): # fuss = Austritt der Lenksaeule (Oberkante Armaturenbrett, hinter der Scheibe)
+    fuss = fuss or (0, globals()['h'].top(0, .58) - .02 if 'h' in globals() and globals()['h'] else 1.1, .58)
     if seat:
         box('Seat', (0, .8, -.4), (.74, .16, .7), None, .06); o = box('Seat', (0, 1.13, -.83), (.7, back, .13), (-.18, 0, 0), .06)
         for k in range(3): tube('Dark', [(-.3 + k * .3, .9, -.765), (-.3 + k * .3, 1.38, -.84)], .012, 5, 1)
-    tube('Dark', [(0, .95, .85), (0, 1.33, .36)], .035, 8, 1); torus('Dark', (0, 1.36, .32), .2, .034, (1.05, 0, 0), 26, 8); ball('Gold', (0, 1.365, .325), .055, 12, 8)
+    tube('Dark', [fuss, (0, 1.33, .36)], .035, 8, 1); torus('Dark', (0, 1.36, .32), .2, .034, (1.05, 0, 0), 26, 8); ball('Gold', (0, 1.365, .325), .055, 12, 8)
     for a in (0, 2.1, 4.2): tube('Rim', [(0, 1.36, .32), rot((math.cos(a) * .19, 0, math.sin(a) * .19), (1.05, 0, 0)) + Vector((0, 1.36, .32))], .016, 5, 1)
 def fender(m, x, z, R, w, a0, a1, crown=.05, trim=None):
     """Kotfluegel: gewoelbte Schale um das Rad, zu den Enden schmaler."""
@@ -75,8 +76,32 @@ def finish(name):
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs: o.select_set(True)
     bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = name; OBJ[name] = o; print(name, len(o.data.polygons), 'Flaechen')
+def schatten(rays=30, reach=.75, wheels=True):
+    """R105: Umgebungsschatten als Vertexfarbe einbacken (Fugen, Radkaesten, Unterseite) - kostet im Spiel nichts."""
+    from mathutils.bvhtree import BVHTree
+    D = [Vector((math.cos(i * 2.39996) * math.sqrt(1 - ((i + .5) / rays) ** 2), math.sin(i * 2.39996) * math.sqrt(1 - ((i + .5) / rays) ** 2), (i + .5) / rays)) for i in range(rays)]
+    for name, o in OBJ.items():
+        me = o.data; v = [w.co.copy() for w in me.vertices]; f = [tuple(q.vertices) for q in me.polygons]
+        if wheels and 'Schlitten' not in name: # Raeder als grobe Scheiben mitrechnen
+            for x, y, z in ((-1, .42, 1), (1, .42, 1), (-1.05, .48, -.9), (1.05, .48, -.9)):
+                b = len(v); v += [G((x + d, y + math.cos(a) * .4, z + math.sin(a) * .4)) for d in (-.15, .15) for a in [k * math.pi / 6 for k in range(12)]]; f += [tuple(range(b, b + 12)), tuple(range(b + 12, b + 24))] + [(b + k, b + (k + 1) % 12, b + 12 + (k + 1) % 12, b + 12 + k) for k in range(12)]
+        b = len(v); v += [Vector((x, y, 0)) for x, y in ((-9, -9), (9, -9), (9, 9), (-9, 9))]; f.append((b, b + 1, b + 2, b + 3)); T = BVHTree.FromPolygons(v, f)
+        at = me.color_attributes.new('Schatten', 'FLOAT_COLOR', 'POINT'); C = []
+        for w in me.vertices:
+            n = w.normal; t = n.orthogonal().normalized(); u = n.cross(t); q = w.co + n * .012; occ = 0
+            for d in D: h = T.ray_cast(q, t * d.x + u * d.y + n * d.z, reach); occ += (1 - .7 * h[3] / reach) if h[0] is not None else 0
+            k = max(.3, 1 - .95 * occ / rays) ** 1.15; C += [k ** .92, k, min(1, k * 1.0 + .025 * (1 - k)), 1]
+        at.data.foreach_set('color', C); me.color_attributes.active_color = at; me.color_attributes.render_color_index = me.color_attributes.find('Schatten')
+def lenkprobe(): # Lenkrad und Lenksaeule duerfen das Glas nicht beruehren (Nutzerhinweis R105)
+    from mathutils.bvhtree import BVHTree
+    for n, o in OBJ.items():
+        i = o.data.materials.find('Glass'); F = [tuple(q.vertices) for q in o.data.polygons if q.material_index == i] if i >= 0 else []
+        if not F: continue
+        T = BVHTree.FromPolygons([w.co for w in o.data.vertices], F); P = [G(rot((math.cos(a) * .2, 0, math.sin(a) * .2), (1.05, 0, 0)) + Vector((0, 1.36, .32))) for a in [k * .2617 for k in range(24)]] + [G((0, 1.33 - k * .036, .36 + k * .0275)) for k in range(9)]
+        d = min(T.find_nearest(q)[3] for q in P); print(n, 'Abstand Lenkung-Glas %.3f m' % d); assert d > .045, n
 def export(fn):
-    bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, fn), export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False, export_yup=True)
+    lenkprobe(); schatten(wheels='wheel' not in fn, reach=.75 if 'wheel' not in fn else .25)
+    bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, fn), export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False, export_yup=True, export_vertex_color='ACTIVE')
 
 # ================================================================== Fass: vorn volles Fass als Haube, hinten offener Zuber - der Fahrer ist auch von hinten ganz zu sehen
 reset(); mats(); Q = .7 * F; YC = 1.0; NS = 18; CUT = 1.24
@@ -126,7 +151,7 @@ for s in (-1, 1): ball('TailLight', (s * .52, .98, -1.94), (.1, .1, .05), 14, 8)
 for z, y in ((-1.2, .93), (-1.63, .93)): # Ladung: zwei kleine Fassl
     lathe('WoodL', [(0, -.5), (.17, -.5), (.225, 0), (.17, .5), (0, .5)], (0, y, z), 18, ro=(0, 0, 1.5708))
     for x, rr in ((-.32, .2), (.32, .2)): torus('Brass', (x, y, z), rr, .022, (0, 0, 1.5708), 22, 6)
-box('Dark', (0, .62, -.6), (1.3, .06, 2.4), None, .02); controls(); finish('KB_Fass')
+box('Dark', (0, .62, -.6), (1.3, .06, 2.4), None, .02); controls(fuss=(0, 1.12, .6)); finish('KB_Fass')
 
 # ================================================================== Keil: flacher Renner mit Hutze, Seitenkaesten und grossem Fluegel
 Q = .8 * F
@@ -146,7 +171,7 @@ y0 = h.top(0, 1.2); mesh([(0, y0 + .075, 1.05), (.12, y0 + .045, 1.2), (0, y0 + 
 v = []; f = [] # Panorama-Windschott
 for i in range(17):
     a = math.radians(20 + 140 * i / 16)
-    for j in range(5): t = j / 4; v.append((math.cos(a) * (.56 - .1 * t), h.top(math.cos(a) * .52, .45) + .0 + t * .34 * math.sin(a) ** .5, -.28 + math.sin(a) * (.9 - .22 * t)))
+    for j in range(5): t = j / 4; v.append((math.cos(a) * (.56 - .1 * t), h.top(math.cos(a) * .52, .45) - .03 + t * .34 * math.sin(a) ** .5, -.28 + math.sin(a) * (1.13 - .20 * t)))
 for i in range(16):
     for j in range(4): f.append((i * 5 + j, i * 5 + j + 1, (i + 1) * 5 + j + 1, (i + 1) * 5 + j))
 o = mesh(v, f, 'Glass'); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .025; tube('Rim', [v[i * 5 + 4] for i in range(17)], .018, 6, 1)
@@ -190,7 +215,7 @@ for s in (-1, 1):
 v = []; f = [] # Windschutzscheibe mit Chromrahmen
 for i in range(15):
     a = math.radians(25 + 130 * i / 14)
-    for j in range(5): t = j / 4; v.append((math.cos(a) * .66, 1.03 + t * .42, .2 + math.sin(a) * .38 - t * .16))
+    for j in range(5): t = j / 4; v.append((math.cos(a) * .66, 1.0 + t * .45, .30 + math.sin(a) * .56 - t * .15))
 for i in range(14):
     for j in range(4): f.append((i * 5 + j, i * 5 + j + 1, (i + 1) * 5 + j + 1, (i + 1) * 5 + j))
 o = mesh(v, f, 'Glass'); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .022; tube('Rim', [v[0]] + [v[i * 5 + 4] for i in range(15)] + [v[70]], .026, 7, 2)
@@ -238,7 +263,7 @@ def gift(c, s, a, b, r=0):
     box(a, c, s, (0, r, 0), .02); y = c[1] + s[1] / 2; box(b, c, (s[0] * 1.02, s[1] * 1.02, .07), (0, r, 0), .005); box(b, c, (.07, s[1] * 1.02, s[2] * 1.02), (0, r, 0), .005)
     for q in (-1, 1): torus(b, (c[0] + q * .06, y + .06, c[2]), .055, .02, (1.57, 0, q * .5), 12, 5)
 gift((.36, .84, -1.36), (.36, .34, .36), 'Gruen', 'Gold', .2); gift((.32, 1.13, -1.33), (.28, .22, .28), 'White', 'Rot', -.3); gift((-.42, 1.5, -1.36), (.2, .18, .2), 'Lila', 'White', .4)
-plate((0, .68, -1.75)); Z = 0; controls(); finish('KB_Schlitten')
+plate((0, .68, -1.75)); Z = 0; controls(fuss=(0, .72, .72)); finish('KB_Schlitten')
 
 # ================================================================== Limo: kantige Sportlimousine ohne Dach, eigenes Gesicht (durchgehendes Leuchtband, Rautengitter)
 Q = .8 * F; mat('Raute', (.9, .92, .95), .3, .6)
@@ -254,18 +279,58 @@ for s in (-1, 1):
     fender('BodyPaint', s * 1.0, 1.0, .58, .2, 14, 166, .02, 'Dark'); fender('BodyPaint', s * 1.07, -.9, .65, .26, 10, 170, .02, 'Dark')
     box('Dark', (s * .97, .33, .05), (.16, .1, 1.0), None, .03); box('BodyPaint', (s * .93, .62, .05), (.07, .1, .95), None, .03) # Schweller, Sicke
     tube('Dark', [(s * W(.4), .94, .44), (s * W(.4), .42, .42), (s * W(-.3), .4, -.28), (s * W(-.4), .96, -.36)], .009, 5, 3); box('Rim', (s * (W(-.1) + .012), .82, -.18), (.03, .035, .18), None, .012)
-    tube('BodyPaint', [(s * .68, 1.0, .62), (s * .6, 1.34, .3)], .034, 8, 1); box('BodyPaint', (s * .92, 1.06, .42), (.2, .12, .1), None, .04); box('Glass', (s * .92, 1.06, .365), (.15, .08, .02), None, .01)
+    tube('BodyPaint', [(s * .68, .95, .90), (s * .6, 1.34, .63)], .034, 8, 1); box('BodyPaint', (s * .92, 1.06, .42), (.2, .12, .1), None, .04); box('Glass', (s * .92, 1.06, .365), (.15, .08, .02), None, .01)
     for k in range(3): box('TailLight', (s * (.42 + k * .15), .78, -2.02), (.12, .1, .05), (0, 0, 0), .015)
     exhaust(s * .52, .42, -1.92, .075, .3); box('Carbon', (s * .62, 1.14, -1.78), (.05, .3, .2), (-.2, 0, 0), .012)
 v = []; f = []
 for i in range(9):
     u = i / 8 * 2 - 1
-    for j in range(4): t = j / 3; v.append((u * (.68 - .08 * t), 1.0 + .34 * t, .66 + .05 * (1 - u * u) - .33 * t))
+    for j in range(4): t = j / 3; v.append((u * (.68 - .08 * t), (.94 if t == 0 else 1.0) + .34 * t, .92 + .05 * (1 - u * u) - .28 * t))
 for i in range(8):
     for j in range(3): f.append((i * 4 + j, i * 4 + j + 1, (i + 1) * 4 + j + 1, (i + 1) * 4 + j))
 o = mesh(v, f, 'Glass'); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .022; tube('BodyPaint', [v[i * 4 + 3] for i in range(9)], .034, 8, 1)
 box('BodyPaint', (0, 1.31, -1.84), (1.72, .05, .34), (.14, 0, 0), .025); box('Dark', (0, 1.35, -2.0), (1.72, .03, .06), (.5, 0, 0), .01); plate((0, .6, -2.05))
-finish('KB_Limo'); export('kartbodies.glb')
+finish('KB_Limo')
+
+# ================================================================== Haferlschuh (R105): ein Trachtenschuh als Kart - Ledersohle mit Rahmennaht, Fransenlasche, Seitenschnuerung, Strickbund ums Cockpit
+Q = .8 * F; mat('Strick', (.86, .82, .70), .95); mat('Naht', (.95, .86, .62), .7)
+SEC = [(2.12, .46, .70, .30, 2.3), (1.95, .40, .93, .56, 2.5), (1.55, .38, 1.04, .72, 2.6), (1.05, .38, 1.0, .70, 2.7), (.55, .38, 1.06, .66, 2.9), (0, .38, 1.14, .72, 3), (-.6, .38, 1.2, .76, 3), (-1.2, .38, 1.25, .72, 3), (-1.7, .39, 1.23, .62, 2.8), (-1.98, .44, 1.14, .42, 2.4)]
+h = Hull('BodyPaint', SEC, (-.35, .55, .85)); cockpit(h, -.35, .55, .85, rim='Strick', depth=.42); controls()
+W = lambda z: cr([(q[3],) for q in SEC], (SEC[0][0] - z) / (SEC[0][0] - SEC[-1][0]))[0]
+def sole(m, y0, y1, out): # Sohle folgt dem Schuhumriss
+    Hull(m, [(2.24 if i == 0 else -2.1 if i == len(SEC) - 1 else z, y0, y1, w + out, 6) for i, (z, a, b, w, e) in enumerate(SEC)], n=26, seg=22)
+sole('Brez', .335, .43, .085); sole('Dark', .25, .345, .10); [box('Dark', (0, .235, z), (1.15, .07, .15), None, .015) for z in [1.7 - k * .3 for k in range(8)]]; box('Dark', (0, .25, -1.62), (1.28, .2, .78), None, .05); box('Brez', (0, .36, -1.62), (1.34, .07, .84), None, .03)
+for s in (-1, 1):
+    for i in range(27): z = 2.0 - i * .146; tube('Naht', [(s * (W(z) + .05), .437, z), (s * (W(z - .08) + .05), .437, z - .08)], .014, 4, 1) # Rahmennaht
+    fender('BodyPaint', s * 1.02, 1.0, .6, .21, 14, 166, .07, 'Naht'); fender('BodyPaint', s * 1.09, -.9, .67, .26, 8, 168, .08, 'Naht'); arm('Brass', s * 1.0, 1.0, .52, s * .6, .03); arm('Brass', s * 1.02, -.9, .54, s * .66, .032)
+    lathe('Brass', [(0, -.17), (.05, -.16), (.14, -.04), (.165, .06), (.155, .09), (0, .09)], (s * .5, 1.12, 1.66), 22, ro=(1.5708, 0, 0)); ball('KartLight', (s * .5, 1.12, 1.74), (.135, .135, .055), 16, 10); tube('Brass', [(s * .5, 1.0, 1.62), (s * .47, .86, 1.6)], .035, 7, 1)
+    ball('TailLight', (s * .47, .82, -1.86), (.095, .1, .06), 14, 8); torus('Brass', (s * .47, .82, -1.87), .108, .02, (1.5, 0, 0), 18, 6); exhaust(s * .34, .5, -1.94, .075, .32)
+    # Seitenschnuerung: Oesen, Kreuzschnuere, Schleife
+    X = lambda y, z: s * (W(z) * max(.05, 1 - abs((y - .78) / .42) ** 3) ** (1 / 3) + .03)
+    Z = [.52, .34, .16, -.02]
+    for i, z in enumerate(Z):
+        for y in (.92 + i * .015, .70): torus('Brass', (X(y, z), y, z), .036, .014, (0, 0, 1.5708), 12, 5)
+        if i: a = Z[i - 1]; tube('Naht', [(X(.92, a), .92 + i * .015, a), (X(.81, (a + z) / 2) + s * .03, .81, (a + z) / 2), (X(.70, z), .70, z)], .017, 5, 3); tube('Naht', [(X(.70, a), .70, a), (X(.81, (a + z) / 2) + s * .015, .81, (a + z) / 2), (X(.92, z), .92 + i * .015, z)], .017, 5, 3)
+    x = X(.95, .6) + s * .03
+    for q in (-1, 1): tube('Naht', [(x, .97, .60), (x + s * .05, 1.05, .60 + q * .14), (x + s * .05, .98, .60 + q * .22), (x, .95, .60 + q * .05)], .02, 5, 3); tube('Naht', [(x, .96, .6), (x + s * .03, .84, .6 + q * .09)], .016, 5, 2)
+    tube('Naht', [(s * W(z) * .985 + s * .012, .60 + .5 * max(0, (-z - 1.0)) * .9, z) for z in [-1.0 - .1 * k for k in range(9)]], .013, 4, 1)
+N = 26 # Zehenkappe mit Lochmuster
+for off in (0, .07): tube('Naht', [(math.cos(a) * (W(1.34 + off + .16 * math.sin(a)) - .02) * 1.0, h.top(math.cos(a) * W(1.34 + off + .16 * math.sin(a)) * .97, 1.34 + off + .16 * math.sin(a)) + .012, 1.34 + off + .16 * math.sin(a)) for a in [.25 + 2.64 * k / 22 for k in range(23)]], .012, 4, 1)
+for k in range(9): a = .7 + 1.74 * k / 8; z = 1.62 + .10 * math.sin(a); x = math.cos(a) * .46; ball('Dark', (x, h.top(x, z) + .004, z), (.024, .012, .024), 7, 4)
+v = []; f = [] # Fransenlasche mit Raute
+for i in range(9):
+    t = i / 8; z = .62 + .62 * t; w = .30 + .06 * math.sin(t * 3)
+    for j in range(7): u = j / 6 * 2 - 1; v.append((u * w, h.top(u * w, z) + .05 + .10 * (1 - t) ** 2 - .02 * u * u, z))
+for i in range(8):
+    for j in range(6): f.append((i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j))
+o = mesh(v, f, 'Seat'); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .03
+for k in range(11): u = k / 10 * 2 - 1; x = u * .31; tube('Seat', [(x, h.top(x, 1.24) + .045, 1.22), (x * 1.06, h.top(x * 1.06, 1.38) + .03, 1.38), (x * 1.1, h.top(x * 1.1, 1.48) + .012, 1.48)], [.026, .024, .014], 5, 2)
+y0 = h.top(0, .95) + .115; box('Brass', (0, y0, .95), (.17, .03, .17), (.02, .7854, 0), .015); box('RautBlue', (0, y0 + .018, .95), (.105, .02, .105), (.02, .7854, 0), .005)
+P = [(math.cos(a) * .575, h.top(math.cos(a) * .56, -.35 + math.sin(a) * .87) + .03, -.35 + math.sin(a) * .87) for a in [2 * math.pi * k / 30 for k in range(31)]] # Strickbund in drei Wuelsten
+for d, r, m in ((-.05, .075, 'Strick'), (.055, .068, 'RautBlue'), (.155, .072, 'Strick')): tube(m, [(x * (1.0 - .02 * d), y + d, z) for x, y, z in P], r, 8, 1, False)
+for k in range(30): x, y, z = P[k]; ball('Strick', (x * 1.10, y + .155, -.35 + (z + .35) * 1.07), (.034, .06, .034), 6, 4)
+for k in range(6): a = k * 1.047; ball('White', (.30 + math.cos(a) * .075, h.top(.3, -1.45) + .03, -1.45 + math.sin(a) * .075), (.055, .016, .055), 7, 4)
+ball('Gold', (.30, h.top(.3, -1.45) + .045, -1.45), (.038, .025, .038), 9, 5); tube('Seat', [(-.09, 1.06, -2.0), (-.1, 1.34, -2.08), (.1, 1.34, -2.08), (.09, 1.06, -2.0)], .03, 6, 4); plate((0, .60, -2.06)); finish('KB_Schuh'); export('kartbodies.glb')
 
 # ================================================================== Rad: runder Reifen mit Profil, Weisswandring, Felge mit sechs Speichen (Achse x, aussen = -x wie bisher)
 reset(); mats(); OBJ.clear(); Q = .5 * F
@@ -275,9 +340,9 @@ for k in range(NT):
     a = 2 * math.pi * k / NT
     for s in (-1, 1): b = a + s * .1; box('Tire', (s * .085, math.cos(b) * .43, math.sin(b) * .43), (.13, .04, .07), (b, 0, 0), .0).modifiers.clear()
 for s in (-1,): torus('White', (s * .176, 0, 0), .325, .021, (0, 0, 1.5708), 36, 6)
-lathe('Rim', [(.0, -.05), (.24, -.05), (.262, -.17), (.285, -.18), (.285, .18), (.262, .17), (.24, .06), (.0, .06)], (0, 0, 0), 32, ro=(0, 0, 1.5708))
+lathe('Dark', [(.0, -.035), (.245, -.035), (.245, .05), (.0, .05)], (0, 0, 0), 28, ro=(0, 0, 1.5708)); lathe('Rim', [(.238, -.04), (.262, -.17), (.29, -.186), (.29, .18), (.262, .17), (.238, .06)], (0, 0, 0), 32, ro=(0, 0, 1.5708)); torus('Gold', (-.172, 0, 0), .272, .011, (0, 0, 1.5708), 32, 5)
 for s in (-1,):
     for k in range(6):
-        a = 2 * math.pi * k / 6; d = Vector((0, math.cos(a), math.sin(a))); tube('Rim', [d * .05 + Vector((s * .13, 0, 0)), d * .16 + Vector((s * .125, 0, 0)), d * .255 + Vector((s * .15, 0, 0))], [.045, .034, .04], 7, 2)
-    ball('Gold', (s * .15, 0, 0), (.05, .075, .075), 16, 9)
+        a = 2 * math.pi * k / 6; d = Vector((0, math.cos(a), math.sin(a))); tube('Rim', [d * .05 + Vector((s * .13, 0, 0)), d * .16 + Vector((s * .125, 0, 0)), d * .255 + Vector((s * .15, 0, 0))], [.055, .042, .052], 7, 2)
+    ball('Gold', (s * .15, 0, 0), (.055, .08, .08), 16, 9)
 finish('Rad'); export('kartwheel.glb')
