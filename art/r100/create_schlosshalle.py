@@ -47,7 +47,7 @@ for s in (-1, 1):
     # ---- Torhalle: Quaderreihen, Fackeln, Schilde
     box('QuaderH', (s * 10.86, .55, -20), (.55, 1.1, 7.8), None, .06); box('Quader', (s * 10.8, 6.9, -20), (.55, .4, 7.8), None, .05)
     for r in range(5):
-        for i in range(4): box(('Quader', 'QuaderH')[(r + i) % 2], (s * 10.74, 1.65 + r * 1.08, -23 + i * 2.0 + (r % 2) * .5), (.3, .98, 1.88 if i < 3 or not r % 2 else 1.2), None, .06)
+        for i in range(4): box(('Quader', 'QuaderH')[(r + i) % 2], (s * 10.66, 1.65 + r * 1.08, -23 + i * 2.0 + (r % 2) * .5), (.3, .98, 1.88 if i < 3 or not r % 2 else 1.2), None, .06)
     coat(s, 4.4, -20, .55, 1.3)
     for z in (-22.6, -17.4): tube('Eisen', [(s * 10.6, 3.6, z), (s * 10.25, 4.3, z)], .08, 6, 1); lathe('Eisen', [(.1, 0), (.24, .35), (.2, .36), (0, .2)], (s * 10.25, 4.25, z), 8); lathe('Kerze', [(.16, 0), (.2, .2), (.1, .5), (0, .85)], (s * 10.25, 4.5, z), 8)
     # ---- Halle: Holzvertaefelung, Buntglasfenster, Ritterruestungen, Wandteppiche

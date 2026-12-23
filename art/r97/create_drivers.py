@@ -21,6 +21,7 @@ def obj(me, m, smooth=True):
     for f in me.polygons: f.use_smooth = smooth
     return o
 def mesh(v, f, m, smooth=True):
+    seen = set(); f = [q for q in f if frozenset(q) not in seen and not seen.add(frozenset(q))]   # keine doppelten Flaechen (Material ist beidseitig): sonst flackern sie gegeneinander
     me = bpy.data.meshes.new('m'); me.from_pydata([G(p) for p in v], [], f); me.update(); return obj(me, m, smooth)
 def rot(p, r):
     if not r: return Vector(p)

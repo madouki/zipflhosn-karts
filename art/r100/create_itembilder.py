@@ -26,12 +26,31 @@ def flame(c, s):
 def coin(c, r, ro): lathe('Gold', [(0, -.09 * r / .4), (r * .9, -.09 * r / .4), (r, -.05), (r, .05), (r * .9, .09 * r / .4), (r * .84, .05 * r / .4), (0, .05 * r / .4)], c, 40, ro=ro)
 def face(y, z, s, d=.24):
     for q in (-1, 1): ball('Auge', (q * d, y, z), (.075 * s, .12 * s, .05 * s)); ball('Weiss', (q * d - .025, y + .05 * s, z + .045 * s), .028 * s)
+def GM(): mat('KrautD', (.05, .24, .035), .6); mat('Kraut', (.17, .46, .06), .5); mat('KrautH', (.44, .70, .20), .5); mat('Rippe', (.78, .90, .55), .5); mat('RadR', (.80, .015, .08), .25); mat('RadW', (.97, .94, .92), .35); mat('BlattG', (.06, .36, .05), .7)
+def huelle(m, a, tilt, r, w, h): # gewoelbtes Kohlblatt auf der Kugel
+    n, k = 7, 6; v = []; f = []
+    for i in range(n + 1):
+        t = i / n; el = -1.15 + t * h
+        for j in range(k + 1): u = j / k * 2 - 1; ww = w * math.sin(math.pi * min(.97, .12 + t * .86)) ** .6; aa = a + u * ww; rr = r + .035 * u * u + (.09 * t ** 3) + .018 * math.sin(u * 9 + t * 6); v.append((math.cos(el) * math.cos(aa) * rr, math.sin(el + tilt * 0) * rr, math.cos(el) * math.sin(aa) * rr))
+    for i in range(n):
+        for j in range(k): q = i * (k + 1) + j; f += [(q, q + 1, q + k + 2, q + k + 1), (q + k + 1, q + k + 2, q + 1, q)]
+    mesh(v, f, m); tube('Rippe', [v[i * (k + 1) + k // 2] for i in range(n)], [.05, .042, .034, .026, .018, .012, .006], 5, 2)
+def I_kraut_(): ball('KrautH', (0, .03, 0), .50, 16, 11); [huelle('KrautH', i * 1.257 + .3, 0, .53, .75, 2.35) for i in range(5)]; [huelle('Kraut', i * 1.047, 0, .58, .70, 2.0) for i in range(6)]; [huelle('KrautD', i * 1.257 + .5, 0, .63, .72, 1.55) for i in range(5)]; lathe('Rippe', [(0, -.72), (.15, -.72), (.18, -.55), (0, -.5)], (0, 0, 0), 9)
+def I_radi_():
+    lathe('RadR', [(0, .50), (.18, .48), (.42, .34), (.55, .08), (.52, -.16), (.36, -.38)], (0, 0, 0), 24); lathe('RadW', [(.36, -.38), (.20, -.52), (.09, -.68), (.03, -.90), (0, -1.0)], (0, 0, 0), 16)
+    for i in range(6): a = i * 1.047; c, s = math.cos(a), math.sin(a); tube('BlattG', [(c * .06, .46, s * .06), (c * .18, .72, s * .18), (c * .42, .96, s * .42), (c * .62, .92, s * .62)], [.05, .09, .15, .02], 7, 4)
+def dreimal(fn, ro):
+    alt = set(bpy.data.objects); fn(); neu = [o for o in bpy.data.objects if o not in alt]; sc = bpy.context.scene
+    for k, (x, y, z, w) in enumerate(((0, .62, -.35, .1), (-.72, -.42, .15, .35), (.72, -.42, .3, -.35))):
+        M_ = Matrix.Translation(G((x, y, z))) @ Matrix.Rotation(w, 4, 'Y') @ Matrix.Rotation(k * 2.1, 4, 'Z') @ Matrix.Scale(ro, 4)
+        for o in neu: c = o.copy(); sc.collection.objects.link(c); c.matrix_world = M_ @ o.matrix_world
+    for o in neu: bpy.data.objects.remove(o)
 def I_boost(): flame((0, -.15, 0), 1.1)
 def I_triple(): flame((-.55, -.32, -.3), .78); flame((.55, -.32, -.3), .78); flame((0, .05, .35), .86)
 def I_shell(): br((0, -.15, 0), .92, 'Teig'); [tube('Rot', [(math.cos(a) * 1.16, math.sin(a) * 1.16, -.2), (math.cos(a) * .92, math.sin(a) * .92, .0)], [.10, .05], 10, 1) for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
 def trio(m): br((0, .36, -.15), .60, m); br((-.56, -.62, .1), .56, m, .14); br((.56, -.62, .25), .56, m, -.14)
-def I_green3(): trio('Gruen')
-def I_red3(): trio('Rot')
+def I_green3(): GM(); dreimal(I_kraut_, .95)
+def I_red3(): GM(); dreimal(I_radi_, .98)
 def I_blue():
     br((0, -.38, 0), .84, 'Blau'); lathe('Gold', [(.44, 0), (.47, .06), (.44, .12), (.42, .3), (.40, .3), (.41, 0)], (0, .56, .05), 30)
     for i in range(7): a = i * math.tau / 7 + math.pi / 2; lathe('Gold', [(.12, 0), (.05, .22), (0, .34)], (math.cos(a) * .40, .78, .05 + math.sin(a) * .40), 10); ball('Rot', (math.cos(a) * .40, 1.15, .05 + math.sin(a) * .40), .055)
@@ -77,7 +96,7 @@ def I_cannon(): # Boellerkanone
     d = Vector((.76, .62, .22)).normalized(); P = [Vector((-.55, -.42, 0)) + d * t for t in (0, .5, 1.0, 1.55)]; tube('Stahl', P, [.42, .40, .34, .32], 26, 4); [ball('Stahl', P[0] - d * .12, .40), ball('Gold', P[0] - d * .55, .12)]; [tube('Gold', [P[0] + d * (t - .05), P[0] + d * (t + .07)], r, 26, 1) for t, r in ((.25, .435), (.85, .385), (1.5, .39))]; tube('Dunkel', [P[3] + d * .001, P[3] + d * .012], .25, 22, 1)
     for z in (-.42, .50): torus('Holz' if 'Holz' in S else 'Braun', (-.28, -.55, z), .42, .085, (math.pi / 2, 0, 0), 30, 9); [tube('Teig', [(-.28 + math.cos(a) * .42, -.55 + math.sin(a) * .42, z), (-.28 - math.cos(a) * .42, -.55 - math.sin(a) * .42, z)], .045, 8, 1) for a in (0, math.pi / 3, 2 * math.pi / 3)]; ball('Gold', (-.28, -.55, z + (.06 if z > 0 else -.06)), .11)
     [ball(m, P[3] + d * t + Vector((x, y, 0)), r) for m, t, x, y, r in (('Flamme', .22, 0, 0, .20), ('FlammeG', .30, -.12, .16, .13), ('FlammeG', .32, .14, -.12, .12), ('Gelb', .52, .0, .05, .08))]
-L = [n[2:] for n in dir() if n.startswith('I_')]
+L = [n[2:] for n in dir() if n.startswith('I_') and not n.endswith('_')]
 for n in L:
     if ONLY and n not in ONLY: continue
     reset(); M(); globals()['I_' + n](); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 40; sc.cycles.use_denoising = False; sc.render.resolution_x = sc.render.resolution_y = 384; sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'Standard'; sc.cycles.max_bounces = 5

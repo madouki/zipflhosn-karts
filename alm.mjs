@@ -15,3 +15,17 @@ export function almColor(h,steep,x,z){const j=n2(x*.03+40,z*.03)*14-7,mix=(a,b,t
  return mix(c,[.90,.94,1.0],sm(104,128,h+j*1.6)*(1-.55*sm(.95,1.7,steep)));}
 // Festwagen: faehrt den Abschnitt ab, bleibt am Ende kurz weg und kommt am Anfang wieder. k = Groesse 0..1 fuer weiches Ein/Aus
 export function wagonAt(t,len,v,pause=3){const T=len/v,c=((t%(T+pause))+T+pause)%(T+pause);if(c>=T)return {x:0,k:0,on:false};const k=Math.min(1,c/.8,(T-c)/.8);return {x:c*v,k,on:k>.6};}
+
+// R101 Goldrausch-Canyon (Strecke 2): Duenen am Talrand, dahinter Tafelberge in Stufen mit Gesteinsbaendern
+export function mesaHeight(x,z){const r=Math.hypot(x,z);if(r<=ALM_R0)return -1.2;
+ const dune=(2+7*n2(x*.018+5,z*.018+2)+3*Math.abs(Math.sin(x*.05+z*.03+n2(x*.01,z*.01)*5)))*sm(ALM_R0,255,r);
+ const m=n2(x*.0105+11,z*.0105+4)*.72+n2(x*.031+2,z*.031+7)*.28,far=sm(235,330,r);let h=0;
+ for(const [t,top] of [[.40,20],[.50,30],[.585,34],[.68,28]])h+=top*sm(t,t+.022,m)*far;
+ return -1.2+dune+h*(.75+.5*n2(x*.004,z*.004))+far*3*n2(x*.09,z*.09);}
+export function mesaColor(h,steep,x,z){const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),w=n2(x*.05,z*.05)*3,k=(h+w)*.16,band=.5+.5*Math.sin(k*2.1)*Math.cos(k*.83+1);
+ let c=mix([.78,.40,.15],[.88,.52,.24],n2(x*.02,z*.02+30));const rock=mix(mix([.50,.13,.05],[.80,.32,.12],band),[.93,.62,.36],sm(.86,.98,band));
+ c=mix(c,rock,sm(.45,1.0,steep));return mix(c,[.34,.36,.12],(1-sm(.2,.5,steep))*sm(16,26,h)*.35);}
+// Geysir: ruhig, Vorwarnung mit Dampf, Ausbruch. k = Staerke 0..1
+export const GEYSIR={rest:3.4,warn:.9,erupt:1.5};
+export function geysirAt(t,ph=0){const T=GEYSIR.rest+GEYSIR.warn+GEYSIR.erupt,c=(((t+ph)%T)+T)%T;if(c<GEYSIR.rest)return {s:'rest',k:0};if(c<GEYSIR.rest+GEYSIR.warn)return {s:'warn',k:(c-GEYSIR.rest)/GEYSIR.warn};
+ const u=(c-GEYSIR.rest-GEYSIR.warn)/GEYSIR.erupt;return {s:'erupt',k:Math.min(1,u*7,(1-u)*4)};}

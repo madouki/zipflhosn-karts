@@ -6,6 +6,17 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 101: Goldrausch-Canyon, Haferl-Rocker und mehr Leben auf dem Almdorf-Galopp
+
+- **Strecke „Goldrausch-Canyon"** (vorher Sonnen-Canyon), komplett eigener Entwurf: Tafelberg-Panorama (`mesaHeight` in `alm.mjs`, Tests), Goldgräberstadt, Goldmühle zum Durchfahren, Goldloren im Stollen (Rammen gibt 3 Taler), Geysire als Sprunghilfe, Fässer. Die Zeitsprung-Nummer mit Uhrturm und die Punktpilze sind raus. Modelle: `art/r101/create_goldstadt.py`.
+- **Haferl-Rocker**: eigene Motorradbande als fahrender Verkehr (Windschatten schiebt, Rempeln kostet), Tankstelle mit Neonschild, Ölpumpen, Werbetafeln, Strommasten (`art/r101/create_rocker.py`, `buildRocker`).
+- **Musik** „Goldrausch-Ritt" (`art/r97/goldrausch.py`, 130 s): Wüste trifft Blaskapelle, mit verzerrten Gitarren.
+- **Almdorf-Galopp fährt sich lebendiger**: Holzbuckel in Reihe mit Turbo (`hopserTick`), Abkürzung, ab der zweiten Runde rollen Heuballen über die Straße (`rollTick`).
+- **Hochstraße**: Schloss-Außenseite mit Fachwerk, Fensterläden, Efeu und Bannern, dazu zwei alte Dorflinden (`art/r100/create_schlossaussen.py`). **Looping** als geschmückte Holzbahn (`almLoop`).
+- **Behoben**: Die Pfeiler des Startbogens standen im Randstreifen, die Kamera fuhr hindurch. Neues, breiteres Starttor (`art/r101/create_starttor.py`). Doppelte Flächen in Modellen und fast gleich hohe Beläge flackerten gegeneinander.
+- **Items**: Krautköpfe und Radieserl statt grüner und roter Brezn. **Münzen** tragen eine Brezn. **Rauch** weich statt kugelig, auf allen Strecken.
+- QA: 258 Tests, Autopilot auf allen 12 Strecken; Buckel, Heuballen, Rocker, Geysir gezielt angefahren. Nicht geprüft: echtes Handy, echte Grafikkarte; Musik gemessen, nicht gehört.
+
 ## Runde 100: Almdorf – Strecke 1 neu gebaut
 
 - **Strecke 1 heißt jetzt „Almdorf-Galopp"** und ist eine eigene Alpenlandschaft: Bergpanorama mit Wiesen, Bergwald, Fels und Schnee (`alm.mjs` mit Tests, `buildAlmPanorama`), Dorf mit Höfen, Stadeln, Kirche und Brunnen, Holzzäune, blau-weiße Randsteine, Tannen. Riesenpilze und Röhren sind dort weg, die Röhren im ganzen Spiel. Modelle: `art/r100/create_almdorf.py`.
