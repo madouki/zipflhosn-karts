@@ -2248,3 +2248,8 @@ body #menu #tracks .track.mit-foto:after{height:48%;background:linear-gradient(0
 @media(prefers-reduced-motion:reduce){body #menu #tracks .track .foto{transition:none;transform:none!important}}
 /* R126 Aufraeumen (Nutzerwunsch): XP, Stufen, Erfolge, Taler, Rivale und Retro-Filter sind weg, Pause und Optionen nur mit dem Noetigen */
 #lockBtn,#qOnlineBadge,#onPerks,#resultProg,#resultStars,#rivalTag,#achPanel,#toppers .locked,#crtBtn,#bitBtn,#dcBtn,#pauseCrt,#pauseBit,#pauseDc,#pauseHud,#pauseTrip,#pauseWx,#pauseVib,#mirrorBtn,.track .taler{display:none!important}
+/* R128 */
+body.land .hud .ow,body.land #owPanel{display:none!important}
+#toast.region{font-size:clamp(20px,3.2vw,34px);background:#14264ae6;border:3px solid #ffd45c;color:#fff}
+body.land.hudmin #lap:before{content:'ETAPPE '}
+html body:not(.modes-all) #menu #modes{display:grid!important;grid-template-columns:repeat(4,1fr)!important}

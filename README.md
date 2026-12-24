@@ -2627,3 +2627,8 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Strecken müssen im Radius von etwa 195 m bleiben, sonst bremst der Weltrand (Fehler im ersten Entwurf von Eis und Canyon).
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
+
+## Runde 128: Offene Welt aus einem Guss (1.0.29)
+- Die Ringstraße im Wiesnland ist lückenlos in zwölf Regionen geteilt (`REGION`), eine je Strecke: eigener Straßenbelag, Randsteine, Bodenfarbe (`regTint`), Bauten (`REG_BAU`), Pflanzen, Musik, Himmel, Nebel und Licht (`regionTick`). Der Wechsel ist fließend und ohne Laden.
+- Neuer Modus „Überland" (`mode==='land'`, `route`): Rennen von der Region der gewählten Strecke sechs Regionen weiter, drei Etappen statt Runden, Zieltor am Ende.
+- Alles hinter dem Nebel wird nicht gezeichnet (`regWeg`), an den meisten Stellen halb so viele Zeichenaufrufe. Blitzer, Tempo- und Driftzonen entfernt.
