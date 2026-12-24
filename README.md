@@ -2633,6 +2633,7 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - **Geisterhaus**: Moos, Herbstlaub in Haufen und tief ziehender Nebel (`laubBoden`).
 - **Riesendom**: gemaehter Rasen in zwei Toenen, runde Marmorplaetze mit Goldrand, Bluetenblaetter (`marmorBoden`).
 - **Schoko-Matsch**: Zuckerguss mit Sahnewellen, Schokopfuetzen und bunte Streusel (`gussBoden`).
+- 1.0.39: In der LITE-Fassung (Handy, schwache Rechner) fehlte der Boden auf Eisstock-See (seit 1.0.36), Riesendom und Schoko-Matsch, weil Lambert-Material kein `roughnessFactor` kennt; wird dort jetzt entfernt.
 - Alles reine Shader-Rechnung ohne neue Zeichenaufrufe; feine Muster loesen sich in der Ferne auf.
 - QA: 342 Tests, Bilder aller drei Strecken in Desktop- und Handyfassung. Nicht geprueft: echtes Handy, echter N5100.
 
