@@ -2628,6 +2628,13 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 129: Der Cup faehrt jetzt durch
+
+- **Verbindungsrennen**: Zwischen zwei Grand-Prix-Strecken faehrt das ganze Feld ein Ueberlandrennen bis zum Tor der naechsten Strecke (hoechstens vier Regionen, `cupFahrt`, `cupAnkunft`). Die Ankunft bestimmt die Startaufstellung (`gp.grid`). Punkte gibt es dafuer nicht, Ueberspringen geht mit Knopf, Enter oder Y (`cupWeiter`).
+- **Torschilder** zeigen im Ueberlandrennen nur den Namen der Region, der Portal-Schleier ist aus.
+- **Keine Figur doppelt**: Hat ein Gegner die Figur des Spielers, faehrt er als eine unbenutzte (`AI_BASE`, `AI_FREI`; online unveraendert).
+- QA: 311 Tests; drei Verbindungsrennen mit Folgestrecke im Autopilot, alle zwoelf Regionsgrenzen als Bild geprueft. Nicht geprueft: echtes Handy.
+
 ## Runde 128: Offene Welt aus einem Guss (1.0.29)
 - Die Ringstraße im Wiesnland ist lückenlos in zwölf Regionen geteilt (`REGION`), eine je Strecke: eigener Straßenbelag, Randsteine, Bodenfarbe (`regTint`), Bauten (`REG_BAU`), Pflanzen, Musik, Himmel, Nebel und Licht (`regionTick`). Der Wechsel ist fließend und ohne Laden.
 - Neuer Modus „Überland" (`mode==='land'`, `route`): Rennen von der Region der gewählten Strecke sechs Regionen weiter, drei Etappen statt Runden, Zieltor am Ende.

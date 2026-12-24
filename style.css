@@ -2253,3 +2253,5 @@ body.land .hud .ow,body.land #owPanel{display:none!important}
 #toast.region{font-size:clamp(20px,3.2vw,34px);background:#14264ae6;border:3px solid #ffd45c;color:#fff}
 body.land.hudmin #lap:before{content:'ETAPPE '}
 html body:not(.modes-all) #menu #modes{display:grid!important;grid-template-columns:repeat(4,1fr)!important}
+#cupSkip{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;transform:skewX(-8deg);padding:9px 16px;border-radius:14px;border:3px solid #fff;background:linear-gradient(180deg,#3d66b5,#1d3f86);color:#fff;font-family:var(--wk-font);font-style:italic;font-size:15px}#cupSkip[hidden]{display:none}
+@media(pointer:coarse){#cupSkip{bottom:auto;top:calc(150px + env(safe-area-inset-top))}}
