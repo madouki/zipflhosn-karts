@@ -2272,3 +2272,5 @@ body.solo #map{pointer-events:auto;cursor:pointer}
 #weltKarte .wk-orte button:hover,#weltKarte .wk-orte button:focus-visible{background:var(--wk-red)}
 #weltKarte p{margin:4px 0 0;font-weight:700;font-size:14px}
 @media(max-width:520px),(max-height:520px){#weltKarte>div{padding:8px 10px}#weltKarte .wk-orte button{font-size:10.5px;padding:6px 7px}#weltKarte p{display:none}#weltKarte .wk-kopf b{font-size:20px}#weltKarte>div{width:min(96vw,calc(97vh - 64px))}}
+#weltKarte .wk-orte button i{font-style:normal;margin-right:5px}
+@media(max-height:680px),(max-width:600px){#weltKarte .wk-orte button{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;display:grid;place-items:center}#weltKarte .wk-orte button i{margin:0}#weltKarte .wk-orte button span{display:none}}
