@@ -2628,6 +2628,15 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 133: Feinschliff in der freien Welt (1.0.34)
+
+- **Kamera** rueckt vor grossen Bauwerken ans Kart heran, statt in der Wand zu stecken (`kamWand`).
+- **Aufgabenpfeil** kippt wie ein Kompass zum Betrachter (`pfeilDreh`), oben heisst geradeaus.
+- **Brezn-Lichtsaeulen** golden und nur bis 230 m sichtbar.
+- **Region komplett**: drei Brezn und drei Sterne faerben sie auf der Karte golden (`regionStand`, `regionFeier`).
+- **Einfuehrung**: zwei kurze Tipps zu Karte und Aufgaben. Tipps weichen Meldungen aus.
+- QA: 335 Tests, Ablauf Welt/Tor/Rennen/zurueck, Cup, Kamerabilder an fuenf Bauwerken. Nicht geprueft: echtes Handy, echter N5100.
+
 ## Runde 132: Groessere Insel, Aufgaben, Leben (1.0.33)
 
 - **Hinterland**: Radius 1050 statt 680 m (`worldR`), Kuestenstrasse (`kuestenweg`), 22 neue Huegel, zwoelf weitere Wege durch die grossen Stuecke (`HINTERLAND`): Schloss, Lavafestung mit Vulkan, Spukburg, Eisberge, Riesenkruege und mehr. 36 goldene Brezn.

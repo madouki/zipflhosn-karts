@@ -2288,3 +2288,6 @@ body.solo #map{pointer-events:auto;cursor:pointer}
 @media(max-height:680px),(max-width:600px){#weltKarte .wk-orte .wk-auf{width:32px;height:32px;font-size:17px}#weltKarte .wk-orte button:not(.wk-auf){width:36px;height:36px;font-size:17px}}
 @media(max-height:680px),(max-width:600px){#weltKarte .wk-feld{margin:12px}#weltKarte .wk-orte .wk-auf{width:27px;height:27px;font-size:15px}#weltKarte .wk-orte .wk-auf:before{content:'';position:absolute;inset:-6px}}
 #weltKarte .wk-feld{margin:0 26px}
+/* R133: vollstaendige Regionen golden, Tipp weicht der Meldung aus */
+#weltKarte .wk-orte button.voll{background:linear-gradient(180deg,#ffd95a,#f5a80f);color:#5a2a00;border-color:#fff}
+body:has(#toast.show) #coach{margin-bottom:58px}
