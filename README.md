@@ -2628,6 +2628,14 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 136: Eigener Boden fuer Geistervilla, Riesendom und Schoko-Matsch (1.0.38)
+
+- **Geisterhaus**: Moos, Herbstlaub in Haufen und tief ziehender Nebel (`laubBoden`).
+- **Riesendom**: gemaehter Rasen in zwei Toenen, runde Marmorplaetze mit Goldrand, Bluetenblaetter (`marmorBoden`).
+- **Schoko-Matsch**: Zuckerguss mit Sahnewellen, Schokopfuetzen und bunte Streusel (`gussBoden`).
+- Alles reine Shader-Rechnung ohne neue Zeichenaufrufe; feine Muster loesen sich in der Ferne auf.
+- QA: 342 Tests, Bilder aller drei Strecken in Desktop- und Handyfassung. Nicht geprueft: echtes Handy, echter N5100.
+
 ## Runde 135: Kirmes bei Nacht und echtes Eis (1.0.37)
 
 - **Magnet-Kirmes**: Festplatz mit Schachbrett-Pflaster und warmen Lichtkreisen statt leerer Wiese (`festBoden`), am Horizont blinkende Riesenraeder, Tuerme und Zeltdaecher (`lichterFerne`, ein Zeichenaufruf, gleich gross auf jedem Bildschirm).
