@@ -2628,6 +2628,13 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 139 – Konsole: eine Welt pro Seitenaufruf
+
+- Auf der Xbox (und mit `?tv=1`) lädt jeder Streckenwechsel die Seite neu und startet direkt in der gewählten Strecke (`konsUmzug`/`konsAnkunft`). Im Menü wird nichts mehr gebaut. `?kons=0` schaltet das ab, im Test schaltet `&kons=1` es ein.
+- Shader werden im Sparmodus zu wenigen auf einmal übersetzt (`haeppchen`) und bleiben danach erhalten.
+- Flugschreiber: Endet eine Sitzung ohne Abschied, steht beim nächsten Start im Menü, wobei. Für einen Tag läuft das Spiel dann mit 720 Zeilen und weniger Bewohnern (`MAGER`).
+- Keine Kantenglättung per MSAA auf der Konsole. Im Cup entfällt dort die Überfahrt durchs Überland.
+
 ## Runde 138: Sparmodus fuer die Xbox (1.0.41)
 
 - Nutzermeldung: laeuft auf der Xbox, aber instabil, vor allem die offene Welt.
