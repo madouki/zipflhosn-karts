@@ -2628,6 +2628,14 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 137: Kein WebGL auf der Xbox (1.0.40)
+
+- Nutzermeldung: Edge auf der Xbox meldet "kein WebGL", obwohl die Hardwarebeschleunigung an ist.
+- Der Renderer versucht es jetzt viermal mit immer schlichteren Attributen (0 bis 1,6 s Abstand), bevor die Fehlerkarte kommt.
+- Die Karte nennt den Grund aus `webglcontextcreationerror`, ob WebGL 1/2 gehen und die Browserversion; eigene Schritte fuer die Xbox; Text war vorher hell auf weiss.
+- `webglcontextlost` wird abgefangen (Hinweis, danach Neustart), vorher blieb das Bild einfach stehen.
+- QA: ohne WebGL (Xbox-Kennung und PC), WebGL erst beim vierten Versuch, Kontextverlust mit Rueckkehr. Nicht geprueft: echte Xbox.
+
 ## Runde 136: Eigener Boden fuer Geistervilla, Riesendom und Schoko-Matsch (1.0.38)
 
 - **Geisterhaus**: Moos, Herbstlaub in Haufen und tief ziehender Nebel (`laubBoden`).

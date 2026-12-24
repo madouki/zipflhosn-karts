@@ -2291,3 +2291,7 @@ body.solo #map{pointer-events:auto;cursor:pointer}
 /* R133: vollstaendige Regionen golden, Tipp weicht der Meldung aus */
 #weltKarte .wk-orte button.voll{background:linear-gradient(180deg,#ffd95a,#f5a80f);color:#5a2a00;border-color:#fff}
 body:has(#toast.show) #coach{margin-bottom:58px}
+/* R137: Fehlerkarte lesbar, am Fernseher groesser */
+body #error p,body #error h2,body #error b{color:var(--wk-ink)!important;text-shadow:none}
+body #error p{line-height:1.45}
+body.tv #error,body #error:has(b){width:min(720px,calc(100vw - 32px));max-height:92vh;overflow:auto}

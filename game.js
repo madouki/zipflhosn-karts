@@ -389,17 +389,25 @@ const liteFor=g=>g==='low'||(g==='auto'&&(coarseInput||TV_SYS||store.get('gfxAut
 // Fehlerkarte bleibt: nur noch bei echtem Versagen, mit sauberer Diagnose ueber einen separaten Probe-Canvas und
 // Xbox-gerechten Hinweisen samt „Erneut versuchen"-Knopf. Software-Rendering (SwiftShader & Co.) wird ueber den
 // Renderer-Kontext erkannt und unten gedrosselt.
+// R137 (Xbox-Meldung "kein WebGL, obwohl eingeschaltet"): bis zu vier Versuche mit immer schlichteren Attributen, der Grund
+// vom Browser (webglcontextcreationerror) steht auf der Karte, und ein Absturz der Grafik im Spiel wird abgefangen.
 const GL_ERR={
- none:'Dein Browser stellt kein WebGL bereit. Am Rechner: Einstellungen → System → „Hardwarebeschleunigung aktivieren, wenn verfügbar“ einschalten und den Browser neu starten.'+
-  (TV_SYS?' Auf der Xbox: Edge ganz beenden (Menütaste ☰ → Schließen, nicht nur minimieren) und neu öffnen, notfalls die Konsole neu starten – hängt die Grafik von Edge fest, hilft fast immer ein Neustart der App.':''),
- w1:'Dieses Spiel braucht WebGL 2 – dein Browser bietet nur die alte WebGL 1 an. Browser bzw. Edge auf der Konsole aktualisieren und neu starten; am Rechner zusätzlich die Hardwarebeschleunigung einschalten.'};
-let renderer=null,SOFT_GL=false,softNoted=false;
-const glCard=(msg)=>{$('error').hidden=false;$('error').innerHTML=`<h2 style="margin:0 0 10px;font-size:26px">Oh je – kein 3D möglich</h2><p style="margin:0 0 14px;font-size:15px">${msg}</p><button type="button" onclick="location.reload()" style="font:inherit;font-weight:800;padding:10px 18px">🔄 Erneut versuchen</button>`;};
-try{renderer=new T.WebGLRenderer({canvas:$('game'),antialias:!coarseInput});}
-catch(e){
- const probe=document.createElement('canvas');let has2=false;try{has2=!!probe.getContext('webgl2');}catch(_){}
- glCard(has2?'Der 3D-Kontext ist da, aber der Renderer startet nicht – vermutlich steckt die Grafik gerade fest oder zu viele 3D-Tabs sind offen. App neu starten und erneut versuchen.':GL_ERR.none);
- throw e;}
+ tv:'Edge gibt dem Spiel gerade keine 3D-Grafik. Das passiert, wenn sich die Grafik von Edge aufgehängt hat – auch wenn der Schalter „Hardwarebeschleunigung“ an ist.<br><br><b>1.</b> Edge ganz beenden: Xbox-Taste → auf Edge die Menütaste ☰ → „Beenden“. Dann neu öffnen.<br><b>2.</b> Hilft das nicht: Hardwarebeschleunigung aus, Edge neu starten, wieder an, Edge neu starten.<br><b>3.</b> Konsole ganz ausschalten: Einschaltknopf an der Xbox 10 Sekunden halten, kurz warten, neu starten.<br><b>4.</b> Unter „Meine Spiele &amp; Apps → Verwalten → Updates“ Edge aktualisieren.',
+ pc:'Dein Browser stellt kein WebGL bereit. Einstellungen → System → „Hardwarebeschleunigung aktivieren, wenn verfügbar“ einschalten und den Browser ganz neu starten. Ist sie schon an: einmal aus- und wieder einschalten, danach den Grafiktreiber aktualisieren.',
+ w1:'Dieses Spiel braucht WebGL 2 – dein Browser bietet gerade nur die alte WebGL 1 an. Browser aktualisieren und ganz neu starten.',
+ fest:'Der 3D-Kontext ist da, aber die Grafik startet nicht – vermutlich hängt sie gerade fest oder es sind zu viele 3D-Tabs offen. Andere Tabs schließen, Browser neu starten und erneut versuchen.'};
+let renderer=null,SOFT_GL=false,softNoted=false,glGrund='';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const glCard=(msg,info='',titel='Oh je – kein 3D möglich')=>{$('error').hidden=false;$('error').innerHTML=`<h2 style="margin:0 0 10px;font-size:26px">${titel}</h2><p style="margin:0 0 14px;font-size:15px;text-align:left">${msg}</p>${info?`<p style="margin:0 0 14px;font-size:12px;opacity:.75;text-align:left;overflow-wrap:anywhere">Für die Fehlersuche: ${esc(info)}</p>`:''}<button type="button" onclick="location.reload()" style="font:inherit;font-weight:800;padding:10px 18px">🔄 Erneut versuchen</button>`;$('error').querySelector('button').focus();};
+$('game').addEventListener('webglcontextcreationerror',e=>{if(e.statusMessage)glGrund=e.statusMessage;});
+{let fehler=null;for(const [warte,attr] of [[0,{antialias:!coarseInput}],[350,{antialias:false}],[900,{antialias:false,powerPreference:'low-power'}],[1600,{antialias:false,stencil:false,powerPreference:'high-performance'}]]){
+  if(warte)await new Promise(r=>setTimeout(r,warte));try{renderer=new T.WebGLRenderer({canvas:$('game'),...attr});break;}catch(e){fehler=e;}}
+ if(!renderer){const geht=n=>{const c=document.createElement('canvas');c.addEventListener('webglcontextcreationerror',e=>{if(e.statusMessage)glGrund=e.statusMessage;});try{const g=c.getContext(n);g?.getExtension('WEBGL_lose_context')?.loseContext();return !!g;}catch{return false;}},w2=geht('webgl2'),w1=w2||geht('webgl');
+  glCard(w2?GL_ERR.fest:w1?GL_ERR.w1:TV_SYS?GL_ERR.tv:GL_ERR.pc,`WebGL 2 ${w2?'ja':'nein'}, WebGL 1 ${w1?'ja':'nein'} · ${(navigator.userAgent.match(/(Edg|Chrome|Firefox|Version)\/[\d.]+/g)||[]).pop()||'Browser unbekannt'} · ${glGrund||fehler?.message||'ohne Angabe'}`);
+  throw fehler;}}
+// Grafik im laufenden Spiel verloren: Karte zeigen; kommt sie zurueck, laedt die Seite einmal neu (dann in der leichten Stufe)
+$('game').addEventListener('webglcontextlost',e=>{e.preventDefault();try{store.set('gfxAuto',3);}catch{}glCard('Die Grafik des Browsers ist ausgestiegen. Das Spiel versucht, sie zurückzuholen, und startet dann neu. Passiert nichts, drück auf „Erneut versuchen“.','','Kurzer Grafik-Aussetzer');});
+$('game').addEventListener('webglcontextrestored',()=>location.reload());
 {const gl2=renderer.getContext(),dbg=gl2.getExtension('WEBGL_debug_renderer_info');const gpu=dbg?String(gl2.getParameter(dbg.UNMASKED_RENDERER_WEBGL)||''):'';
  SOFT_GL=/swiftshader|software|llvmpipe|basic render/i.test(gpu);
  if(new URLSearchParams(location.search).has('diag'))setTimeout(()=>toast('🔍 Grafik: '+(gpu||'unbekannt')+(SOFT_GL?' (Software)':'')+' · '+renderer.capabilities.maxTextureSize+'px max',6),1200);}
