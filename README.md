@@ -2628,9 +2628,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
-## Runde 135: Kirmes bei Nacht und echtes Eis (1.0.36)
+## Runde 135: Kirmes bei Nacht und echtes Eis (1.0.37)
 
-- **Magnet-Kirmes**: Festplatz mit Schachbrett-Pflaster und warmen Lichtkreisen statt leerer Wiese (`festBoden`), am Horizont blinkende Riesenraeder, Tuerme und Zeltdaecher (`lichterFerne`, ein Zeichenaufruf).
+- **Magnet-Kirmes**: Festplatz mit Schachbrett-Pflaster und warmen Lichtkreisen statt leerer Wiese (`festBoden`), am Horizont blinkende Riesenraeder, Tuerme und Zeltdaecher (`lichterFerne`, ein Zeichenaufruf, gleich gross auf jedem Bildschirm).
 - **Eisstock-See**: Glatteis in tiefem Blau mit Platten und Rissen (`eisPlatten`), Schneewehen mit blauen Schatten, gefrorene Tuempel und Glitzer in der Naehe (`eisBoden`).
 - QA: 342 Tests, Bilder beider Strecken in Desktop- und Handyfassung. Nicht geprueft: echtes Handy, echter N5100.
 
