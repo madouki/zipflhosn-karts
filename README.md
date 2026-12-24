@@ -2604,3 +2604,7 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 ## Runde 123: Kuckucks-Galopp (1.0.24)
 - Eigene Musik für den Kuckucksuhr-Flug (`songs.json` „uhr", `art/r97/band.py`): Blaskapelle mit Klarinette und Xylophon, Tick-Tack-Holzblock und Kuckucksrufen auf der Okarina, 150 Schläge. Zahnräder und Pendel laufen im Takt der Musik.
 - Die Angreifer sind jetzt mechanische Kuckucke statt der Jäger. Fehler behoben: Wartende Angreifer standen sichtbar unter der Strecke.
+
+## Runde 124: Jede Strecke mit eigenem Belag (1.0.25)
+- Neue Fahrbahnen (`BELAG`, `belagTex`, `belagMat`): Kopfsteinpflaster mit leuchtendem Moos im Geisterhaus, glühender Basalt in der Lava-Feste, Leuchtplatten im Neon-Pilzwald, Steinplatten in der Bucht, verschneites Pflaster am Eisstock-See, Schokotafel im Schoko-Matsch, Holzdielen auf der Magnet-Kirmes und in der Kuckucksuhr, Piste mit Spurrillen im Goldrausch-Canyon. Alles zur Laufzeit gezeichnet, keine zusätzlichen Downloads.
+- Eisenzäune in Geisterhaus und Lava-Feste; Zackenberge, windschiefes Dorf und Nebel am Horizont des Geisterhauses (`buildSpukPanorama`); Bierfluss statt türkisem Wasser auf der Bierstraße.
