@@ -1,0 +1,26 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {AUFGABEN,RAUM,neueAufgabe,aufgabeStep,aufgabeStand,sterne,merke} from './aufgaben.mjs';
+// Einfacher Fahrer: 26 m/s, begrenzter Lenkwinkel, faehrt auf zielFn(S,k) zu
+function fahr(ti,zielFn,extra={},max=95){const def=AUFGABEN[ti],S=neueAufgabe(def,{x:100,z:-50,ziel:{x:100,z:350}}),k={x:100,z:-50-RAUM+8,h:0,vx:0,vz:0,air:false,drift:false,bump:0,...extra},dt=1/60,ev=[];
+ for(let i=0;i<max*60&&!S.aus;i++){const [zx,zz,v=26]=zielFn(S,k),w=Math.atan2(zx-k.x,zz-k.z)-k.h,d=Math.atan2(Math.sin(w),Math.cos(w));k.h+=Math.max(-2.4*dt,Math.min(2.4*dt,d));const sp=Math.abs(d)>1?Math.min(v,15):v;k.vx=Math.sin(k.h)*sp;k.vz=Math.cos(k.h)*sp;k.x+=k.vx*dt;k.z+=k.vz*dt;for(const e of aufgabeStep(S,k,dt))ev.push(e);}
+ return {S,ev,k};}
+const naechst=(S,k)=>S.items.filter(q=>q.da).sort((a,b)=>Math.hypot(a.x-k.x,a.z-k.z)-Math.hypot(b.x-k.x,b.z-k.z))[0];
+const ok=(r,n)=>{assert.ok(r.ev.includes('fertig'),n+' nicht geschafft: '+aufgabeStand(r.S)+' t='+r.S.t.toFixed(1));assert.ok(r.S.sterne>=1&&r.S.sterne<=3);};
+test('zwoelf Aufgaben, jede Region und jede Art genau einmal',()=>{assert.equal(AUFGABEN.length,12);assert.equal(new Set(AUFGABEN.map(a=>a.ti)).size,12);assert.equal(new Set(AUFGABEN.map(a=>a.art)).size,12);});
+test('alles liegt auf der Spielwiese',()=>{for(const d of AUFGABEN){const S=neueAufgabe(d,{x:0,z:0,ziel:{x:0,z:300}});for(const q of S.items)assert.ok(Math.hypot(q.x,q.z)<RAUM-2,d.name);}});
+test('Ballons und Geister',()=>{for(const ti of [3,6])ok(fahr(ti,(S,k)=>{const q=naechst(S,k)||S;return [q.x,q.z,20];}),AUFGABEN[ti].name);});
+test('Zwoelf Uhr der Reihe nach',()=>ok(fahr(7,(S)=>{const q=S.items[Math.min(11,Math.floor(S.got))];return [q.x,q.z,22];}),'Uhr'));
+test('Falsche Stunde zaehlt nicht',()=>{const S=neueAufgabe(AUFGABEN[7],{x:0,z:0}),q=S.items[5];aufgabeStep(S,{x:q.x,z:q.z},.016);assert.equal(S.got,0);});
+test('Goldlore laesst sich einholen',()=>ok(fahr(1,(S,k)=>{const q=S.items[0];const l=Math.min(9,Math.hypot(q.x-k.x,q.z-k.z)*.35);return [q.x+Math.sin(q.h||0)*l,q.z+Math.cos(q.h||0)*l,28];}),'Lore'));
+test('Schafe eintreiben: hinter das Schaf fahren und zur Mitte draengen',()=>ok(fahr(0,(S,k)=>{const q=S.items.filter(s=>!s.drin).sort((a,b)=>Math.hypot(a.x-k.x,a.z-k.z)-Math.hypot(b.x-k.x,b.z-k.z))[0]||S.items[0];const dx=q.x-S.x,dz=q.z-S.z,l=Math.hypot(dx,dz)||1,hx=q.x+dx/l*13,hz=q.z+dz/l*13,rad=Math.hypot(k.x-S.x,k.z-S.z),cos=((k.x-S.x)*dx+(k.z-S.z)*dz)/(rad*l||1);return rad>l+3&&cos>.93?[S.x,S.z,13]:[hx,hz,20];},{},140),'Schafe'));
+test('Schatz: heiss heisst nah',()=>{ok(fahr(8,(S)=>[S.items[0].x,S.items[0].z,18]),'Schatz');const S=neueAufgabe(AUFGABEN[8],{x:0,z:0}),q=S.items[0];aufgabeStep(S,{x:q.x+6,z:q.z},.016);assert.ok(S.warm>.9);aufgabeStep(S,{x:q.x+45,z:q.z},.016);assert.ok(S.warm<.2);});
+test('Eisstock laesst sich ins Ziel schieben',()=>ok(fahr(9,(S,k)=>{const q=S.items[0],z=S.zielP,dx=z.x-q.x,dz=z.z-q.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,hinter=(q.x-k.x)*ux+(q.z-k.z)*uz;return hinter>2?[q.x,q.z,Math.min(24,8+l*.35)]:[q.x-ux*16,q.z-uz*16,22];}),'Stock'));
+test('Glocken: richtige Folge gewinnt, falsche beginnt neu',()=>{ok(fahr(10,(S)=>{if(S.zeig<S.folge.length)return [S.x,S.z,10];const q=S.items[S.folge[Math.min(S.got,4)]];return [q.x,q.z,20];}),'Glocken');
+ const S=neueAufgabe(AUFGABEN[10],{x:0,z:0});for(let i=0;i<600&&S.zeig<5;i++)aufgabeStep(S,{x:0,z:0},.016);assert.equal(S.t,0,'waehrend der Vorfuehrung laeuft keine Zeit');const f=S.items[(S.folge[0]+1)%4];assert.ok(aufgabeStep(S,{x:f.x,z:f.z},.016).includes('minus'));assert.equal(S.zeig,0);});
+test('Folge wiederholt nie dieselbe Glocke direkt',()=>{for(let s=0;s<40;s++){const F=neueAufgabe(AUFGABEN[10],{x:0,z:0,seed:s}).folge;for(let i=1;i<F.length;i++)assert.notEqual(F[i],F[i-1]);}});
+test('Kirschen einzeln zur Torte',()=>ok(fahr(11,(S,k)=>{const q=S.hat?S:naechst(S,k)||S;return [q.x,q.z,24];}),'Torte'));
+test('Lieferung: Rempler kosten Bier, leer ist verloren',()=>{ok(fahr(5,S=>[S.zielP.x,S.zielP.z,26]),'Bier');const S=neueAufgabe(AUFGABEN[5],{x:0,z:0,ziel:{x:0,z:400}});let e=[];for(let i=0;i<4;i++)e=aufgabeStep(S,{x:0,z:0,bump:1},.016);assert.ok(e.includes('aus'));});
+test('Sprung: Weite entscheidet ueber die Sterne',()=>{for(const [w,st] of [[54,3],[45,2],[33,1],[20,0]]){const S=neueAufgabe(AUFGABEN[4],{x:0,z:0});aufgabeStep(S,{x:0,z:2,air:true},.016);aufgabeStep(S,{x:0,z:2+w,air:true},.016);const e=aufgabeStep(S,{x:0,z:2+w,air:false},.016);if(st){assert.ok(e.includes('fertig'));assert.equal(S.sterne,st);}else{assert.ok(e.includes('minus'));assert.equal(S.aus,false);}}});
+test('Drift fuellt den Balken nur beim Driften',()=>{const S=neueAufgabe(AUFGABEN[2],{x:0,z:0});for(let i=0;i<120;i++)aufgabeStep(S,{x:0,z:0,drift:false},1/60);assert.equal(S.got,0);for(let i=0;i<500&&!S.aus;i++)aufgabeStep(S,{x:0,z:0,drift:true},1/60);assert.ok(S.aus&&S.sterne===3);});
+test('Zeit um und Weglaufen beenden die Aufgabe',()=>{const S=neueAufgabe(AUFGABEN[6],{x:0,z:0});let e;for(let i=0;i<61;i++)e=aufgabeStep(S,{x:0,z:0},1);assert.ok(S.aus);const Q=neueAufgabe(AUFGABEN[6],{x:0,z:0});assert.ok(aufgabeStep(Q,{x:0,z:200},.016).includes('aus'));});
+test('Nur bessere Ergebnisse werden gemerkt',()=>{let [a,b]=merke(null,3,2);assert.deepEqual([a,b],[{3:2},true]);[a,b]=merke(a,3,1);assert.deepEqual([a,b],[{3:2},false]);});

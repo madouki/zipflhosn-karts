@@ -10,3 +10,6 @@ test('Kleine Kuppen auf dem Weg heben ab, grosse nur mit Turbo oder gar nicht',(
  const weg=H.filter(q=>q.s!==undefined);assert.ok(weg.filter(q=>lift(q,31)).length>=6);assert.ok(weg.every(q=>!lift(q,15)));assert.ok(weg.some(q=>!lift(q,31)));});
 test('Feldweg endet genau an den Enden',()=>{const A={x:10,z:5},B={x:200,z:90},f=feldweg(A,B,.1);assert.ok(Math.hypot(f[0].x-10,f[0].z-5)<1e-9);assert.ok(Math.hypot(f.at(-1).x-200,f.at(-1).z-90)<1e-6);});
 test('Rallye: Tore aufsteigend, letztes nach halber Runde',()=>{const t=rallyeTore(W,100);assert.equal(t.length,8);assert.ok(Math.abs(t.at(-1).s-100-W.L/2)<1e-6);});
+import {kuestenweg,kuesteR,huegelAussen} from './huegel.mjs';
+test('Hinterland: Kuestenstrasse geschlossen, zwischen Ring und Strand, Huegel auf der Insel',()=>{const K=kuestenweg(),a=K[0],b=K.at(-1);assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<7);for(let i=0;i<6.3;i+=.05)assert.ok(kuesteR(i)>770&&kuesteR(i)<900);
+ for(const q of huegelAussen(K)){assert.ok(Math.hypot(q.x,q.z)+q.r<1012);assert.ok(q.h/q.r<.31);}});

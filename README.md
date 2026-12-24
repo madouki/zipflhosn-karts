@@ -2628,6 +2628,15 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 132: Groessere Insel, Aufgaben, Leben (1.0.33)
+
+- **Hinterland**: Radius 1050 statt 680 m (`worldR`), Kuestenstrasse (`kuestenweg`), 22 neue Huegel, zwoelf weitere Wege durch die grossen Stuecke (`HINTERLAND`): Schloss, Lavafestung mit Vulkan, Spukburg, Eisberge, Riesenkruege und mehr. 36 goldene Brezn.
+- **Zwoelf Aufgaben** (`aufgaben.mjs`, `spielwiesen`, `aufgabenTick`), je Region ein eigenes Spiel: Schafe eintreiben, Goldlore stoppen, Drift-Party, Geister fangen, Vulkansprung, Bier ausliefern, Ballons platzen, Zwoelf Uhr, Schatzsuche, Eisstock, Glockenspiel, Kirschen fuer die Torte. Start per Kreis neben einer Figur, bis zu drei Sterne, auf der Karte antippbar.
+- **Leben** (`leute.mjs`, `lebenTick`): bis zu acht andere Fahrer sind auf den Wegen unterwegs (kein Rennen), weichen aus, hupen und gruessen. Knapp 190 Bewohner in 24 Vierteln spazieren, plaudern und springen zur Seite. Wer hupt, bekommt Antwort.
+- **Behoben**: Hindernisse ueber 14 m Radius liessen Karts eindringen und setzten sie dann bis zu 25 m weit hinaus (`addObstacle`).
+- Regionen abseits der Strasse richten sich nach dem Winkel wie die Bodenfarbe (`regionOrt`).
+- QA: 335 Tests; Aufgaben im echten Spiel mit Testfahrer, 24 Durchfahrten, 110 Querfeldein-Fahrten, 36 Brezn, Cup. Nicht geprueft: echtes Handy, echter N5100, Klang.
+
 ## Runde 131: Die Strecken stehen in der Welt (1.0.32)
 
 - **Themenviertel** (`VIERTEL`, `viertelPlan`, `viertelBau`): In jeder Region steht das Herzstueck ihrer Strecke, und der Feldweg fuehrt mitten hindurch: Festzelt, Grotte, Goldmuehle, Donut-Bogen, Uhrwerkstor, Wurzelbogen, Geistervilla, Schmiedehalle, Kristalltor, Lichterbogen, Domschiff, Sudkessel. Daneben Vulkan, Riesen-Kuckucksuhr mit laufenden Zahnraedern, Kettenkarussell, Freifallturm, Riesendom, Torte und mehr.

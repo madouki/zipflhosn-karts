@@ -7,7 +7,11 @@ const TAU=Math.PI*2,mod=(a,n)=>((a%n)+n)%n;
 /** Abstand des Hoehenwegs vom Pilzberg in Richtung a (atan2(x,z)). An der Arena (unten, a=PI) weicht er nach aussen aus. */
 export function wegR(a){const w=Math.abs(Math.atan2(Math.sin(a-Math.PI),Math.cos(a-Math.PI))),k=Math.max(0,1-w/1.05);return 286+92*k*k*(3-2*k)+17*Math.sin(3*a+1)+10*Math.sin(5*a+.4);}
 /** Rundweg in gleich langen Schritten: [{x,z,a}], a = Fahrtrichtung. */
-export function hoehenweg(step=4){const raw=[],N=2400;for(let i=0;i<=N;i++){const a=i/N*TAU,r=wegR(a);raw.push([Math.sin(a)*r,Math.cos(a)*r]);}
+export const hoehenweg=(step=4)=>rundweg(wegR,step);
+/** Kuestenstrasse im Hinterland (R132), rund um die ganze Insel. */
+export const kuesteR=a=>838+34*Math.sin(3*a+.7)+18*Math.sin(7*a+1);
+export const kuestenweg=(step=5)=>rundweg(kuesteR,step);
+function rundweg(R,step){const raw=[],N=2400;for(let i=0;i<=N;i++){const a=i/N*TAU,r=R(a);raw.push([Math.sin(a)*r,Math.cos(a)*r]);}
  const cum=[0];for(let i=1;i<=N;i++)cum.push(cum[i-1]+Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]));
  const L=cum[N],n=Math.round(L/step),out=[];for(let k=0,i=0;k<n;k++){const s=k/n*L;while(cum[i+1]<s)i++;const f=(s-cum[i])/(cum[i+1]-cum[i]);out.push({x:raw[i][0]+(raw[i+1][0]-raw[i][0])*f,z:raw[i][1]+(raw[i+1][1]-raw[i][1])*f});}
  for(let k=0;k<n;k++){const p=out[(k+n-1)%n],q=out[(k+1)%n];out[k].a=Math.atan2(q.x-p.x,q.z-p.z);}out.L=L;return out;}
@@ -17,6 +21,11 @@ const AUF=[[.045,46,8.5,0],[.115,31,7,0],[.158,31,7.5,0],[.255,58,11,10],[.335,3
 const FREI=[[.62,178,62,15,'muehle'],[2.02,186,48,11,'huette'],[4.32,182,58,14,'eiche'],[5.45,170,46,10,'huette2'],[1.2,398,42,9,'eiche'],[4.95,402,44,10,'eiche']];
 export function huegelListe(W){const out=[];for(const [u,r,h,o] of AUF){const p=wegAt(W,u*W.L);out.push({x:p.x+Math.cos(p.a)*o,z:p.z-Math.sin(p.a)*o,r,h,s:u*W.L});}
  for(const [a,d,r,h,krone] of FREI)out.push({x:Math.sin(a)*d,z:Math.cos(a)*d,r,h,krone});return out;}
+/** Hinterland (R132): Kuppen auf der Kuestenstrasse [Anteil, Radius, Hoehe] und freie Huegel dahinter [Winkel, Abstand, Radius, Hoehe, Krone]. */
+const KAMM=[[.03,36,8.5],[.115,52,11],[.2,34,8],[.29,58,12],[.37,36,8.5],[.455,50,10.5],[.54,34,8],[.62,58,12],[.71,36,8.5],[.79,52,11],[.875,34,8],[.955,48,10]];
+const KUPPEN=[[.35,940,58,15,'eiche'],[1.05,952,50,13,'muehle'],[1.7,945,56,16,'huette'],[2.35,948,52,13,'eiche'],[3.0,942,60,17,'muehle'],[3.6,950,50,13,'eiche'],[4.2,944,56,15,'huette2'],[4.8,950,52,14,'eiche'],[5.45,942,58,16,'muehle'],[6.0,952,48,12,'eiche']];
+export function huegelAussen(K){const out=[];for(const [u,r,h] of KAMM){const p=wegAt(K,u*K.L);out.push({x:p.x,z:p.z,r,h,kueste:u*K.L});}
+ for(const [a,d,r,h,krone] of KUPPEN)out.push({x:Math.sin(a)*d,z:Math.cos(a)*d,r,h,krone});return out;}
 export function huegelH(H,x,z){let y=0;for(const q of H){const dx=x-q.x,dz=z-q.z,u=(dx*dx+dz*dz)/(q.r*q.r);if(u<1)y+=q.h*(1-u)*(1-u);}return y;}
 /** Steigung in Richtung (ux,uz). */
 export function huegelS(H,x,z,ux,uz){let s=0;for(const q of H){const dx=x-q.x,dz=z-q.z,u=(dx*dx+dz*dz)/(q.r*q.r);if(u<1)s+=-4*q.h*(1-u)*(dx*ux+dz*uz)/(q.r*q.r);}return s;}
