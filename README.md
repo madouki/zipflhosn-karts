@@ -2594,3 +2594,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Kathedrale: Posaunenengel auf Säulen, Banner, Sternengiebel, Fries und Krabben; innen Buntglasfenster und blaues Sternengewölbe (`naveTex`).
 - Riesenwächter als Marmorritter (`DM_Waechter`), Wasserfälle von den Inseln, Regenbogen, Taubenschwärme (`buildHimmelsschmuck`).
 - Fehler behoben: Die Warnschilder vor Schluchten standen auf allen Strecken spiegelverkehrt.
+
+## Runde 122: Aus dem Graben-Flug wird der Kuckucksuhr-Flug (1.0.23)
+- Die Flugstrecke führt jetzt durch das Innere einer riesigen Kuckucksuhr (`art/r122/create_uhr.py`, eigener Entwurf): geschnitzte Holzwände mit Fenstern (`uhrTex`), 
+  im Sekundentakt weiterrückende Zahnräder, Uhrenhäusl, Querbalken mit Tannenzapfen-Gewichten und schwingendem Pendel, Geschütze in Holz und Messing (`buildUhr`, `updateUhr`).
+- Hindernisse umgekleidet: Holzwand, Uhrtürl, heißer Dampf; am Kuckuckstürl ruft beim Volltreffer der Kuckuck. Flugplan, Ringe und Hindernis-Positionen sind unverändert.
+- Fehler behoben: Schild und Rückwand am Schacht zeigten in die falsche Richtung.
