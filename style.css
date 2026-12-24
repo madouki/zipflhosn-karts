@@ -2246,3 +2246,5 @@ body #menu #tracks .track.mit-foto:hover .foto,body #menu #tracks .track.mit-fot
 body #menu #tracks .track.mit-foto canvas{left:auto;right:4px;top:4px;bottom:auto;width:32%;height:auto;aspect-ratio:16/9;object-fit:contain;opacity:.95;z-index:2;background:#0a1a3a8c;border-radius:8px;padding:2px;box-sizing:border-box}
 body #menu #tracks .track.mit-foto:after{height:48%;background:linear-gradient(0deg,#061230e6,#06123000)}
 @media(prefers-reduced-motion:reduce){body #menu #tracks .track .foto{transition:none;transform:none!important}}
+/* R126 Aufraeumen (Nutzerwunsch): XP, Stufen, Erfolge, Taler, Rivale und Retro-Filter sind weg, Pause und Optionen nur mit dem Noetigen */
+#lockBtn,#qOnlineBadge,#onPerks,#resultProg,#resultStars,#rivalTag,#achPanel,#toppers .locked,#crtBtn,#bitBtn,#dcBtn,#pauseCrt,#pauseBit,#pauseDc,#pauseHud,#pauseTrip,#pauseWx,#pauseVib,#mirrorBtn,.track .taler{display:none!important}

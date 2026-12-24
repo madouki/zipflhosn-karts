@@ -2612,3 +2612,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 ## Runde 125: Almdorf-Belag und Vorschaubilder (1.0.26)
 - Almdorf-Galopp und Wiesnland: Kopfsteinpflaster mit blau-weißem Rand und Edelweiß (`BELAG.dorf`). Über die Wiese führen Feldwege mit Grasnarbe (`BELAG.feld`, `course.feldweg`), am Übergang liegt eine Holzschwelle.
 - Streckenauswahl mit echten Bildern aus dem Spiel (`assets/strecken/*.webp`), der Streckenplan sitzt klein oben rechts. Ohne Bild bleibt der alte Plan stehen. Der Platzhalter-Strich bei fehlender Bestzeit entfällt.
+
+## Runde 126: Aufgeräumt (1.0.27)
+- Keine Sprecherstimme mehr (`assets/audio/voice` gelöscht).
+- Entfernt: XP und Fahrerstufen, Saison, Wochenziele, Tagesaufgabe, Serie, Glücksbrezn, Erfolge, Wiesn-Taler, Spielmodule, Rivale, Retro-Filter und die Bonus-Seite. Alle Farben, Hupen und Aufsätze sind frei.
+- Im Rennen erscheinen nur noch Warnungen und Rundenzeiten (`WICHTIG`), das Ergebnis zeigt Platz, Zeit und Rangliste.
+- Flimmern: Schattenkarte rastet auf ganze Texel ein (`sunFolgt`) und läuft jedes Bild mit, alle gezeichneten Texturen haben anisotrope Filterung.

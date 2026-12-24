@@ -285,15 +285,15 @@ const TRACK_VER={0:4,1:3,2:2,3:4,4:3,5:3,6:2,7:1,8:1,9:1,10:1,11:1};
 for(const [i,v] of Object.entries(TRACK_VER))if(store.get('trackVer-'+i,0)!==v){try{for(const k of ['tt-','medal-','ghost-','bestlap-'])localStorage.removeItem('mr-'+k+i);for(const cc2 of [50,100,150]){localStorage.removeItem('mr-best-'+i+'-'+cc2);localStorage.removeItem('mr-stars-'+i+'-'+cc2);}}catch(e){}store.set('trackVer-'+i,v);}
 const KART_COLORS=[{c:0xff3b30,n:'Ruby / Rot'},{c:0xffc400,n:'Sunny / Gelb'},{c:0x00c2a8,n:'Mint / Türkis'},{c:0x8b5cff,n:'Nova / Violett'},{c:0xffc93c,n:'Goldpilz',gold:true},
  // R44: Lackierungen, die mit der Fahrerstufe freigeschaltet werden
- {c:0x2f8cff,n:'Blitz / Blau',lvl:2},{c:0xff7a1a,n:'Lava / Orange',lvl:3},{c:0x22c55e,n:'Wald / Grün',lvl:5},{c:0xff5fc8,n:'Bonbon / Pink',lvl:7},{c:0xeef1f6,n:'Diamant / Weiß',lvl:10},
+ {c:0x2f8cff,n:'Blitz / Blau'},{c:0xff7a1a,n:'Lava / Orange'},{c:0x22c55e,n:'Wald / Grün'},{c:0xff5fc8,n:'Bonbon / Pink'},{c:0xeef1f6,n:'Diamant / Weiß'},
  // R65: nur durch Online-Rennen (Anzahl Online-Rennen, progress.mjs ONLINE_UNLOCKS)
- {c:0x5aa9ff,n:'Wiesn Blau-Weiß',onl:1},{c:0xa0602a,n:'Lebkuchen',onl:3},{c:0xff66aa,n:'Pixel-Pink',onl:5},
+ {c:0x5aa9ff,n:'Wiesn Blau-Weiß'},{c:0xa0602a,n:'Lebkuchen'},{c:0xff66aa,n:'Pixel-Pink'},
  {c:0xb4b4c4,n:'Konsolengrau',cheat:true}];
 const onlRaces=()=>store.get('prog',{}).onl||0;let crownMine=null;const hasCrown=()=>crownMine??(crownMine=!!store.get('prog',{}).crown);
 // R66: Aufsatz (Voxel-Kosmetik) - gewaehlt im Menue, freigeschaltet durch Stufe, Serie, Online-Rennen, Online-Sieg
 const TOPPER_IDS=new Set(TOPPERS.map(t=>t.id).filter(id=>id!=='none'));
-const topperMe=()=>({level:progLevel(),streakBest:store.get('streak',{}).best||0,onl:onlRaces(),crown:hasCrown(),weekly:store.get('weeklyWins',0),mods:store.get('mods',[]).length,season:seasonLvl()});
-let topperMine;const myTopper=()=>topperMine!==undefined?topperMine:(topperMine=topperFor(store.get('topper',null),topperMe()));
+const topperMe=()=>({level:99,streakBest:99,onl:99,crown:true,weekly:99,mods:99,season:99});
+let topperMine;const myTopper=()=>topperMine!==undefined?topperMine:(topperMine=topperFor(store.get('topper',null)||'none',topperMe()));
 const topperOk=t=>typeof t==='string'&&TOPPER_IDS.has(t)?t:null;
 const progLevel=()=>levelOf(store.get('prog',{xp:0}).xp||0).level;
 // R47 Spiegel-Modus (ab Fahrerstufe 3): das Bild wird gespiegelt (auch Schilder, wie im grossen Vorbild), die Lenkung
@@ -401,10 +401,10 @@ catch(e){
  if(new URLSearchParams(location.search).has('diag'))setTimeout(()=>toast('🔍 Grafik: '+(gpu||'unbekannt')+(SOFT_GL?' (Software)':'')+' · '+renderer.capabilities.maxTextureSize+'px max',6),1200);}
 // Shaderfehler nur im Testmodus pruefen: getProgramInfoLog wartet sonst bei jeder Neukompilierung auf den Treiber
 if(renderer)renderer.debug.checkShaderErrors=TEST;
-renderer.setPixelRatio(Math.min(devicePixelRatio,quality.dprCap,SOFT_GL?.72:9));renderer.shadowMap.enabled=!LITE&&!SOFT_GL;renderer.shadowMap.type=T.PCFShadowMap;if(coarseInput)renderer.shadowMap.autoUpdate=false;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.35,900),worldRoot=new T.Group(),actors=new T.Group();let world=new T.Group();scene.add(worldRoot,actors);worldRoot.add(world);
+renderer.setPixelRatio(Math.min(devicePixelRatio,quality.dprCap,SOFT_GL?.72:9));renderer.shadowMap.enabled=!LITE&&!SOFT_GL;renderer.shadowMap.type=T.PCFShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.5,900),worldRoot=new T.Group(),actors=new T.Group();let world=new T.Group();scene.add(worldRoot,actors);worldRoot.add(world);
 const hemi=new T.HemisphereLight(0xffffff,0x587540,2);scene.add(hemi);
-const sun=new T.DirectionalLight(0xfff7db,3);sun.castShadow=!LITE&&!SOFT_GL;sun.shadow.mapSize.set(coarseInput?512:768,coarseInput?512:768);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:1,far:360});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+const sun=new T.DirectionalLight(0xfff7db,3);sun.castShadow=!LITE&&!SOFT_GL;sun.shadow.mapSize.set(coarseInput?512:768,coarseInput?512:768);Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:360});sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;scene.add(sun,sun.target);
 const headlight=new T.PointLight(0xfff0d8,0,30,1.4);if(!LITE)scene.add(headlight);
 const fill=new T.DirectionalLight(0xbfd4ff,.45);fill.position.set(-60,40,-90);scene.add(fill);
 const shaderTime={value:0};
@@ -607,7 +607,7 @@ function sphere(parent,material,x,y,z,sx,sy=sx,sz=sx){const m=mesh(new T.SphereG
 function box(parent,material,x,y,z,a,b,c){return mesh(new T.BoxGeometry(a,b,c),material,parent,x,y,z);}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const hex=c=>'#'+new T.Color(c).getHexString();
-function canvasTex(w,h,draw,repeat=false){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping;return t;}
+function canvasTex(w,h,draw,repeat=false){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=LITE?2:8;if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping;return t;}
 function label(text,bg='#fff1d9',fg='#28523c',w=512,h=128){const tex=canvasTex(w,h,(q)=>{q.fillStyle=bg;q.fillRect(0,0,w,h);q.fillStyle=fg;q.font=`italic 900 ${Math.round(h*.56)}px Zipfl,"Trebuchet MS",Arial,sans-serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(text,w/2,h/2+h*.03,w*.94);});return new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});}
 function skyTexture(top,bottom){return canvasTex(2,256,(q)=>{const g=q.createLinearGradient(0,0,0,256);g.addColorStop(0,top);g.addColorStop(.62,bottom);g.addColorStop(1,bottom);q.fillStyle=g;q.fillRect(0,0,2,256);});}
 const speckCache=new Map();
@@ -698,7 +698,10 @@ function notice(text,duration=1.3,big=false){if(!big&&(state==='race'||state==='
 // R110 Meldungszentrale (meldung.mjs): im Rennen ein Platz, eine Meldung, Wichtiges zuerst. Menue und Ergebnis zeigen sofort.
 const mz=mzNeu(),mzZu=()=>!!$('stage')?.classList.contains('in')||document.body.classList.contains('introcam');
 function mzShow(text,cls){const el=$('toast');el.textContent=text;el.className='';void el.offsetWidth;el.className='show '+cls;}
+// R126: im Rennen nur noch Warnungen und Rundenzeiten, kein Lob fuer jeden Turbo
+const WICHTIG=/WARNUNG|ANFLUG|UMDREHEN|ZURÜCK AUF|VERPASST|ZU FRÜH|LETZTE|RUNDE \d|FLUT!|ZEIT UM|GEIST/i;
 function toast(text,duration=1.4,cls=''){if(state!=='race'&&state!=='countdown'){mz.t=0;mz.r=0;mz.next=null;mzShow(text,cls);toastTimer=duration;return;}
+ if(!worldMode&&!(net&&net.setup)&&!WICHTIG.test(text))return;
  toastTimer=0;if(mzMelde(mz,text,duration,cls,mzZu()||coachT>0&&!/bad/.test(cls))==='zeigen')mzShow(text,cls);}
 
 // ---------------------------------------------------------------- Strecke: Tabelle, Projektion, Hoehe
@@ -1458,7 +1461,7 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
   buildTunnels();buildBridges();buildRails();buildForkVisuals();if(hpipes.length)buildHalfpipes();buildR60Late();
  bm('flags+fences');buildChevrons();bm('chevrons');
  standPlan();buildScenery(random);bm('scenery');
- buildRamps();buildPads();buildSwingers();buildSpores();buildStands();buildChallenges();buildVoxDeco();buildModule();buildTaler();bm('ramps..stands');
+ buildRamps();buildPads();buildSwingers();buildSpores();buildStands();buildChallenges();buildVoxDeco();bm('ramps..stands');
  boxes=[];for(const v of course.boxes){let d=cpDist(v);if(lapDist(d+52)<66)d=lapDist(d+72);for(const k of [-4,0,4]){const s=sample(d,k);boxes.push({distance:d,offset:k,x:s.p.x,z:s.p.z,baseY:s.p.y+1.6,cooldown:0});}}
  for(const f of forks){const rel=Math.round(f.span*.55),d=f.dA+rel,o=f.offT[rel];for(const k of [-2.6,2.6]){const s=sample(d,o+k);boxes.push({distance:lapDist(d),offset:o+k,x:s.p.x,z:s.p.z,baseY:Math.max(0,s.p.y)+1.6,cooldown:0});}}
  // R65: Itemboxen als Retro-Pixel-"?"-Bloecke (voxel.mjs) - der Fake-Block sieht genauso aus, nur mit kopfstehendem "¿"
@@ -1519,7 +1522,7 @@ function placeRacers(){ensureR60Protos();const cls=CLASSES[cc];racers=[];
   racers[id]=r;}
  if(!reuse){kartPool={sig,meshes:order.map(id=>racers[id].mesh)};warmKarts();}
  // Rivale (R46): einer aus den ersten drei Startplaetzen, faehrt etwas besser als sein Klassenwert
- rivalId=isTT()||worldMode||on?null:pickRival(ai);if(rivalId!==null)racers[rivalId].skill=Math.min(.98,racers[rivalId].skill+.1);
+ rivalId=isTT()||worldMode||on?null:null;if(rivalId!==null)racers[rivalId].skill=Math.min(.98,racers[rivalId].skill+.1);
  racers.forEach(r=>{vertical(r,1/60);syncKart(r,0);});syncKartInstances();camH=racers[0].h;lastPlace=racers.length;setupGhost();}
 // ---------------------------------------------------------------- Zeitfahren: Geist der eigenen Bestzeit + Medaillen
 const isTT=()=>mode==='tt'&&!gp.active;
@@ -2095,7 +2098,7 @@ function chResult(c,v){const C=CH[c.kind],st=starsFor(c.kind,v,c.stars),old=chSt
  if(st>old&&!TEST)store.set('owcs-'+c.id,st);const xp=challengeXP(old,st);if(xp>0)addXP(xp);
  chPop(c.kind,C.name+' · '+c.name,fmt(c.kind,v),st,rb.fresh?(xp?`NEUER REKORD · +${xp} XP`:'NEUER REKORD'):`Rekord ${fmt(c.kind,rb.best)}`,3.2);
  if(rb.fresh){SFX.cheer();burst(racers[0],0xffd452,20);if(net&&net.setup)chatSend({t:`${C.icon} ${c.name}: ${fmt(c.kind,v)} ${'★'.repeat(st)} – neuer Rekord!`});}else if(st)SFX.pickup();else SFX.wrong();chHud();}
-function addXP(n){const pr=store.get('prog',{xp:0,ach:[],done:[],won:[]}),before=levelOf(pr.xp||0).level;pr.xp=(pr.xp||0)+n;if(!TEST)store.set('prog',pr);const after=levelOf(pr.xp).level;
+function addXP(n){const pr=store.get('prog',{xp:0,ach:[],done:[],won:[]}),before=levelOf(pr.xp||0).level;return;const after=levelOf(pr.xp).level;
  if(after>before){setTimeout(()=>toast(`⬆ FAHRERSTUFE ${after}!`,2,'good'),900);playClip('s_c_levelup',sfxGain,.9);}}
 function chTick(dt){if(!owCh||!owCh.list.length)return;const p=racers[0];if(!p||p.net)return;const d=lapDist(p.distance),prev=owCh.prevD;owCh.prevD=d;
  const crossed=x=>prev!==null&&wrapDiff(prev,x)<0&&wrapDiff(d,x)>=0&&wrapDiff(d,x)<25,onRoad=Math.abs(p.offset)<12&&!(p.y>groundAt(p.distance,p.offset).y+6);
@@ -2316,7 +2319,7 @@ function owReset(){if(trip&&trip.kind!=='cup')trip=null;if(tripFx)tripFx.g.visib
  for(const im of fx.coinParts){for(let i=0;i<OW.coins;i++)im.setMatrixAt(i,_zeroM);im.instanceMatrix.needsUpdate=true;}
  owHud();}
 // Erfolg direkt gutschreiben (Grand Prix, Wiesnland-Missionen)
-function grantAch(id){const pr=store.get('prog',{xp:0,ach:[],done:[],won:[]});if((pr.ach||[]).includes(id))return;pr.ach=[...(pr.ach||[]),id];store.set('prog',pr);const a=achById(id);if(a){toast('🏅 ERFOLG: '+a.n,2.4,'good');playClip('s_c_unlock',sfxGain,.8);}}
+function grantAch(id){return;const pr=store.get('prog',{xp:0,ach:[],done:[],won:[]});if((pr.ach||[]).includes(id))return;pr.ach=[...(pr.ach||[]),id];store.set('prog',pr);const a=achById(id);if(a){toast('🏅 ERFOLG: '+a.n,2.4,'good');playClip('s_c_unlock',sfxGain,.8);}}
 function owComplete(id,label){const fx=owFx;fx.done=progressAdd(fx.done,id);store.set('owDone',fx.done);if(fx.done.length>=3)grantAch('ow');const p=racers[0];
  if(p){p.boost=Math.max(p.boost,1.6);p.spores=Math.min(MAX_SPORES,(p.spores||0)+3);}
  SFX.boost();toast(`${label} GESCHAFFT! ★ ${fx.done.length}/${fx.total}`,2,'good');elemBurst(p,[0xffe45c,0x5ad1ff,0xffffff],24,1);owHud();}
@@ -2949,7 +2952,7 @@ const talerMask=i=>store.get('taler',{})[i]||0;
 const talerGeist=new T.MeshStandardMaterial({color:0xffd98a,transparent:true,opacity:.3,depthWrite:false,roughness:.4});persistentMats.add(talerGeist);
 function talerObj(){const o=P.taler?.getObjectByName('TL_Taler');if(!o){const m=voxObj('taler');m.scale.setScalar(1.25);m.userData.geist=g=>{m.material=g?talerGhost:voxMat;};return m;}
  const c=o.clone(true);c.position.set(0,0,0);c.scale.setScalar(1.12);const L=[];c.traverse(q=>{if(q.isMesh){q.castShadow=true;L.push([q,q.material]);}});c.userData.geist=g=>{for(const [q,m] of L){q.material=g?talerGeist:m;q.castShadow=!g;}};return c;}
-function buildTaler(){talerSpots=[];if(course.openWorld||selected<0||selected>=12||!length)return;const rs=ramps.filter(q=>!q.gap),seed=course.seed||0,spots=[[lapDist(length*.27),5.4,1.3],[lapDist(length*.53),-5.4,1.3]];
+function buildTaler(){talerSpots=[];return;/* R126: Taler-Suche entfernt */if(course.openWorld||selected<0||selected>=12||!length)return;const rs=ramps.filter(q=>!q.gap),seed=course.seed||0,spots=[[lapDist(length*.27),5.4,1.3],[lapDist(length*.53),-5.4,1.3]];
  if(rs.length){const q=rs[(seed+1)%rs.length];spots.push([lapDist(q.end+(rs.length>1?8:15)),q.off+(rs.length>1?0:1.5),3.3]);}else spots.push([lapDist(length*.8),0,1.3]);
  spots.forEach(([d,off,lift],k)=>{for(let i=0;i<12&&(inGap(d)||hasMag(d)||inTunnel(d)||loopAt(d)||(modSpot&&Math.abs(wrapDiff(d,modSpot.d))<10));i++)d=lapDist(d+16);
   const s=sample(d,off),y=Math.max(0,groundAt(d,off).y)+lift,g=new T.Group(),m=talerObj();g.add(m);g.position.set(s.p.x,y,s.p.z);world.add(g);talerSpots.push({g,m,k,d,x:s.p.x,y,z:s.p.z,got:false});});}
@@ -4523,7 +4526,7 @@ function r60IslandDecor(){const th=course.theme,proto=th==='beach'?palmProto():t
 // ---------------------------------------------------------------- Partikel (Pool, keine Allokation im Rennen)
 const _zeroM=new T.Matrix4().makeScale(0,0,0),_col=new T.Color();
 function fxMesh(geo,material,n){const im=new T.InstancedMesh(geo,material,n);im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.frustumCulled=false;im.castShadow=false;for(let i=0;i<n;i++){im.setMatrixAt(i,_zeroM);im.setColorAt(i,_col.setHex(0xffffff));}scene.add(im);return im;}
-const SPARKS=260,sparkMesh=fxMesh(new T.BoxGeometry(.16,.16,.16),new T.MeshBasicMaterial({color:0xffffff}),SPARKS),sparkPool=Array.from({length:SPARKS},()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,life:0}));let sparkIdx=0;
+const SPARKS=260,sparkMesh=fxMesh(new T.IcosahedronGeometry(.105,LITE?0:1),new T.MeshBasicMaterial({color:0xffffff}),SPARKS),sparkPool=Array.from({length:SPARKS},()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,life:0}));let sparkIdx=0;
 // Konfetti (R30): eigene Instanzen statt Funken - groessere, drehende Zettelchen mit Schwanken
 // Schwindel-Sterne (R46): nach einem Dreher kreisen drei gelbe Sterne ueber dem Kopf des Fahrers
 const DIZZY_N=36,dizzyGeo=(()=>{const sh=new T.Shape();for(let i=0;i<10;i++){const a=i/10*TAU-Math.PI/2,rr=i%2?.1:.24;sh[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr);}return new T.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:false}).center();})(),dizzyMesh=fxMesh(dizzyGeo,new T.MeshBasicMaterial({color:0xffe14a}),DIZZY_N);let dizzyOn=false;
@@ -4805,14 +4808,11 @@ let audioReady=false;
 function armAudio(){if(audioReady)return;audioReady=true;if(soundOn){audioInit();playBgm(state==='menu'||state==='finished'?'menu':raceTrack());if(state==='menu')say('welcome');}}
 addEventListener('pointerdown',armAudio,{once:true});addEventListener('keydown',armAudio,{once:true});
 addEventListener('keydown',e=>{if(introT>.3&&!e.repeat){introT=.3;stopFanfare(.12);}if(!e.repeat)finSkip();});addEventListener('pointerdown',()=>{finSkip();if(introT>.3){introT=.3;stopFanfare(.12);}});
-// R54: 'shield' (sagte noch "Sternenschild") und 'welcome' (alter Spielname) sind stumm, bis neue Aufnahmen da sind
-const VOICE={start:'Auf die Plätze — fertig — los!',lap2:'Runde zwei',lastlap:'Letzte Runde!',turbo:'Turbo!',hit:'Volltreffer!',ouch:'Autsch!',banana:'Banane gelegt!',lead:'Du führst!',win:'Erster Platz!',podium:'Aufs Treppchen!',finish:'Im Ziel!',best:'Neue Bestzeit!',rocket:'Raketenstart!',early:'Zu früh!',trick:'Super Trick!',spores:'Volle Sporen-Power!',gpnext:'Weiter zum nächsten Rennen!',gpwin:'Grand-Prix-Sieger!',gppodium:'Aufs Grand-Prix-Treppchen!',gpfinish:'Grand Prix beendet!',coaster:'Super-Achterbahn!',launch:'Magnet-Katapult!'};
-const VIP=new Set(['start','lap2','lastlap','win','podium','finish','best','gpnext','gpwin','gppodium','gpfinish']);
 const SFX_MAX={c_win:5.2,c_cheer:3.4,c_lose:3.4,pickup:1.2,banana:1.6,hit:1,cheer:4,jingle:8,goodtry:6,finallap:4,c_glock:4.6,c_horn0:1,c_horn1:1.2,c_horn2:1.1,c_horn3:1.2,c_horn4:1.2,spore:.6,ramp:1.3,trick:1.1,rocket:1.8,boost:1.4,lap:1.6,bump:.8,drift:1.2,launch:2.4};
 // Musik bleibt das Fundament. Kurze Hinweise liegen darueber, Kollisionen und Jubel dahinter.
 const AUDIO_MIX={effects:.78,voice:.95,music:.49,world:.82};
 const SFX_RMS={c_star:.085,c_cheer:.1,c_hurra:.085,c_ohh:.085,c_crowd:.1,c_whoosh:.08,c_bump:.09,c_land:.09,c_slip:.075,c_spin:.075,c_warn:.09,c_hop:.07,c_overtake:.07,hit:.095,bump:.075,drift:.075,cheer:.075,boost:.105,rocket:.105,ramp:.095,spore:.09,jingle:.14,goodtry:.12,finallap:.115,c_glock:.115,c_horn0:.1,c_horn1:.1,c_horn2:.095,c_horn3:.1,c_horn4:.1,launch:.11};
-const CLIPS={};for(const k of Object.keys(VOICE))CLIPS['v_'+k]='assets/audio/voice/'+k+'.mp3';for(const k of Object.keys(SFX_MAX))CLIPS['s_'+k]='assets/audio/sfx/'+k+'.mp3';
+const CLIPS={};for(const k of Object.keys(SFX_MAX))CLIPS['s_'+k]='assets/audio/sfx/'+k+'.mp3';
 // R44: selbst synthetisierte Chiptune-Effekte (art/r44/make_chiptune.mjs) haben Vorrang vor den Samples
 const CHIP=['coin','item','lap','mt1','mt2','mt3','boost','hit','bump','slip','trick','ring','rocket','beep','go','cheer','whirl','sand','whistle','bell','moo','grab','meteor','boom','thunder','levelup','unlock','star','mega','shrink','squash','ink','megaloop','sun',
  'crowd','ohh','hurra','hop','boing','overtake','shield','throw','fake','fakepop','spin','flat','unflat','warn','crown','select','whoosh','land','splash','wrong','bonus','spiky','crush','win','lose','glock','horn0','horn1','horn2','horn3','horn4'];for(const k of CHIP)CLIPS['s_c_'+k]='assets/audio/sfx/chip/'+k+'.wav';
@@ -4833,11 +4833,8 @@ function trackEffect(src){effectSources.add(src);src.onended=()=>{effectSources.
 function playClip(k,bus,vol=1,rate=1){const b=clipBuf[k],fx=k.startsWith('s_');if(!soundOn||!b||!ctx||(fx&&state==='paused'))return null;
  const t=ctx.currentTime;if(fx&&((t-(clipPlayed[k]??-99))<.09||effectSources.size>=18))return true;
  const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const g=ctx.createGain();g.gain.value=vol*(clipNorm[k]||1);s.connect(g);g.connect(bus||sfxGain||masterGain);if(fx){clipPlayed[k]=t;trackEffect(s);}s.start();return s;}
-function speak(text){if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('de'));if(v)u.voice=v;u.rate=1.1;u.volume=.6;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}}
-function say(key){if(!soundOn||!VOICE[key])return;const now=performance.now(),busy=voiceSrc&&now<duckUntil;
- if(busy&&VIP.has(voiceKey)){if(VIP.has(key))voiceQueue=key;return;}
- if(ctx&&clipBuf['v_'+key]){try{voiceSrc?.stop();}catch{}voiceSrc=playClip('v_'+key,voiceGain,1);voiceKey=key;duckUntil=now+clipBuf['v_'+key].duration*1000+180;return;}
- if(!clipFail['v_'+key]){pendingVoice={key,t:now};return;}speak(VOICE[key]);}
+// R126 (Nutzerwunsch): keine Sprecherstimme mehr. Musik, Effekte und die Anzeige sagen alles Noetige.
+function say(){}
 function stopVoice(){try{voiceSrc?.stop();}catch{}voiceSrc=null;voiceQueue=null;pendingVoice=null;duckUntil=0;try{speechSynthesis.cancel();}catch{}}
 // AudioParam nur bei spuerbarer Aenderung und laufendem Kontext nachfuehren (R44): jeder setTargetAtTime-
 // Aufruf legt ein Automationsereignis an. Bei pausiertem Kontext (Handy vor dem ersten Tippen, Ton aus,
@@ -5125,7 +5122,7 @@ function splitSharedMaterials(root){
   if(ch)o.material=Array.isArray(o.material)?mats:mats[0];});}
 function start(){$('shareBtn').hidden=true;wxRestore();blues=[];introT=(introForce||(!TEST&&!(net&&net.setup)))&&!worldMode?INTRO.total:0;introPrev=null;finEnd();if(loisl){loisl.mode='';loisl.snap=true;}if(tsu){tsu.t0=null;tsu.msg='';tsu.at=course.tsunami?.at??44;}if(!(net&&net.setup&&net.setup.b))battleStop();setTimeout(()=>{if(worldMode&&!net&&mode==='world'&&state==='countdown'&&!battle)battleStart();},0);if(gp.active)selected=gp.list?gp.list[gp.race]:gp.race;worldMode=trip?.kind==='cup'||(isOW(mode)&&!gp.active);if(worldMode){if(selected!==WORLD_IDX)lastRaceSel=selected;selected=WORLD_IDX;}else if(selected===WORLD_IDX)selected=lastRaceSel;document.body.classList.toggle('ow',worldMode);if(!worldMode)owPortalHide();syncTrackButtons();keys.clear();buildCourse();if(worldMode)owReset();setAmbience(!!theme.ember);state='countdown';elapsed=0;countdown=3;if(introT>0){if(introSeen.has(selected)&&!introForce)introT=INTRO.kurz;introSeen.add(selected);}introLen=introT;startPress=-1;noticeTimer=0;stats=newStats();wxStart();
  for(const id of ['menu','result','ceremony','pausePanel'])$(id).hidden=true;$('hud').hidden=false;$('pause').hidden=false;$('touch').hidden=false;$('gpBadge').hidden=!gp.active;$('tourHud').hidden=!tourOn;if(tourOn)tourHudTick();$('hud').classList.toggle('tt',isTT());$('ttGhost').hidden=$('ttMedal').hidden=!isTT();if(isTT())for(const b of boxes)b.cooldown=1e9;
- raceMirror=!(net&&net.setup)&&mirrorOn&&!worldMode&&!isTT()&&progLevel()>=MIRROR_LVL;document.body.classList.toggle('mirror',raceMirror);
+ raceMirror=!(net&&net.setup)&&mirrorOn&&!worldMode&&!isTT();document.body.classList.toggle('mirror',raceMirror);
  document.body.classList.add('racing');document.body.classList.remove('cer');if(soundOn)audioInit();scapeStart(course.openWorld?'forest':course.theme);stageCard();talerReset();syncHeadlights();finishMusicAt=0;if(introT>0){stopBgm();playFanfare(introLen>INTRO.kurz?1.9:0);if(introLen>INTRO.kurz)SFX.cheer();}else playBgm(raceTrack());setBgmRate(course.bgmRate||1);stopVoice();say('start');updateCamera(1,true);
  splitSharedMaterials(scene);if(SOFT_GL&&!softNoted&&!store.get('softNote',0)){softNoted=true;store.set('softNote',1);toast('⚙ Grafik gedrosselt – keine Grafikkarte aktiv',2.4,'');}if(worldMode||course.openWorld)toast(`${course.name} · ${isTT()?'Zeitfahren':ccName(cc)}${raceMirror?' · 🪞 Spiegel':''}`,2.2);const introCls=()=>introT>0?'intro':'';document.body.classList.toggle('introcam',introT>0);if(isTT()&&ghost)setTimeout(()=>toast(ghost.duel?`👻 GEIST-DUELL gegen ${ghost.duel.name} – schlag ${format(ghost.duel.time)}!`:'👻 Dein Geist fährt mit – schlag ihn!',ghost.duel?2.8:2,introCls()),2300);if(coarseInput){wantFs=true;enterFs();}}
 function home(){finEnd();trip=null;if(tripFx)tripFx.g.visible=false;scapeStop();if(menuMode==='online'&&mode!=='online'){mode='online';setTimeout(()=>{syncModeUi();refreshMenu();syncModeUi();},0);}wxRestore();battleStop();document.body.classList.remove('mirror','ow');raceMirror=false;owPortalHide();setAmbience(false);gp.active=false;state='menu';keys.clear();buildCourse();for(const id of ['hud','touch','pause','pausePanel','result','ceremony'])$(id).hidden=true;$('menu').hidden=false;setText('message','');document.body.classList.remove('racing','cer');if(engine)engine.g.gain.value=0;SFX.hum(false);stopVoice();finishMusicAt=0;playBgm('menu');refreshMenu();}
@@ -5150,13 +5147,13 @@ function hornPlay(id,h){const r=racers[id];if(!r?.mesh)return;const pl=racers[0]
 function seasonState(){const key=seasonKey(weekKey())||'';const st=store.get('season',null);
  return st&&st.key===key?st:{key,xp:0};}
 const seasonLvl=()=>seasonLevel(seasonState().xp).level;
-function addSeasonXp(n){if(!(n>0))return;const st=seasonState(),before=seasonLevel(st.xp).level;
+function addSeasonXp(n){return;if(!(n>0))return;const st=seasonState(),before=seasonLevel(st.xp).level;
  st.xp=Math.round(st.xp+n);store.set('season',st);const after=seasonLevel(st.xp).level;
  if(after>before){const rw=SEASON_REWARDS.filter(r=>r.lvl>before&&r.lvl<=after);
   rw.forEach((r,i)=>setTimeout(()=>{toast(`🌿 SAISON-STUFE ${r.lvl}: ${r.icon} ${r.what} FREI!`,3,'good');SFX.crown();},500+i*1700));
   topperMine=undefined;seasonRefresh();}}
 // Saison-Hupen (Stufe 4 Zugpfeife, Stufe 8 Gockel) zaehlen im Hupe-Rundlauf mit
-const hornsUnlocked=()=>{const l=seasonLvl(),u=[0,1,2];if(l>=4)u.push(3);if(l>=8)u.push(4);return u;};
+const hornsUnlocked=()=>[0,1,2,3,4];
 function hornMine(){const r=racers[0];if(!r||state!=='race'&&state!=='countdown')return;if((r.hornCd||0)>elapsed)return;r.hornCd=elapsed+1.1;
  const u=hornsUnlocked(),h=u[hornNext%u.length];
  if(net&&net.setup)chatSend({h});else hornPlay(0,h);hornNext=(hornNext+1)%u.length;}
@@ -5717,39 +5714,28 @@ function takeRidePhoto(){photoPending=false;const p=racers[0];if(!p)return;
  SFX.shutter();}
 function showRidePhoto(){const rp=$('ridePhoto');if(!rp)return;rp.hidden=!ridePhoto;if(ridePhoto){rp.querySelector('img').src=ridePhoto;rp.querySelector('figcaption').textContent='ON-RIDE-FOTO · '+course.name.toUpperCase();}}
 // R44: Fortschritt nach dem Rennen - XP-Balken fuellt sich (auch ueber Stufen hinweg), neue Erfolge und Lackierungen
-function showProgress(res){store.set('prog',res.prog);addSeasonXp(res.xp.total);const el=$('resultProg');if(!el)return;const lv0=levelOf(res.prog.xp-res.xp.total),lv1=levelOf(res.prog.xp);
- const unl=res.levelUp?KART_COLORS.filter(k=>k.lvl&&k.lvl>res.before&&k.lvl<=res.after):[];
- el.innerHTML=`<div class="xp-head"><b>STUFE <span id="xpLvl">${lv0.level}</span></b><span>+${res.xp.total} XP${res.xp.mul>1?` (×${res.xp.mul})`:''}</span></div><div class="xp-bar"><i id="xpFill" style="width:${Math.round(lv0.into/lv0.need*100)}%"></i></div>`+
-  `<div class="xp-parts">${res.xp.parts.map(([k,v])=>`<span>${k} <b>+${v}</b></span>`).join('')}</div>`+
-  (res.levelUp?`<div class="xp-up">⬆ FAHRERSTUFE ${res.after}!${unl.length?' · Neue Lackierung: '+unl.map(k=>k.n.split(' /')[0]).join(', '):''}</div>`:'')+
-  (res.fresh.length?`<div class="ach-new">${res.fresh.map(id=>{const a=achById(id);return `<div class="ach"><i>🏅</i><b>${a.n}</b><small>${a.d}</small></div>`;}).join('')}</div>`:'');
- const fill=$('xpFill');setTimeout(()=>{if(res.levelUp){fill.style.width='100%';setTimeout(()=>{setText('xpLvl',String(lv1.level));fill.style.transition='none';fill.style.width='0%';void fill.offsetWidth;fill.style.transition='';fill.style.width=Math.round(lv1.into/lv1.need*100)+'%';playClip('s_c_levelup',sfxGain,.9);},700);}else fill.style.width=Math.round(lv1.into/lv1.need*100)+'%';},450);
- if(res.fresh.length)setTimeout(()=>playClip('s_c_unlock',sfxGain,.8),res.levelUp?1600:900);}
+function showProgress(res){store.set('prog',res.prog);}
 function end(){scapeStop();document.body.classList.remove('mirror');elapsed=racers[0].finishTime??elapsed;qualityRaceEnd();if(isTT())return endTT();state='finished';keys.clear();roulette=null;SFX.hum(false);burst(racers[0],0xffd452,26);burst(racers[0],0xed6350,16);burst(racers[0],0x55bdb2,16);
  $('result').hidden=false;$('lbBox').hidden=true;setTimeout(()=>resultFace(ranking(racers).indexOf(racers[0])<3),60);$('ghostShare').hidden=true;$('touch').hidden=true;showRidePhoto();const order=ranking(racers),place=order.indexOf(racers[0])+1,board=$('leaderboard'),rs=raceStars(place,stats.hitsTaken);
  $('resultTitle').textContent=place===1?(rs.perfect?'Perfektes Rennen!':'Der Pokal gehört dir!'):place<=3?`Platz ${place} – aufs Treppchen!`:place===order.length?'GAME OVER? NÖ – NOCHMAL!':`Platz ${place}. Da geht noch was!`;
- $('resultTime').textContent=`${course.name} · ${ccName(cc)} · ${format(elapsed)}`;lastResult={place,n:order.length,track:course.name,icon:course.icon,cc:ccName(cc),time:format(elapsed),best:Number.isFinite(stats.bestLap)?format(stats.bestLap):'',stars:rs.stars,online:!!(net&&net.setup),name:net&&net.setup?myNetName():(DRIVERS[driverIndex]?.n||'Fahrer')};$('shareBtn').hidden=false;
- $('resultStars').innerHTML=[0,1,2].map(i=>`<i class="${i<rs.stars?'on':''}">★</i>`).join('')+(rs.perfect?'<b>PERFEKT</b>':'');
+ $('resultTime').textContent=`${course.name} · ${ccName(cc)} · ${format(elapsed)}`;lastResult={place,n:order.length,track:course.name,icon:course.icon,cc:ccName(cc),time:format(elapsed),best:Number.isFinite(stats.bestLap)?format(stats.bestLap):'',stars:rs.stars,online:!!(net&&net.setup),name:net&&net.setup?myNetName():(DRIVERS[driverIndex]?.n||'Fahrer')};
+ $('resultStars').innerHTML='';
  stopVoice();say(place===1?'win':place<=3?'podium':'finish');if(place<=3){SFX.cheer();confetti(racers[0],place===1?110:60);}board.replaceChildren();board.classList.toggle('many',order.length>8);
  // Statistik: macht sichtbar, womit man das Rennen gewonnen (oder verloren) hat
  const bestKey=`bestlap-${selected}`,oldBestLap=store.get(bestKey,Infinity),newBestLap=stats.bestLap<oldBestLap;if(newBestLap)store.set(bestKey,stats.bestLap);
- const st=[['Beste Runde',format(stats.bestLap)+(newBestLap?' ★ NEU':'')],['Saubere Runden',`${stats.cleanLaps||0} / ${LAPS}`],['Höchstgeschwindigkeit',`${stats.topKmh||0} km/h`],['Drift-Turbos · beste Combo',`${stats.mt.mini} · ${stats.mt.super} · ${stats.mt.ultra} · ×${stats.maxCombo||0}`],['Tricks · Ringe · Windschatten',`${stats.tricks} · ${stats.rings} · ${stats.drafts}`],['Präzisionsflüge',stats.precisionRings||0],...(coasters.length?[['Airtime · Achterbahn',`${stats.airtime||0} · ${stats.coasters||0}`]]:[]),...(hpipes.length?[['Halfpipe · Airs · Tricks',`${stats.hpAirs||0} · ${stats.hpTricks||0}`+(stats.hpBest>=1?` · ${stats.hpBest.toFixed(1).replace('.',',')} m`:'')]]:[]),['Überholt',stats.overtakes],['Knapp vorbei',stats.nearMiss||0],['Treffer gelandet / kassiert',`${stats.hitsDealt} / ${stats.hitsTaken}`],['Rempler / Stürze',`${stats.bumps} / ${stats.falls}`]];
+ const st=[['Beste Runde',format(stats.bestLap)+(newBestLap?' ★ NEU':'')],['Höchstgeschwindigkeit',`${stats.topKmh||0} km/h`]];
  // R73 (Nutzerwunsch "zu viel Text"): Kacheln, in denen nur Nullen stehen, fallen weg
  for(let i=st.length-1;i>=2;i--)if(/^[0\s·/×x]*(km\/h)?$/.test(String(st[i][1]).replace(/\s+/g,' ').trim()))st.splice(i,1);
  $('resultStats').innerHTML=st.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
  // Rivale und Tages-Herausforderung (R46) vor dem Verbuchen, damit XP und Erfolge sie sehen
  if(rivalId!==null){stats.rivalBeaten=rivalBeaten(order.map(r=>r.id),rivalId);$('resultStats').insertAdjacentHTML('beforeend',`<div class="rival ${stats.rivalBeaten?'won':'lost'}"><span>⚔ Rivale ${racers[rivalId].name}</span><b>${stats.rivalBeaten?'GESCHLAGEN ✓':'vor dir'}</b></div>`);}
- {const ch=dailyChallenge(dayKey());if(!worldMode&&store.get('dailyDone','')!==ch.day&&dailyDone(ch,{track:selected,cc,place,finished:true,stats})){stats.daily=true;store.set('dailyDone',ch.day);dailyShown=null;setTimeout(()=>toast(`📅 TAGESAUFGABE GESCHAFFT! +${DAILY_XP} XP`,2,'good'),600);}}
+
  const onl=!!(net&&net.setup&&!worldMode),humansBeaten=onl&&net.humans?order.slice(place).filter(r=>r.id!==0&&net.humans.has(toGlobal(r.id,net.mySlot))).length:0,onlFirst=onl&&store.get('onlDay','')!==dayKey();if(onlFirst)store.set('onlDay',dayKey());
  const topOpen0=new Set(TOPPERS.filter(t=>topperUnlocked(t,topperMe())).map(t=>t.id)),onl0=onlRaces(),crown0=hasCrown(),yday=dayKey(new Date(Date.now()-864e5)),stk=streakUpdate(store.get('streak',{}),dayKey(),yday);store.set('streak',{last:stk.last,days:stk.days,best:stk.best});
  showProgress(recordRace(store.get('prog',{xp:0,ach:[],done:[],won:[]}),{track:selected,cc,place,finished:true,stats:{...stats},mirror:raceMirror,assist:raceAssist,online:onl,humansBeaten,onlineFirst:onlFirst,streakDays:stk.fresh?stk.days:0}));
- if(stk.fresh&&stk.days>1)setTimeout(()=>toast(`🔥 WIESN-SERIE: ${stk.days} TAGE! +${streakXP(stk.days)} XP`,2,'good'),300);
- {const wr=weeklyStep(store.get('weekly',null),weekKey(),{place,finished:true,online:onl,track:selected,stats:{...stats}});store.set('weekly',wr.st);
-  if(wr.fresh.length){const pr=store.get('prog',{xp:0,ach:[],done:[],won:[]});pr.xp=(pr.xp||0)+WEEKLY_XP*wr.fresh.length;store.set('prog',pr);addSeasonXp(WEEKLY_XP*wr.fresh.length);
-   wr.fresh.forEach((g,i)=>setTimeout(()=>{toast(`📆 WOCHENZIEL: ${g.t} ✓ +${WEEKLY_XP} XP`,2.2,'good');SFX.bonus();},1800+i*1500));}
-  if(wr.allDone){store.set('weeklyWins',store.get('weeklyWins',0)+1);setTimeout(()=>{toast('🏆 ALLE WOCHENZIELE GESCHAFFT!',2.4,'good');SFX.crown();},1800+wr.fresh.length*1500);}}
- crownMine=null;topperMine=undefined;{const fresh=TOPPERS.filter(t=>!topOpen0.has(t.id)&&topperUnlocked(t,topperMe()));fresh.forEach((t,i)=>setTimeout(()=>{toast(`🎁 NEUER AUFSATZ: ${t.icon} ${t.n}`,2.4,'good');SFX.bonus();},2600+i*1400));if(fresh.length)menuToppers();}
- if(onl){const u=ONLINE_UNLOCKS.find(q=>q.n>onl0&&q.n<=onlRaces());if(u)setTimeout(()=>toast('🌐 FREIGESCHALTET: '+u.what,2.4,'good'),1400);if(onlFirst)setTimeout(()=>{toast(`🌐 ERSTES ONLINE-RENNEN HEUTE: +${ONLINE_DAILY_XP} XP`,2,'good');SFX.bonus();},500);crownMine=null;if(!crown0&&hasCrown()){racers[0].crown=true;setTimeout(()=>{toast('👑 PIXEL-KRONE! Alle sehen sie ab jetzt über deinem Kart',2.6,'good');SFX.crown();},2200);}}
+
+ crownMine=null;topperMine=undefined;
+
  if(gp.active){const gained={};order.forEach((r,i)=>gained[r.id]=gpPoints(i,order.length));addGpPoints(gp.points,order);gp.times=[...(gp.times||[]),+elapsed.toFixed(3)];$('resultEyebrow').textContent=`${gpName().toUpperCase()} ${ccName(cc).toUpperCase()} · RENNEN ${gp.race+1} / ${gpN()}`;
   gpStandings(gp.points,racers.map(r=>r.id)).forEach((id,i)=>{const li=document.createElement('li');if(id===0)li.className='me';li.innerHTML=`<span>${i+1}.</span><span>${racers[id].name}</span><span class="gain">+${gained[id]}</span><span>${gp.points[id]} P</span>`;board.append(li);});
   $('again').textContent=gp.race<gpN()-1?'Nächstes Rennen →':'Zur Siegerehrung 🏆';if(gp.race<gpN()-1)say('gpnext');}
@@ -5792,7 +5778,7 @@ function ceremony(){scapeStop();state='ceremony';worldDirty=true;clearGroup(acto
  let trophy=null;if(P.trophy){trophy=cloneProto(P.trophy);trophy.scale.setScalar(1.6);trophy.position.set(0,1.5*S+3.1,0);group.add(trophy);}
  group.updateMatrixWorld(true);cer={group,trophy,podium,t:0,burstT:0,center:new T.Vector3(pos.x,4,pos.z),angle:group.rotation.y};
  const mine=standings.indexOf(0)+1,tKey=trophyKey(gp.cup||'alle',cc),prevT=store.get(tKey,9);if(mine<=3&&mine<prevT)store.set(tKey,mine);
- let unlock='';if(mine===1)grantAch('gp');if(mine===1&&cc>=100&&!store.get('gold',false)){store.set('gold',true);unlock='🔓 GOLDPILZ-KART FREIGESCHALTET!';}
+ let unlock='';
  $('cerTitle').textContent=mine===1?`${gpName()}-Sieger ${ccName(cc)}! 🏆`:mine<=3?`Platz ${mine} im ${gpName()} ${ccName(cc)}!`:`${gpName()} beendet – Platz ${mine}`;
  $('cerUnlock').textContent=unlock||(mine===1&&cc<150?`Nächste Herausforderung: Klasse ${ccName(cc===50?100:150)}`:mine>1?'Hol dir Gold – drifte die Kurven sauberer!':'');
  const board=$('cerBoard');board.replaceChildren();board.classList.toggle('many',racers.length>8);standings.forEach((id,i)=>{const li=document.createElement('li');if(id===0)li.className='me';li.innerHTML=`<span>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</span><span>${racers[id].name}</span><span>${gp.points[id]} P</span>`;board.append(li);});
@@ -5970,7 +5956,6 @@ function adaptQuality(fps,spikes){if(gfxMode!=='auto'||(state!=='race'&&state!==
  // R44: mitten im Rennen nur Aufloesung, Schattenkarte und Schattenrhythmus - nie Schatten oder Material umschalten
  quality.dprCap=Math.max(.7,quality.dprCap-(quality.level<=2?.15:.1));
  if(quality.level===1&&!LITE){sun.shadow.mapSize.set(512,512);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
- if(quality.level===2)shadowEvery=2;
  renderer.setPixelRatio(Math.min(devicePixelRatio,quality.dprCap,SOFT_GL?.72:9));resize();
  if(store.get('gfxAuto',0)<Math.min(quality.level,3))store.set('gfxAuto',Math.min(quality.level,3));}
 // Laeuft ein ganzes Rennen fluessig (ueber 58 fps), darf die naechste Sitzung eine Stufe hoeher starten
@@ -5982,14 +5967,14 @@ let gfxMode=store.get('gfx','auto');
 function applyGfx(){const m=gfxMode;
  if(m==='low'||LITE){const lr=store.get('gfxAuto',0);quality.level=m==='low'?3:lr;quality.dprCap=m==='low'?.85:Math.max(.9,1.5-.15*lr);shadowEvery=1;renderer.shadowMap.enabled=false;sun.castShadow=false;}
  else{renderer.shadowMap.enabled=!SOFT_GL;sun.castShadow=!SOFT_GL;   // R89: Software-Rendering (SwiftShader) bleibt ohne Schatten
-  if(m==='mid'){quality.level=2;quality.dprCap=1;shadowEvery=2;sun.shadow.mapSize.set(512,512);}
+  if(m==='mid'){quality.level=2;quality.dprCap=1;shadowEvery=1;sun.shadow.mapSize.set(512,512);}
   // Touch-Geraete (Handy) starten sparsamer: volle Aufloesung kostet dort am meisten Bildrate (R39)
-  else{quality.level=coarseInput?1:0;quality.dprCap=coarseInput?1:1.25;shadowEvery=coarseInput?2:1;sun.shadow.mapSize.set(coarseInput?512:768,coarseInput?512:768);
+  else{quality.level=coarseInput?1:0;quality.dprCap=coarseInput?1:1.25;shadowEvery=1;sun.shadow.mapSize.set(coarseInput?512:768,coarseInput?512:768);
    // R44: gelernte Stufe aus frueheren Rennen gleich anwenden - Herunterregeln mitten im Rennen (v. a. Schatten aus)
    // zwingt jeden Shader zum Neukompilieren und ruckelte die ganze erste Runde lang
-   const learned=Math.min(2,store.get('gfxAuto',0));if(learned>quality.level){quality.level=learned;quality.dprCap=learned>=2?.9:1;sun.shadow.mapSize.set(512,512);if(learned>=2)shadowEvery=2;}}
+   const learned=Math.min(2,store.get('gfxAuto',0));if(learned>quality.level){quality.level=learned;quality.dprCap=learned>=2?.9:1;sun.shadow.mapSize.set(512,512);}}
   if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
- renderer.shadowMap.autoUpdate=shadowEvery<=1&&!coarseInput;
+ renderer.shadowMap.autoUpdate=shadowEvery<=1;
  scene.traverse(o=>{if(o.isMesh)for(const mm of [].concat(o.material))if(mm)mm.needsUpdate=true;});
  renderer.setPixelRatio(Math.min(devicePixelRatio,quality.dprCap,SOFT_GL?.72:9));resize();}
 function animateWorld(dt,now){wxTick(dt,now);updateLoisl(dt);updateDizzy(now);updateRival();if(stormFx.length)updateStorm(dt);
@@ -6042,6 +6027,11 @@ function loop(now){requestAnimationFrame(loop);if(dbg.manual)return;padPoll(now)
  if(fpsEl){fpsN++;if(now-fpsT>500){fpsEl.textContent=`${Math.round(fpsN*1000/(now-fpsT))} fps · ${LITE?'Leicht':'Voll'} · ${renderer.getPixelRatio().toFixed(2)}x · ${renderer.info.render.calls} DC`;fpsN=0;fpsT=now;}}
  quality.fpsFrames++;if(dt>.05)quality.spikes=(quality.spikes||0)+1;/* R83: Einzelradausreisser zaehlen (Online: Relay/Peer-Batches ruckeln trotz guter Durchschnitts-Bildrate) */if(state==='race'){quality.raceFrames=(quality.raceFrames||0)+1;quality.raceSec=(quality.raceSec||0)+dt;}if(quality.fpsStart&&now-quality.fpsStart>1200){adaptQuality(quality.fpsFrames*1000/(now-quality.fpsStart),quality.spikes||0);quality.fpsFrames=0;quality.spikes=0;quality.fpsStart=now;}else if(!quality.fpsStart)quality.fpsStart=now;
  frameStep(dt,now);}
+// R126: Schattenkarte rastet auf ganze Texel ein, sonst flimmern alle Schattenkanten beim Fahren
+const _sunr=new T.Vector3(),_sunu=new T.Vector3(),_sund=new T.Vector3(),_sunp=new T.Vector3();
+function sunFolgt(x,z){const S=theme.sunPos;_sund.set(S[0],S[1],S[2]).normalize();_sunr.set(0,1,0).cross(_sund).normalize();_sunu.copy(_sund).cross(_sunr);_sunp.set(x,0,z);
+ const c=sun.shadow.camera,px=(c.right-c.left)/sun.shadow.mapSize.x,a=_sunp.dot(_sunr),b=_sunp.dot(_sunu);_sunp.addScaledVector(_sunr,Math.round(a/px)*px-a).addScaledVector(_sunu,Math.round(b/px)*px-b);
+ sun.target.position.copy(_sunp);sun.position.set(_sunp.x+S[0]*.8,_sunp.y+S[1]*.8,_sunp.z+S[2]*.8);}
 const prof={upd:0,anim:0,hud:0,ren:0,n:0};
 function frameStep(dt,now){if(dbg.freeze)return;frame++;
  if(shadowEvery>1&&renderer.shadowMap.enabled){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=frame%shadowEvery===0;}
@@ -6049,12 +6039,12 @@ function frameStep(dt,now){if(dbg.freeze)return;frame++;
  const p0=performance.now();if(state!=='paused'){update(dt);const p1=performance.now();prof.upd+=p1-p0;animateWorld(dt,now);updateCamera(dt);prof.anim+=performance.now()-p1;}
  if(frame%3===0){hud();if(state==='race'||state==='countdown')drawMap();}
  if(racers[0]&&headlight.intensity>0){const p=racers[0];headlight.position.set(p.x+Math.sin(p.h)*5,(p.y||0)+3.2,p.z+Math.cos(p.h)*5);}
- if(racers[0]){sun.target.position.set(racers[0].x,0,racers[0].z);sun.position.set(racers[0].x+theme.sunPos[0]*.8,theme.sunPos[1]*.8,racers[0].z+theme.sunPos[2]*.8);}
+ if(racers[0])sunFolgt(racers[0].x,racers[0].z);
  if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=frame%2===0;const p2=performance.now();crtRender();renderMirror(dt);if(photoPending)takeRidePhoto();prof.ren+=performance.now()-p2;prof.n++;}
 // ---------------------------------------------------------------- R61 CRT-Modus (optional, Nutzerwunsch)
 // Szene in ein HDR-Zwischenbild, dann ein Vollbild-Shader: Roehrenwoelbung, Farbsaeume, leichtes Leuchten, ~270 Scanlines,
 // Streifenmaske, Vignette und ein Hauch Flimmern; Tonemapping und sRGB wie sonst am Bildschirm. HUD bekommt per CSS feine Zeilen.
-let crtOn=store.get('crt',false),crt=null;const _crtV=new T.Vector2();
+let crtOn=false,crt=null;const _crtV=new T.Vector2();
 function crtInit(){if(crt)return crt;const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType});
  const u={tD:{value:rt.texture},res:{value:new T.Vector2(1,1)},time:{value:0}};
  const m=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,toneMapped:true,
@@ -6077,7 +6067,7 @@ function crtInit(){if(crt)return crt;const rt=new T.WebGLRenderTarget(4,4,{type:
  crt={rt,u,scene:sc,cam:new T.OrthographicCamera(-1,1,1,-1,0,1)};return crt;}
 // R70: 16-BIT-Modus - Szene in Konsolen-Aufloesung (224 Zeilen) rendern, dann auf 15-Bit-Farben (5 Bit je Kanal) mit
 // 4x4-Bayer-Raster bringen und pixelig hochskalieren; mit CRT kombinierbar (dann linear in den CRT-Puffer), dazu gedaempfter Klang mit Hall
-let bitOn=store.get('bit16',false),bit=null;
+let bitOn=false,bit=null;
 function bitInit(){if(bit)return bit;const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
  const u={tD:{value:rt.texture},low:{value:new T.Vector2(4,4)},fin:{value:1}};
  const m=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,toneMapped:true,
@@ -6111,7 +6101,7 @@ function bitSet(on){bitOn=!!on;if(on&&dcOn)dcSet(false);store.set('bit16',bitOn)
  for(const [id,txt] of [['bitBtn',null],['pauseBit','16-BIT-Modus: ']]){const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',String(bitOn));b.classList.toggle('selected',bitOn);if(txt)b.textContent=txt+(bitOn?'AN':'AUS');}}
 // R79: Arcade-480-Look (Dreamcast-artig) - Szene in 480 Zeilen rendern, weich (bilinear) hochskalieren,
 // Farben kraeftiger (Sattigung + Kontrast) und hauchfeines 2x2-Dither gegen Banding. Kein Klang-Effekt.
-let dcOn=store.get('dc',false),dc=null;
+let dcOn=false,dc=null;
 function dcInit(){if(dc)return dc;const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
  const u={tD:{value:rt.texture},low:{value:new T.Vector2(4,4)},fin:{value:1}};
  const m=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,toneMapped:true,
@@ -6220,15 +6210,15 @@ function openAchievements(){const pr=store.get('prog',{xp:0,ach:[]}),lv=levelOf(
  $('achList').innerHTML=ACH.map(a=>`<div class="ach ${got.has(a.id)?'on':''}"><i>${got.has(a.id)?'🏅':'🔒'}</i><b>${a.n}</b><small>${a.d}</small></div>`).join('')+
   `<div class="ach-colors">${KART_COLORS.filter(k=>k.lvl).map(k=>`<span class="${lv.level>=k.lvl?'on':''}" style="--c:#${k.c.toString(16).padStart(6,'0')}">${lv.level>=k.lvl?'':'🔒 '}${k.n.split(' /')[0]} · Stufe ${k.lvl}</span>`).join('')}</div>`;
  $('achPanel').hidden=false;}
-function refreshMirror(){const b=$('mirrorBtn');if(!b)return;const lock=progLevel()<MIRROR_LVL;b.classList.toggle('locked',lock);b.classList.toggle('selected',mirrorOn&&!lock);b.setAttribute('aria-pressed',String(mirrorOn&&!lock));b.title=lock?`Spiegel-Modus ab Fahrerstufe ${MIRROR_LVL}`:'Spiegel-Modus: Strecken seitenverkehrt';}
-function refreshMenu(){refreshMirror();quickRefresh();const goldOk=store.get('gold',false),lv=progLevel();$('colors').querySelectorAll('button').forEach((b,i)=>{const k=KART_COLORS[i],locked=!!(k.gold&&!goldOk)||!!(k.lvl&&lv<k.lvl)||!!(k.onl&&onlRaces()<k.onl)||!!(k.cheat&&!store.get('cheat',false));b.classList.toggle('locked',locked);b.classList.toggle('onl',!!k.onl);b.title=locked?(k.cheat?'??? – ein gewisser Code …':k.onl?`🌐 Nach ${k.onl} Online-Rennen`:k.lvl?`Ab Fahrerstufe ${k.lvl}`:'Gewinne einen Grand Prix ab Klasse Flott'):k.n;});setText('achBtnLvl','Stufe '+lv);
+function refreshMirror(){const b=$('mirrorBtn');if(!b)return;const lock=false;b.classList.toggle('locked',lock);b.classList.toggle('selected',mirrorOn&&!lock);b.setAttribute('aria-pressed',String(mirrorOn&&!lock));b.title=lock?`Spiegel-Modus ab Fahrerstufe ${MIRROR_LVL}`:'Spiegel-Modus: Strecken seitenverkehrt';}
+function refreshMenu(){refreshMirror();quickRefresh();$('colors').querySelectorAll('button').forEach((b,i)=>{const k=KART_COLORS[i],locked=!!(k.cheat&&!store.get('cheat',false));b.classList.toggle('locked',locked);b.classList.toggle('onl',!!k.onl);b.title=k.n;b.hidden=locked;});
  const troL=CUPS.map(c=>{const t=store.get(trophyKey(c.id,cc),9);return t<=3?c.icon+trophyIcon(t):'';}).filter(Boolean),tro=troL.length?`Pokale ${ccName(cc)}: ${troL.join(' ')}`:'';const medals=courses.map((_,i)=>store.get(`medal-${i}`,3)),mc=[0,1,2].map(k=>medals.filter(x=>x===k).length);const wcN=store.get('wcCups',[]).length;/* R87 Wochen-Cup-Pokale im Profil */setText('trophies',[tro,wcN?`🏆 Wochen-Cup ×${wcN}`:'',mc.some(Boolean)?`🥇${mc[0]} 🥈${mc[1]} 🥉${mc[2]}`:''].filter(Boolean).join('   '));$('classes').classList.toggle('locked',mode==='tt'||mode==='online');
  document.querySelectorAll('#classes .cls').forEach(b=>{const on=Number(b.dataset.cc)===cc;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});$('tracks').classList.toggle('locked',isOW(mode)||mode==='online');syncCups();
  // Medaille je Strecke auf die Karte
  $('tracks').querySelectorAll('.track').forEach((b,i)=>{const m=medals[i];b.dataset.medal=String(m);const em=b.querySelector('.medal');if(em)em.textContent=m<3?['\ud83e\udd47','\ud83e\udd48','\ud83e\udd49'][m]:'';const tl=b.querySelector('.taler'),tn=[0,1,2].filter(k=>talerMask(i)&(1<<k)).length;if(tl)tl.textContent=tn?`🪙${tn}/3`:'';});
  refreshBest();refreshDaily();}
 KART_COLORS.forEach((k,i)=>{const b=document.createElement('button');b.className='swatch'+(i===0?' selected':'')+(k.gold?' gold':'');b.style.setProperty('--swatch','#'+k.c.toString(16).padStart(6,'0'));b.setAttribute('aria-label',k.n);b.setAttribute('aria-pressed',String(i===0));
- b.onclick=()=>{if(k.gold&&!store.get('gold',false)){toast('🔒 Gewinne einen Grand Prix ab Klasse Flott',2,'bad');return;}if(k.lvl&&progLevel()<k.lvl){toast(`🔒 Ab Fahrerstufe ${k.lvl}`,2,'bad');return;}colorIndex=i;$('colors').querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('selected',i===j);x.setAttribute('aria-pressed',String(i===j));});try{driverThumbs();}catch(e){}buildCourse();};$('colors').append(b);});
+ b.onclick=()=>{colorIndex=i;$('colors').querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('selected',i===j);x.setAttribute('aria-pressed',String(i===j));});try{driverThumbs();}catch(e){}buildCourse();};$('colors').append(b);});
 // Mini-Streckenplan fuer die Auswahlkarten: dieselbe Mittellinie wie im Spiel, nur flach gezeichnet
 function trackThumb(cv,c){const q=cv.getContext('2d'),W=cv.width,H=cv.height,th=THEMES[c.theme];
  const cur=new T.CatmullRomCurve3(c.points.map(([x,z])=>new T.Vector3(x,0,z)),true,'catmullrom',.38),p=cur.getSpacedPoints(220);
@@ -6285,7 +6275,7 @@ document.querySelectorAll('#modes .mode').forEach(b=>b.onclick=()=>{mode=b.datas
  if(isOW(mode)){if(selected!==WORLD_IDX){lastRaceSel=selected;selected=WORLD_IDX;buildCourse();}}else if(selected===WORLD_IDX){selected=lastRaceSel;syncTrackButtons();buildCourse();}
  if(mode==='gp')setCup(gpCup,selected);refreshMenu();syncModeUi();});
 document.querySelectorAll('#classes .cls').forEach(b=>b.onclick=()=>{cc=Number(b.dataset.cc);store.set('class',cc);refreshMenu();});
-$('mirrorBtn').onclick=()=>{if(progLevel()<MIRROR_LVL){toast(`🔒 Spiegel-Modus ab Fahrerstufe ${MIRROR_LVL}`,2,'bad');return;}mirrorOn=!mirrorOn;store.set('mirror',mirrorOn);refreshMirror();if(mirrorOn)toast('🪞 Spiegel-Modus an',1.4);};
+$('mirrorBtn').onclick=()=>{mirrorOn=!mirrorOn;store.set('mirror',mirrorOn);refreshMirror();if(mirrorOn)toast('🪞 Spiegel-Modus an',1.4);};
 $('start').onclick=()=>{if(mode==='online'){openOnline();$('onQuick')?.click();return;}gp=newGp(mode==='gp');start();};
 // R65: einfaches Startmenue (Nutzerwunsch "Menue am Anfang zu abschreckend"): Online, Schnelles Rennen, Fahrer, Tagesaufgabe -
 // alles andere hinter "Alle Modi". Wer das volle Menue aufmacht, bekommt es beim naechsten Mal wieder (merkt sich das Spiel).
@@ -6379,7 +6369,7 @@ $('wcup').onclick=()=>{const wc=weekCup(weekKey());SFX.select();pickMode('gp');d
 wcRefresh();
 // ---------- R97: Menue mit einem Startbildschirm und vier Themen (Nutzerwunsch: weniger Komplexitaet)
 // Start: Fahrer gross im Bild, zwei Hauptknoepfe, vier Kacheln. Jede Kachel zeigt nur ihr Thema - statt einer langen Seite mit allem.
-const MENU_TABS=[['race','🏁','Strecken'],['garage','🔧','Garage'],['prize','🎁','Bonus'],['opt','⚙️','Optionen']];
+const MENU_TABS=[['race','🏁','Strecken'],['garage','🔧','Garage'],['opt','⚙️','Optionen']];
 let menuTabNow='home';
 (function buildMenuTabs(){const panel=document.querySelector('.menu-panel'),q=s=>document.querySelector(s),el=(tag,cls,html='')=>{const e=document.createElement(tag);if(cls)e.className=cls;e.innerHTML=html;return e;};
  const pane=(k,...kids)=>{const d=el('div','mpane');d.dataset.pane=k;d.append(...kids.filter(Boolean));panel.append(d);return d;};
@@ -6393,7 +6383,7 @@ let menuTabNow='home';
  q('#qRace b').textContent="Los geht's!";
  const go=el('div','m-go');go.append($('classes'),$('start'));pane('race',$('modes'),$('tracks'),go);
  const picks=[...document.querySelectorAll('.menu-picks .pick')],box=q('.menu-picks');const st=el('div','d-stats');st.id='dStats';$('garage').after(st);box.append(picks[0],picks[1]);const tr=q('.top-row');if(tr)picks[1].append(tr);pane('garage',box);
- pane('prize',$('lucky'),$('tourBtn'),$('daily'),$('wcup'),$('weekly'),$('season'),(()=>{const f=el('div','m-foot');f.append($('achBtn'),$('trophies'),$('qStreak'),$('qHint'));return f;})());
+ const weg=el('div');weg.hidden=true;panel.append(weg);weg.append($('lucky'),$('tourBtn'),$('daily'),$('wcup'),$('weekly'),$('season'),(()=>{const f=el('div','m-foot');f.append($('achBtn'),$('trophies'),$('qStreak'),$('qHint'));return f;})());// R126: Bonus-Seite entfernt
  // Selteneres erst auf Wunsch: weitere Modi, Gesperrtes in der Garage
  const more=el('button','mode m-more','<b>Mehr …</b>');more.type='button';more.onclick=()=>{SFX.tick();document.body.classList.toggle('modes-all');more.innerHTML=document.body.classList.contains('modes-all')?'<b>Weniger</b>':'<b>Mehr …</b>';};$('modes').append(more);
  const lk=el('button','m-lock');lk.type='button';lk.id='lockBtn';lk.onclick=()=>{SFX.tick();document.body.classList.toggle('show-locked');lockCount();};$('colors').after(lk);
@@ -6413,7 +6403,7 @@ function menuSimple(on){menuTab(on?'home':'race');}
 function pickMode(m){const b=document.querySelector(`#modes .mode[data-mode="${m}"]`);if(b&&mode!==m)b.click();}
 function quickRefresh(){menuToppers();luckyRefresh();weeklyRefresh();seasonRefresh();wcRefresh();tourRefresh();const c=courseAt(selected);if(c&&!c.openWorld)setText('qRaceSub',`${c.icon} ${c.name} · ${ccName(cc)}`);
  const onl=onlRaces(),nx=onlineNext(onl),first=store.get('onlDay','')!==dayKey();
- setText('qOnlineBadge',first?`+${ONLINE_DAILY_XP} XP heute`:`×${ONLINE_MUL} XP`);
+ setText('qOnlineBadge','');
  {const st=store.get('streak',{}),y=dayKey(new Date(Date.now()-864e5)),d=streakIfToday(st,dayKey(),y);setText('qStreak',st.last===dayKey()?`🔥 Wiesn-Serie: ${st.days} ${st.days===1?'Tag':'Tage'} – morgen wieder fahren!`:`🔥 Erstes Rennen heute: +${streakXP(d)} XP${d>1?` (Serie Tag ${d})`:''}`);}
  setText('qHint',nx?`🌐 Noch ${nx.n-onl} Online-Rennen bis zur ${nx.what}`:hasCrown()?'👑 Du trägst die Pixel-Krone – verteidige sie online!':'👑 Gewinne online gegen einen Menschen und hol dir die Pixel-Krone');}
 $('menu').addEventListener('pointerdown',e=>{const b=e.target.closest?.('button');if(b&&!b.matches('.q-btn,.m-tab,.m-icon,.m-lock,.m-tile,.m-hero,.lucky,#weekly,#qBack,#start'))SFX.tick();});
@@ -7378,7 +7368,7 @@ function netRenderLobby(){const box=$('online');if(!box)return;const inRoom=!!ne
  $('onHost').hidden=!net.host;$('onWait').hidden=net.host;
  if(net.host){document.querySelectorAll('#onWhat button').forEach(b=>b.classList.toggle('selected',b.dataset.w===net.what));const tr=$('onTrack');if(!tr.options.length)courses.forEach((c,i)=>tr.add(new Option(c.name,String(i))));tr.value=String(net.track);tr.disabled=net.what!=='race';$('onClass').value=String(cc);$('onClass').disabled=net.what!=='race';}
  else $('onWait').textContent=L?`Warte auf den Host … (${L.w==='battle'?'Kotzhügel Fight':L.w==='world'?'Kotzhügel – frei fahren':courses[L.t]?.name+' · '+ccName(L.cc)})`:'Warte auf den Host …';}
-function openOnline(){const box=$('online');if(!box)return;box.hidden=false;myNetName();{const nx=onlineNext(onlRaces()),first=store.get('onlDay','')!==dayKey();$('onPerks').innerHTML=`<span>⭐ <b>×${ONLINE_MUL} XP</b> je Online-Rennen</span><span>🤝 <b>+30 XP</b> je geschlagenem Menschen</span>${first?`<span>📅 <b>+${ONLINE_DAILY_XP} XP</b> fürs erste Online-Rennen heute</span>`:''}<span>${nx?`🎨 ${nx.what}: noch <b>${nx.n-onlRaces()}</b>`:'🎨 Alle Online-Lackierungen frei'}</span><span>👑 ${hasCrown()?'Du trägst die <b>Pixel-Krone</b>':'<b>Pixel-Krone</b> für den ersten Online-Sieg'}</span>`;}$('onName').value=store.get('netName','');netRenderLobby();lobbyOpen();renderRooms();lbOnline();renderChat();}
+function openOnline(){const box=$('online');if(!box)return;box.hidden=false;myNetName();$('onName').value=store.get('netName','');netRenderLobby();lobbyOpen();renderRooms();lbOnline();renderChat();}
 {const box=$('online');if(box){
  $('onlineBtn').onclick=openOnline;$('onClose').onclick=()=>{box.hidden=true;};$('onLeave').onclick=()=>{netLeave();netMsg('Raum verlassen.');};
  const saveName=()=>{let n=cleanName($('onName').value);if(!n)n=cleanName(autoNick());store.set('netName',n);$('onName').value=n;return n;};
