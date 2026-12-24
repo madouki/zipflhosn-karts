@@ -2628,6 +2628,15 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 130: Freie Welt (1.0.31)
+
+- **Ueberland ist jetzt eine frei befahrbare Insel**: allein unterwegs, ohne Gegner, Countdown, Etappen, Zeit oder Lenkhilfe (`soloWelt`). Das Etappenrennen `mode==='land'` und das alte "Wiesnland" sind darin aufgegangen. Verbindungsrennen gibt es nur noch im Grand Prix (`route.cup`).
+- **Karte** (Taste M, Tafel oder kleine Karte antippen, Pad Y): Strassen, Wege, Huegel, Brezn; Tippen auf eine Region reist hin (`karteOffen`, `weltReise`).
+- **Ein Sammelziel**: 24 goldene Brezn, zwei je Region, eine davon ueber einer Pauke mit Gleitschirm-Sprung (`weltBrezn`, `breznTick`). Glockenschalter, Bojen-Slalom, Ringflug, Sprints, Rallye und Muenzjagd sind raus.
+- **Alle zwoelf Regionen haben einen Feldweg** zum Hoehenweg. Seen lassen sich quer ueberqueren, das Kart ist nur auf dem Wasser ein Boot. Seitliches Einfahren in gefuehrte Abschnitte versetzt das Kart nicht mehr.
+- Nach einem Rennen, das an einem Tor gestartet wurde, fuehrt "Zurueck ins Ueberland" wieder in die Region.
+- QA: 311 Tests; 70 Querfeldein-Fahrten mit Vollgas ohne Haengenbleiben, alle 24 Brezn angefahren und eingesammelt, Ablauf Welt/Karte/Tor/Rennen/zurueck, Kotzhuegel Fight und Cup. Nicht geprueft: echtes Handy, Online-Lobby.
+
 ## Runde 129: Der Cup faehrt jetzt durch
 
 - **Verbindungsrennen**: Zwischen zwei Grand-Prix-Strecken faehrt das ganze Feld ein Ueberlandrennen bis zum Tor der naechsten Strecke (hoechstens vier Regionen, `cupFahrt`, `cupAnkunft`). Die Ankunft bestimmt die Startaufstellung (`gp.grid`). Punkte gibt es dafuer nicht, Ueberspringen geht mit Knopf, Enter oder Y (`cupWeiter`).

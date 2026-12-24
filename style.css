@@ -2255,3 +2255,20 @@ body.land.hudmin #lap:before{content:'ETAPPE '}
 html body:not(.modes-all) #menu #modes{display:grid!important;grid-template-columns:repeat(4,1fr)!important}
 #cupSkip{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;transform:skewX(-8deg);padding:9px 16px;border-radius:14px;border:3px solid #fff;background:linear-gradient(180deg,#3d66b5,#1d3f86);color:#fff;font-family:var(--wk-font);font-style:italic;font-size:15px}#cupSkip[hidden]{display:none}
 @media(pointer:coarse){#cupSkip{bottom:auto;top:calc(150px + env(safe-area-inset-top))}}
+
+/* R130: freie Welt - keine Rennanzeige, Tafel und kleine Karte oeffnen die grosse Karte */
+body.solo #hud .race-top,body.solo #item,body.solo #raceTip,body.solo #rivalTag{display:none!important}
+body.solo #owPanel{pointer-events:auto;cursor:pointer}
+body.solo #map{pointer-events:auto;cursor:pointer}
+@media(pointer:fine){body.solo.hudmin #map{display:block!important}}
+#weltKarte>div{width:min(94vw,calc(96vh - 110px),760px);max-width:none;max-height:none;padding:14px 18px 12px;overflow:visible;display:block;text-align:center}
+#weltKarte .wk-kopf{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+#weltKarte .wk-kopf b{font-family:var(--wk-font);font-style:italic;font-size:28px;color:var(--wk-yellow);-webkit-text-stroke:6px var(--wk-ink);paint-order:stroke fill}
+#weltKarte .wk-kopf span{margin-left:auto;font-family:var(--wk-font);font-style:italic;font-size:22px;color:var(--wk-yellow);-webkit-text-stroke:5px var(--wk-ink);paint-order:stroke fill}
+#weltKarte #wkZu{width:46px;height:46px;min-height:0;padding:0;margin:0;font-size:20px;border-radius:13px;flex:none}
+#weltKarte .wk-feld{position:relative;aspect-ratio:1}
+#weltKarte canvas{width:100%;height:100%;display:block}
+#weltKarte .wk-orte button{position:absolute;transform:translate(-50%,-50%);width:auto;min-height:0;margin:0;padding:7px 11px;border:2px solid #fff;border-radius:11px;background:var(--wk-ink);color:#fff;font:800 13px/1.1 "Baloo 2",sans-serif;white-space:nowrap;box-shadow:0 3px 0 #0005}
+#weltKarte .wk-orte button:hover,#weltKarte .wk-orte button:focus-visible{background:var(--wk-red)}
+#weltKarte p{margin:4px 0 0;font-weight:700;font-size:14px}
+@media(max-width:520px),(max-height:520px){#weltKarte>div{padding:8px 10px}#weltKarte .wk-orte button{font-size:10.5px;padding:6px 7px}#weltKarte p{display:none}#weltKarte .wk-kopf b{font-size:20px}#weltKarte>div{width:min(96vw,calc(97vh - 64px))}}
