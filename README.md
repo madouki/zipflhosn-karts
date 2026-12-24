@@ -2588,3 +2588,9 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Publikum mit Ton: Raunen aus Richtung der Tribüne, Jubel über der Ziellinie, Aufschrei beim Überholen, „Ohhh" bei Treffern; letzte Runde und Zieleinlauf lauter (`crowdTick`).
 - Boost, Raketenstart, Mini-Turbos, Treffer, Rempler, Landung, Dreher, Platscher, Item, Ring, Trick, Runde, Ampel und mehr neu gebaut aus Orchesterinstrumenten und Geräuschschichten (`art/r120/make_sfx.py`).
 - Testhaken: `rallyTest.crowd()`.
+
+## Runde 121: Riesendom in Marmor und Gold (1.0.22)
+- Fahrbahn ganz aus Marmorplatten mit Goldfugen, blauem Rautenband und Mittelrauten (`marmorTex`), Balustraden statt Holzzaun, blaue Rampen, Türme statt Felsen am Wolkenloch.
+- Kathedrale: Posaunenengel auf Säulen, Banner, Sternengiebel, Fries und Krabben; innen Buntglasfenster und blaues Sternengewölbe (`naveTex`).
+- Riesenwächter als Marmorritter (`DM_Waechter`), Wasserfälle von den Inseln, Regenbogen, Taubenschwärme (`buildHimmelsschmuck`).
+- Fehler behoben: Die Warnschilder vor Schluchten standen auf allen Strecken spiegelverkehrt.
