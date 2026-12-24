@@ -2628,6 +2628,14 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 131: Die Strecken stehen in der Welt (1.0.32)
+
+- **Themenviertel** (`VIERTEL`, `viertelPlan`, `viertelBau`): In jeder Region steht das Herzstueck ihrer Strecke, und der Feldweg fuehrt mitten hindurch: Festzelt, Grotte, Goldmuehle, Donut-Bogen, Uhrwerkstor, Wurzelbogen, Geistervilla, Schmiedehalle, Kristalltor, Lichterbogen, Domschiff, Sudkessel. Daneben Vulkan, Riesen-Kuckucksuhr mit laufenden Zahnraedern, Kettenkarussell, Freifallturm, Riesendom, Torte und mehr.
+- **Echte Streckenboegen** statt des Einheitstors in sieben Regionen (`TORE`).
+- **Leistung**: ruhende Teile eines Viertels werden je Material verschmolzen (`viertelBuendel`), kleine Dinge frueher ausgeblendet, die Renntribuene faellt weg. Meist 200 bis 800 Zeichenaufrufe, am Almdorf bis etwa 1200.
+- Feldwege werden nach dem Bauen freigeraeumt (`wegeFrei`).
+- QA: 311 Tests; alle zwoelf Durchfahrten mit Vollgas, 70 Querfeldein-Fahrten, 24 Brezn, Ablauf Welt/Tor/Rennen/zurueck, Cup. Nicht geprueft: echtes Handy, echter N5100.
+
 ## Runde 130: Freie Welt (1.0.31)
 
 - **Ueberland ist jetzt eine frei befahrbare Insel**: allein unterwegs, ohne Gegner, Countdown, Etappen, Zeit oder Lenkhilfe (`soloWelt`). Das Etappenrennen `mode==='land'` und das alte "Wiesnland" sind darin aufgegangen. Verbindungsrennen gibt es nur noch im Grand Prix (`route.cup`).

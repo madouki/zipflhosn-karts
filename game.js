@@ -265,7 +265,7 @@ const PILZLAND={name:'Kotzhügel Fight',icon:'🎡',kind:'Open World · Arena-Ka
  elem:[[1.55,2.95,'bach'],[5.85,7.35,'flug',{fly:26}],[10.95,12.15,'see'],[15.9,17.2,'bach']],
  loopc:[[13.9,15,1,-1,'curve']],halfpipe:[[3.74,120]],
  hills:[[3.6,5,.01],[9.9,4,.01],[14.8,5,.01]],ramps:[[3.4,0,9],[10.3,0,8]],
- boost:[.3,4.0,8.4,13.2,15.4],boxes:[.6,3.8,5.3,9.5,12.6,14.9,17.5],stands:[[.08,18]],pads:[[3.9,-4],[13.3,4]],
+ boost:[.3,4.0,8.4,13.2,15.4],boxes:[.6,3.8,5.3,9.5,12.6,14.9,17.5],stands:[],pads:[[3.9,-4],[13.3,4]],
  portals:[[.45,0],[1.35,8],[3.15,1],[4.55,11],[5.55,7],[7.75,2],[9.05,3],[10.55,4],[12.45,9],[13.45,6],[15.4,10],[17.5,5]],
  // R128: Blitzer, Tempo- und Driftzonen entfernt (Aufraeumen)
  pswitch:[[.4,0,'p1'],[5.1,0,'p2'],[10.0,0,'p3'],[14.45,0,'p4']],
@@ -1566,7 +1566,7 @@ function buildHalfpipes(){const [base,c1,c2]=HP_COL[course.theme]||HP_COL.forest
   q.fillStyle=c1;q.fillRect(0,h*.02,w,h*.07);q.fillStyle=c2;q.fillRect(0,h*.1,w,h*.035);
   q.fillStyle=c1+'cc';for(const y of [.62,.8]){q.beginPath();q.moveTo(w*.28,h*y+18);q.lineTo(w*.5,h*y);q.lineTo(w*.72,h*y+18);q.lineTo(w*.72,h*y+30);q.lineTo(w*.5,h*y+12);q.lineTo(w*.28,h*y+30);q.fill();}},true);
  const wallMat=stdMat({map:tex,roughness:.85,side:T.DoubleSide,...(glow?{emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.35}:{})});
- const deckMat=mat(glow?0x1c1838:0xb8b2a8,{roughness:.9,side:T.DoubleSide}),backMat=mat(glow?0x15122c:theme.grass,{roughness:1,side:T.DoubleSide});
+ const deckMat=mat(glow?0x1c1838:0xb8b2a8,{roughness:.9,side:T.DoubleSide}),backMat=mat(glow?0x15122c:course.openWorld?0xe2a35c:theme.grass,{roughness:1,side:T.DoubleSide});
  const copMat=stdMat({color:glow?0xffffff:0xd9dde2,roughness:.3,metalness:.8,...(glow?{emissive:new T.Color(c1),emissiveIntensity:.8}:{})});
  const wallG=[],deckG=[],backG=[],copG=[],N=14,DECK=2.4,_p=new T.Vector3();
  for(const z of hpipes){const steps=Math.ceil(z.span/1.5);
@@ -2141,11 +2141,13 @@ function labelPlane(text,sub,col,w=16,h=3.6){const tex=canvasTex(512,116,(q,W,H)
   if(sub){q.font='800 24px "Baloo 2", sans-serif';q.fillStyle='#15133a';q.fillText(sub,W/2,H-24);}});
  // R97: zwei Seiten statt DoubleSide - von hinten (Fahrtrichtung!) stand die Schrift spiegelverkehrt
  const geo=new T.PlaneGeometry(w,h),m=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true})),b=new T.Mesh(geo,m.material);b.rotation.y=Math.PI;m.add(b);return m;}
+// Echte Streckenboegen statt des Einheitstors: [Teil, Hoehe, Pfosten bei, gedreht, Hoehe ueber Grund]
+const TORE={2:['LW_Bogen',15,14.6],3:['SP_Tor',18,14,1],4:['SM_Tor',20,16.4,1],6:['KM_Bogen',15,13],7:['UH_Bogen',5,14.5,0,11],10:['DM_Tor',25,13],11:['SU_Tor',16,13.5]};TORE[7][1]=16;
 function buildOW(){const fx={switches:[],portals:[],slaloms:[],ringMs:[],coins:null,coinParts:[],active:null,done:store.get('owDone',[]),total:0,msg:''};
  // Portale: Torbogen in der Farbe der Zielstrecke, Namensschild obendrauf
  for(const [cp,ti] of course.portals||[]){const d=cpDist(cp),s0=sample(d,0),tc=courses[ti],th=THEMES[tc.theme],col=th.caps?th.caps[0]:0xffd21f,g=new T.Group();g.position.copy(s0.p);g.rotation.y=s0.angle;world.add(g);
-  if(P.gate){const a=gatePart('Gate');applyTint(a,'CapPaint',col);g.add(a);}
-  const lab=labelPlane(tc.icon+' '+tc.name,'Durchfahren zum Starten','#'+new T.Color(col).getHexString());lab.position.set(0,16.2,0);g.add(lab);
+  const TB=TORE[ti],tg=TB&&regPart(TB[0]);if(tg){tg.rotation.y=TB[3]?Math.PI:0;tg.position.y=TB[4]||0;g.add(tg);g.updateMatrixWorld(true);for(const sd of [-1,1]){const o=samplePos(d,sd*TB[2],new T.Vector3());addObstacle(o.x,o.z,1.9);}}else if(P.gate){const a=gatePart('Gate');applyTint(a,'CapPaint',col);g.add(a);}
+  const lab=labelPlane(tc.icon+' '+tc.name,'Durchfahren zum Starten','#'+new T.Color(col).getHexString());lab.position.set(0,tg?TB[1]+2.6:16.2,0);g.add(lab);
   const lab2=labelPlane(tc.icon+' '+tc.name,'','#'+new T.Color(col).getHexString());lab2.position.copy(lab.position);lab2.visible=false;g.add(lab2); // im Rennen nur der Name
   // leuchtender Portalschleier
   const veil=new T.Mesh(new T.PlaneGeometry(16,7.5),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));veil.position.set(0,4.2,0);g.add(veil);
@@ -2173,11 +2175,11 @@ function buildOW(){const fx={switches:[],portals:[],slaloms:[],ringMs:[],coins:n
  const DISTRICT={0:['roottree',1.2],1:['rock',9],2:['neongate',1.1],3:['mansion',.9],4:['castle',.8],5:['crystal',7],6:['ferriswheel',.8],7:['crystal',6]};
  // R60: Wahrzeichen der neuen Strecken (prozedural): Leuchtturm, Bergkapelle, Riesenwaechter
  const R60L={8:()=>lighthouseProto(),9:()=>chapelProto(),10:()=>sentinelParts().body};
- for(const pt of fx.portals){const [name,sc]=DISTRICT[pt.ti]||['mushroom',6],a=sample(pt.d,-56).p,b=sample(pt.d,56).p,q=Math.hypot(a.x,a.z)<Math.hypot(b.x,b.z)?a:b,ang=Math.atan2(-q.x,-q.z);
+ for(const pt of fx.portals){if(pt.ti!==6&&pt.ti!==8)continue;let q=null;for(let k=0;k<160&&!q;k++){const c=sample(lapDist(pt.d+(k%2?-1:1)*(14+(k>>3)*9)),(k&2?-1:1)*(40+(k>>2&1)*22)).p;if(Math.hypot(c.x,c.z)<640&&regionAt(projectGlobal(c.x,c.z)).ti===pt.ti&&!zones.some(z=>Math.hypot(z.x-c.x,z.z-c.z)<(z.r||0)+13)&&!lakeAt(c.x,c.z))q=c.clone();}if(!q)continue;zones.push({d:NaN,half:0,x:q.x,z:q.z,r:13});const [name,sc]=DISTRICT[pt.ti]||['mushroom',6],ang=Math.atan2(-q.x,-q.z);
   if(R60L[pt.ti]){const o=cloneProto(R60L[pt.ti]());o.position.set(q.x,-.3,q.z);o.rotation.y=ang;o.scale.setScalar(pt.ti===10?1.2:1.3);world.add(o);addObstacle(q.x,q.z,pt.ti===9?9:5);continue;}
   const o=land(name,q.x,q.z,sc,ang,name==='crystal'?0xb09aff:null,name==='rock'||name==='crystal'?6:10);
   if(o&&name==='rock')for(let k=1;k<4;k++)land('rock',q.x+Math.cos(k*2.1)*14,q.z+Math.sin(k*2.1)*14,5+k*1.6,k,null,5);}
- regionBauten();owBiomes(fx);fx.sprints=[];buildWiesnland(fx);weltBrezn(fx);owFx=fx;}
+ regionBauten();owBiomes(fx);fx.sprints=[];viertelBau(fx);buildWiesnland(fx);weltBrezn(fx);wegeFrei();owFx=fx;}
 // ---------- R99: Landschaften. Rund um jedes Tor sieht die Insel aus wie die Strecke dahinter: eigener Boden mit weichem
 // Rand und passende Kulisse (alles instanziert). Grosse Teile sind Hindernisse, kleine nur Zierde.
 const BIOME={0:[0x6fae48,['tanne','tanne','hopfen']],1:[0xe09a52,['fels','kaktus','kaktus']],2:[0x35246e,['kristall','kristall','neon']],3:[0x5d5474,['grab','kuerbis','kahl']],4:[0x3a2723,['lavafels','glut','lavafels']],5:[0xd9a63e,['fass','hopfen','fass']],6:[0xe59ac6,['ballon','lolli','ballon']],7:[0x8a9a4a,['tanne','tanne','fass']],8:[0xf2dc9c,['palme','palme','schirm']],9:[0xf3f8fd,['tanne','tanne','mann']],10:[0xd6c394,['zypresse','saeule','zypresse']],11:[0x74452a,['schoko','lolli','keks']]};
@@ -2207,7 +2209,7 @@ function bioProto(k){const cy=(a,b,h,y,n=8)=>new T.CylinderGeometry(a,b,h,n).tra
 const REGION=[[0,17.9,.95],[8,.95,3],[1,3,4.1],[11,4.1,5.2],[7,5.2,7.45],[2,7.45,8.5],[3,8.5,10],[4,10,10.95],[9,10.95,13],[6,13,15.05],[10,15.05,15.85],[5,15.85,17.9]];
 const REG_BELAG={0:'dorf',1:'gold',2:'wald',3:'spuk',4:'schmiede',6:'kirmes',7:'uhr',8:'bucht',9:'eisig',11:'konditor'};
 const REG_BAU={0:[['AD_Hof',8.5],['AD_Kirche',11],['AD_Stadel',6.5],['AD_Hof',8.5]],1:[['GS_Saloon',8],['GS_Wasserturm',4],['GS_Laden',7],['GS_Foerderturm',8],['GS_Windrad',4]],2:[['LW_Riese',5],['LW_Haus',5.4],['LW_Riese',5],['LW_Baum',4.5],['LW_Haus',5.4]],
- 3:[['SP_Haus',5.5],['SP_Gruft',5],['SP_Haus',5.5],['SP_Ahorn',5],['SP_Kuerbis',3]],4:[['SM_Haus',5.5],['SM_Basalt',6],['SM_Kiefer',4.5],['SM_Haus',5.5]],5:[['SB_Insel',10],['SB_Kessel',26],['SB_Insel',10]],6:[['KM_Zelt',15],['KM_BudeA',6],['KM_Turm',8],['KM_BudeB',6],['KM_KarFuss',9]],
+ 3:[['SP_Haus',5.5],['SP_Gruft',5],['SP_Haus',5.5],['SP_Ahorn',5],['SP_Kuerbis',3]],4:[['SM_Haus',5.5],['SM_Basalt',6],['SM_Kiefer',4.5],['SM_Haus',5.5]],5:[['SB_Insel',10],['SB_Insel',10]],6:[['KM_Zelt',15],['KM_BudeA',6],['KM_Turm',8],['KM_BudeB',6],['KM_KarFuss',9]],
  7:[['UH_Haus',6.5],['UH_Haus',6.5],['UH_Haus',6.5]],8:[['BU_Bar',7],['BU_PalmeA',4],['BU_KarstA',20],['BU_PalmeB',4]],9:[['ES_Huette',8.5],['ES_TanneA',3.5],['ES_Baer',4],['ES_Huette',8.5],['ES_Kristall',4]],10:[['DM_Kapelle',9],['DM_Turm',7],['DM_Brunnen',8],['DM_Baum',3.5]],11:[['SU_Torte',19],['SU_Tasse',9],['SU_EisA',3],['SU_Macaron',4],['SU_Lolli',3]]};
 let regionen=[];
 function regionBau(){regTex=null;regionen=course.openWorld?REGION.map(([ti,a,b])=>{const s=cpDist(a),l=lapDist(cpDist(b)-s),c=courses[ti],t={...THEMES[c.theme],...c.look};return {ti,s,l,th:t};}):[];world.userData.regionen=regionen;}
@@ -2218,9 +2220,9 @@ function regionRoad(){regStrips(0,15.2,.065,7.6,r=>r.ti===10?marmorMat():r.ti===
 function regionCurbs(){const mk=r=>{const t=canvasTex(8,64,q=>{q.fillStyle=r.th.curbA;q.fillRect(0,0,8,32);q.fillStyle=r.th.curbB;q.fillRect(0,32,8,32);},true);t.magFilter=T.NearestFilter;return stdMat({map:t,roughness:.7});};for(const o of [-8.2,8.2])regStrips(o,.8,.13,8,mk);}
 const regPart=n=>({AD:almPart,GS:q=>{const o=P.goldstadt?.getObjectByName(q);if(!o)return null;const c=o.clone(true);c.position.set(0,0,0);c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});return c;},LW:lwPart,SP:spPart,SM:smPart,SB:sbPart,KM:kmPart,BU:buPart,ES:esPart,SU:suPart,DM:doPart,UH:uhPart})[n.slice(0,2)](n);
 function regionBauten(){regionen.forEach((r,ri)=>{const L=REG_BAU[r.ti]||[],n=LITE?Math.min(3,L.length):Math.max(L.length,Math.round(r.l/38));for(let i=0;i<n;i++){const [name,rad]=L[i%L.length],side=(i+ri)%2?1:-1,o0=Math.max(25,rad+17);let ok=false;
-  for(const dd of [0,9,-9,18,-18,27])for(const oo of [0,8,18]){if(ok)break;const d=lapDist(r.s+(i+.5)/n*r.l+dd),off=side*(o0+oo);if(regionAt(d)!==r||!decoSpot(d,off,rad))continue;const g=regPart(name);if(!g){ok=true;break;}const p=lmAt(g,d,off,1.1);addObstacle(p.x,p.z,rad*.8);zones.push({d:NaN,half:0,x:p.x,z:p.z,r:rad+1});ok=true;}}});}
+  for(const dd of [0,9,-9,18,-18,27])for(const oo of [0,8,18]){if(ok)break;const d=lapDist(r.s+(i+.5)/n*r.l+dd),off=side*(o0+oo);if(regionAt(d)!==r||!decoSpot(d,off,rad))continue;{const c=sample(d,off).p;if(zones.some(q=>q.weg!==undefined&&q.weg===1&&Math.hypot(q.x-c.x,q.z-c.z)<q.r+rad)||zones.some(q=>!q.weg&&Number.isNaN(q.d)&&Math.hypot(q.x-c.x,q.z-c.z)<q.r+rad))continue;}const g=regPart(name);if(!g){ok=true;break;}const p=lmAt(g,d,off,1.1);addObstacle(p.x,p.z,rad*.8);zones.push({d:NaN,half:0,x:p.x,z:p.z,r:rad+1});ok=true;}}});}
 // Bodenfarbe je Region ueber den Winkel zur Inselmitte (512 Stufen, weich verlaufend); die Mitte bleibt Almwiese
-const regBoden=R=>({5:0xd9a63e,3:0x54506e,10:0xb9c27a})[R.ti]??R.th.grass;
+const regBoden=R=>({4:0x4d3b3d,5:0xd9a63e,3:0x54506e,10:0xb9c27a})[R.ti]??R.th.grass;
 let regTex=null;function regFarben(){const N=512,c=[],o=new Uint8Array(N*4);for(let i=0;i<N;i++){const a=(i/N-.5)*TAU,R=regionAt(projectGlobal(Math.sin(a)*400,Math.cos(a)*400));c.push(new T.Color(regBoden(R)));}
  for(let i=0;i<N;i++){let r=0,g=0,b=0;for(let k=-7;k<=7;k++){const q=c[(i+k+N)%N];r+=q.r;g+=q.g;b+=q.b;}o.set([r,g,b].map(v=>Math.round(255*Math.sqrt(v/15))).concat(255),i*4);}
  const t=new T.DataTexture(o,N,1);t.wrapS=T.RepeatWrapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return regTex=t;}
@@ -2233,7 +2235,7 @@ function regPflanzen(){for(const [k,l] of Object.entries(regPfl)){const cells=ne
 // Was hinter dem Nebel liegt, wird gar nicht erst gezeichnet (alle 12 Bilder geprueft)
 function regWeg(){if(!course?.openWorld||revealQueue||frame%12&&world.userData.weg)return;let L=world.userData.weg;
  if(!L){L=world.userData.weg=[];const b=new T.Box3(),sp=new T.Sphere();world.updateMatrixWorld(true);for(const c of world.children){if(c.isInstancedMesh){if(!c.frustumCulled)continue;c.computeBoundingSphere();sp.copy(c.boundingSphere).applyMatrix4(c.matrixWorld);}else{b.setFromObject(c);if(b.isEmpty())continue;b.getBoundingSphere(sp);}if(sp.radius<130&&Number.isFinite(sp.radius))L.push({c,x:sp.center.x,z:sp.center.z,r:sp.radius,aus:false,war:true});}}
- const f=(scene.fog?.far||600)*(LITE?.72:.86),x=camera.position.x,z=camera.position.z;for(const q of L){const weg=Math.hypot(q.x-x,q.z-z)-q.r>f;if(weg&&!q.aus){q.war=q.c.visible;q.c.visible=false;q.aus=true;}else if(!weg&&q.aus){q.c.visible=q.war;q.aus=false;}}}
+ const f=(scene.fog?.far||600)*(LITE?.72:.86),x=camera.position.x,z=camera.position.z;for(const q of L){const weg=Math.hypot(q.x-x,q.z-z)-q.r>Math.min(f,170+q.r*24);if(weg&&!q.aus){q.war=q.c.visible;q.c.visible=false;q.aus=true;}else if(!weg&&q.aus){q.c.visible=q.war;q.aus=false;}}}
 let regLook=null,regJetzt=null,regSeit=0;
 const REG_F=['skyTop','skyBottom','fog','hemiSky','sunCol','hemiGround'],REG_N=['fogNear','fogFar','exposure','hemiInt','sunInt','head'],_rc=new T.Color(),_rd=new T.Color();
 function regionTick(dt){if(!course?.openWorld||!regionen.length||!wxBase)return;const p=racers[0];if(!p)return;const R=regionAt(p.distance+14),t=R.th,snap=!regLook;if(snap){regLook={};}const k=snap?1:1-Math.exp(-dt*1.25),L=wxBase.look;
@@ -2308,12 +2310,62 @@ function tripTick(dt){const p=racers[0],F=tripGfx();for(const q of owFx.sprints|
 // Modelle: art/r111/create_wiesnland.py, Rechnung: huegel.mjs. Eigener Entwurf. Die Karte war topfeben, die Sandwege schnurgerade Striche.
 let owHg=null,camSl=0;const _hgP=new T.Vector3();
 const huegelY=(x,z)=>owHg?huegelH(owHg.H,x,z):0,wegKey=(x,z)=>(Math.floor(x/3)+400)*1000+Math.floor(z/3)+400,aufWeg=(x,z)=>owHg.netz.has(wegKey(x,z));
+// R131: Themenviertel - in jeder Region steht das Herzstueck ihrer Strecke. Der Feldweg fuehrt mitten durch das grosse Bauwerk
+// (Kollider wie auf der Strecke aus BUILDINGS), daneben der Platz mit den Requisiten: [Teil, quer, laengs, Groesse, Radius, Extras].
+const DURCH={festzelt:0,muehle:0,wurzelbogen:0,spukvilla:0,schmiedehalle:0,sudkessel:0,grotte:0,
+ kirmestor:{part:'KM_Bogen',half:6,single:[[-13,0,1.6],[13,0,1.6]]},uhrtor:{part:'UH_Bogen',half:6,y:11,single:[[-14.5,0,1.8],[14.5,0,1.8]]},
+ domschiff:{part:'DM_Schiff',half:33,rows:[[14.2,-31,31,2.6,1.6]]},donut:{part:'SU_Donut',half:7,single:[[-15.2,0,3.2],[15.2,0,3.2]]},eistor:{half:6,single:[]}};
+const VIERTEL={
+ 0:['festzelt',['AD_Kirche',-42,8,1.3,11.5],['AD_Hof',42,-14,1.05,9],['AD_Brunnen',30,18,1.7,3.6],['AD_Stadel',46,24,1.05,7],['LM_Maypole',-30,-24,1,1.2]],
+ 1:['muehle',['GS_Foerderturm',-40,4,1.25,8.5],['GS_Saloon',40,-8,1.15,8.5],['GS_Wasserturm',34,20,1.25,4.4],['GS_Lore',-27,-20,1.6,2.6],['GS_Bank',-44,34,1.1,7.5],['GS_Fass',26,-24,1.8,1.8]],
+ 2:['wurzelbogen',['LW_Buehne',32,4,1.6,9],['LW_Riese',-32,2,1.6,6.5],['LW_Haus',-34,-26,1.3,6.5],['LW_Schirm',38,-26,1.4,3.4],['LW_Gruppe',24,28,1.6,3.6],['LW_Grille0',22,-9,1.7,1.4],['LW_Grille1',22,14,1.7,1.4],['LW_Riese',-46,28,1.2,5]],
+ 3:['spukvilla',['SP_Gruft',-44,20,1.3,5.6],['SP_Knorre',40,-22,1.3,2.2],['SP_Grab',-40,-22,1.2,3.6],['SP_Grab',-52,-14,1.1,3.4],['SP_Kuerbis',34,30,2.2,5],['SP_Haus',48,12,1.2,6]],
+ 4:['schmiedehalle',['SM_Vulkan',-78,10,.27,31],['SM_Basalt',36,-18,1.3,7],['SM_Amboss',30,24,3,4],['SM_Zwerg0',24,34,1.7,2],['SM_Haus',46,8,1.2,6.4],['SM_Kiefer',-30,-32,1.1,2.4]],
+ 5:['sudkessel',['SB_Krug',34,-14,4.4,7],['SB_Insel',-44,6,1.15,11],['SB_Krug',30,24,3,4.8],['SB_Laterne',-28,-26,1.6,1.4],['SB_Insel',50,14,.8,8]],
+ 6:['kirmestor',['KM_KarFuss',-38,6,1.35,11],['KM_Turm',38,8,1.1,8],['KM_Lukas',24,-12,1.25,2.8],['KM_Zelt',44,-34,1,14],['KM_BudeA',-30,-26,1.1,6],['KM_BudeC',-34,36,1.1,6],['KM_WatteA',22,28,1.4,1.4],['KM_WatteB',28,33,1.3,1.4]],
+ 7:['uhrtor',['UH_Haus',-42,4,3.1,19,'vorn'],['UH_RadA',36,-8,1.7,9.5,'rad'],['UH_RadB',34,16,1.8,5.6,'rad'],['UH_Haus',30,36,1.3,8]],
+ 8:['grotte',['BU_KarstB',62,6,.85,18],['BU_Boot',-30,-16,1.8,4],['BU_Kroete',-34,14,2,7],['BU_Bar',34,-32,1.15,8],['BU_Koralle',-28,30,1.6,4],['BU_PalmeA',-44,-6,1.2,1.4]],
+ 9:['eistor',['ES_Kristall',-13,0,2.3,4.6,'fest'],['ES_Kristall',13,0,2.3,4.6,'fest'],['ES_BergA',-68,6,.46,20],['ES_Baer',30,12,2.1,5.6],['ES_Stock',-30,-22,3.4,6],['ES_Huette',38,-18,1.15,9],['ES_TanneA',30,34,1.2,2]],
+ 10:['domschiff',['DM_Dom',-66,2,1,29],['DM_Turm',44,20,1.1,7],['DM_Brunnen',42,-22,1.1,8],['DM_Waechter',30,-46,1.3,3.4],['DM_Baum',34,44,1.3,2],['DM_Kolonnade',52,2,1.2,7]],
+ 11:['donut',['SU_Torte',-44,4,1.15,18],['SU_Tasse',40,4,1.5,10.5],['SU_EisA',28,-22,1.8,3.6],['SU_Lolli',-24,-28,1.8,1.4],['SU_Macaron',34,30,1.6,5.4],['SU_CupA',24,18,3,3.4],['SU_Lolli',26,-34,1.5,1.4]]};
+const durchBau=k=>DURCH[k]||BUILDINGS[k];
+// Weg vom Ring zum Hoehenweg mit gerader Durchfahrt durch das Bauwerk
+function viertelWeg(A,B,ti,bend){const V=VIERTEL[ti];if(!V)return feldweg(A,B,bend);const L=Math.hypot(B.x-A.x,B.z-A.z),ux=(B.x-A.x)/L,uz=(B.z-A.z)/L,h=durchBau(V[0]).half,c=26+h,C={x:A.x+ux*c,z:A.z+uz*c,a:Math.atan2(ux,uz)},E={x:A.x+ux*(c+h+12),z:A.z+uz*(c+h+12)},w=[...feldweg(A,E,0),...feldweg(E,B,bend*.4).slice(1)];
+ for(let i=0;i<w.length;i++){const p=w[Math.max(0,i-1)],q=w[Math.min(w.length-1,i+1)];w[i].a=Math.atan2(q.x-p.x,q.z-p.z);}w.bau={ti,k:V[0],...C};return w;}
+// Plaetze vor aller Streudeko festlegen, damit nichts hineinwaechst
+function viertelPlan(){const O=[];owHg.viertel=[];const weit=(x,z)=>{const q=sample(projectGlobal(x,z)).p;return Math.hypot(q.x-x,q.z-z);};
+ const wegab=(x,z,r)=>{for(const l of [owHg.W,...owHg.wege])for(const p of l)if(Math.hypot(p.x-x,p.z-z)<r+5.5)return false;return true;};
+ for(const w of owHg.wege){const b=w.bau;if(!b)continue;const B=durchBau(b.k),teile=[];O.push({x:b.x,z:b.z,r:Math.max(17,B.half)});zones.push({d:NaN,half:0,x:b.x,z:b.z,r:B.half+15});
+  const sx=Math.cos(b.a),sz=-Math.sin(b.a),fx=Math.sin(b.a),fz=Math.cos(b.a);
+  for(const [n,q,l,gr,rad,ex] of VIERTEL[b.ti].slice(1,LITE?5:99)){let at=null;for(let k=0;k<(ex==='fest'?1:90)&&!at;k++){const rr=Math.sqrt(k)*6.5,aa=k*2.4,x=b.x+sx*q+fx*l+Math.cos(aa)*rr,z=b.z+sz*q+fz*l+Math.sin(aa)*rr;
+    if(ex!=='fest'&&(Math.hypot(x,z)>655-rad||weit(x,z)<rad+14||!wegab(x,z,rad)||O.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+rad+1.5)||owHg.H.some(h=>Math.hypot(h.x-x,h.z-z)<h.r*.8+rad)||Math.hypot(x-ARENA.x,z-ARENA.z)<ARENA.r+rad+8))continue;at={x,z};}
+   if(!at)continue;O.push({...at,r:rad});zones.push({d:NaN,half:0,x:at.x,z:at.z,r:rad+1.5});teile.push({n,...at,gr,rad,ex,ry:ex==='vorn'?b.a+Math.PI:Math.atan2(b.x-at.x,b.z-at.z)});}
+  owHg.viertel.push({...b,teile});}}
+// Zeichenaufrufe sparen: ruhende Netze eines Viertels je Material zu einem verschmelzen (bewegte Gruppen bleiben, wie sie sind)
+function viertelBuendel(L){const M=new Map(),bew=new Set();for(const q of owFxDreh)bew.add(q);for(const o of L){o.updateMatrixWorld(true);const geh=n=>{if(bew.has(n))return;if(n.isMesh&&!Array.isArray(n.material)&&!n.isInstancedMesh&&n.visible){const g=n.geometry,k=n.material.uuid+'|'+Object.keys(g.attributes).sort().join()+'|'+n.castShadow;(M.get(k)||M.set(k,[]).get(k)).push(n);}for(const c of [...n.children])geh(c);};geh(o);}
+ for(const l of M.values()){if(l.length<2)continue;const names=Object.keys(l[0].geometry.attributes),out=new T.BufferGeometry(),geos=l.map(n=>{const g=(n.geometry.index?n.geometry.toNonIndexed():n.geometry.clone());for(const a of names){const q=g.attributes[a];if(q.isInterleavedBufferAttribute||q.normalized||!(q.array instanceof Float32Array)){const f=new Float32Array(q.count*q.itemSize);for(let i=0;i<q.count;i++)for(let c=0;c<q.itemSize;c++)f[i*q.itemSize+c]=q.getComponent(i,c);g.setAttribute(a,new T.BufferAttribute(f,q.itemSize));}}g.applyMatrix4(n.matrixWorld);return g;});
+  if(names.some(a=>geos.some(g=>g.attributes[a].itemSize!==geos[0].attributes[a].itemSize)))continue;
+  for(const a of names){const iz=geos[0].attributes[a].itemSize,f=new Float32Array(geos.reduce((s,g)=>s+g.attributes[a].array.length,0));let p=0;for(const g of geos){f.set(g.attributes[a].array,p);p+=g.attributes[a].array.length;}out.setAttribute(a,new T.BufferAttribute(f,iz));}
+  const m=new T.Mesh(out,l[0].material);m.castShadow=l[0].castShadow;m.receiveShadow=l[0].receiveShadow;world.add(m);for(const n of l){n.geometry=_leerG;n.visible=false;}}}
+let owFxDreh=[];const _leerG=new T.BufferGeometry();
+function viertelBau(fx){owFxDreh=[];fx.dreh=[];fx.vier=[];for(const v of owHg?.viertel||[]){const ruhig=[],B=durchBau(v.k),n={g:0,t:0};if(B.part){const g=regPart(B.part);if(g){const o=new T.Group();o.add(g);if(B.y)g.position.y=B.y;o.position.set(v.x,-.12,v.z);o.rotation.y=v.a+(B.dreh?Math.PI:0);world.add(o);ruhig.push(o);o.updateMatrixWorld(true);n.g=1;
+    const p=new T.Vector3(),ob=(x,z,r)=>{p.set(x,0,z).applyMatrix4(o.matrixWorld);addObstacle(p.x,p.z,r);};for(const [x,z0,z1,st,r] of B.rows||[])for(const s of [-1,1])for(let z=z0;z<=z1+1e-6;z+=st)ob(s*x,z,r);for(const [x,z,r] of B.single||[])ob(x,z,r);
+    if(v.k==='uhrtor'){const pe=uhPart('UH_Pendel');if(pe){pe.position.y=11;g.parent.add(pe);fx.dreh.push({pe});owFxDreh.push(pe);}}}}
+  for(const t of v.teile){const g=t.n.startsWith('LM_')?lmPart(t.n):regPart(t.n);if(!g)continue;n.t++;const o=new T.Group();o.add(g);o.position.set(t.x,t.n==='SM_Vulkan'?-1.6:-.25,t.z);o.rotation.y=t.ry;o.scale.setScalar(t.gr);
+    if(t.ex==='rad'){const bx=new T.Box3().setFromObject(g),r=(bx.max.x-bx.min.x)/2;g.rotation.x=Math.PI/2;g.position.y=r*.82;const d=new T.Group();o.remove(g);d.position.y=r*.82;g.position.y=0;const i=new T.Group();i.rotation.x=0;i.add(g);d.add(i);o.add(d);fx.dreh.push({rad:i,v:t.n==='UH_RadA'?.35:-.62});}
+    if(t.n==='KM_KarFuss'){const k=kmPart('KM_KarKopf');if(k){k.position.y=11.6;g.add(k);fx.dreh.push({kar:k});owFxDreh.push(k);}}if(t.n==='KM_Turm'){const k=kmPart('KM_Gondel');if(k){g.add(k);fx.dreh.push({go:k});owFxDreh.push(k);}}if(t.n==='KM_Lukas'){const k=kmPart('KM_Zeiger');if(k){k.position.set(0,2,.85);k.scale.setScalar(1.35);g.add(k);}}
+    world.add(o);if(t.ex!=='rad')ruhig.push(o);addObstacle(t.x,t.z,t.rad*.86);}
+  viertelBuendel(ruhig);fx.vier.push([v.ti,v.k,n.g,n.t,v.teile.length]);}}
+// Was spaeter noch auf einen Feldweg gestreut wurde, darf dort nicht im Weg stehen
+function wegeFrei(){const weg=[];for(const l of owHg.wege)for(const p of l)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=obsGrid.get((Math.floor(p.x/16)+a+500)*1000+(Math.floor(p.z/16)+b+500));if(!c)continue;for(let i=c.length-1;i>=0;i--){const o=c[i];if(o.r<4&&Math.hypot(o.x-p.x,o.z-p.z)<o.r+3.4){weg.push([Math.round(o.x),Math.round(o.z),+o.r.toFixed(1)]);c.splice(i,1);
+   for(const q of world.children)if(!q.isInstancedMesh&&q.visible&&Math.hypot(q.position.x-o.x,q.position.z-o.z)<.6&&(q.children.length||q.isMesh)&&q!==world)q.visible=false;}}}owHg.geraeumt=weg;}
+function viertelTick(fx,dt,t){for(const q of fx.dreh||[]){if(q.kar)q.kar.rotation.y+=dt*.75;else if(q.rad)q.rad.rotation.z+=dt*q.v;else if(q.pe)q.pe.rotation.z=Math.sin(t*1.6)*.34;else if(q.go){const u=(t*.09)%1;q.go.position.y=u<.55?u/.55*36:u<.68?36:Math.max(0,36*(1-((u-.68)/.09)**2));}}}
 function huegelPrep(){const W=hoehenweg(),H=huegelListe(W),wege=[],netz=new Set();
- (course.portals||[]).forEach(([cp],i)=>{const d=lapDist(cpDist(cp)+18),a=sample(d,-10).p.clone(),b=sample(d,10).p,A=Math.hypot(a.x,a.z)<Math.hypot(b.x,b.z)?a:b.clone(),an=Math.atan2(A.x,A.z);let B=W[0],bd=9;for(const p of W){const q=Math.abs(angleDiff(Math.atan2(p.x,p.z),an+.1*(i%4?1:-1)));if(q<bd){bd=q;B=p;}}wege.push(feldweg({x:A.x,z:A.z},B,i%4?.09:-.09));});
+ (course.portals||[]).forEach(([cp,pti],i)=>{const d=lapDist(cpDist(cp)+18),a=sample(d,-10).p.clone(),b=sample(d,10).p,A=Math.hypot(a.x,a.z)<Math.hypot(b.x,b.z)?a:b.clone(),an=Math.atan2(A.x,A.z);let B=W[0],bd=9;for(const p of W){const q=Math.abs(angleDiff(Math.atan2(p.x,p.z),an+.1*(i%4?1:-1)));if(q<bd){bd=q;B=p;}}wege.push(viertelWeg({x:A.x,z:A.z},B,pti,i%2?.09:-.09));});
  for(const [u,b] of [[.02,.1],[.26,-.1],[.75,.12]]){const B=wegAt(W,u*W.L),l=Math.hypot(B.x,B.z);wege.push(feldweg({x:B.x/l*60,z:B.z/l*60},B,b));}
  for(const l of [W,...wege])l.forEach((p,i)=>{for(let o=-4.5;o<=4.5;o+=1.5){for(const e of [0,2])netz.add(wegKey(p.x+Math.cos(p.a)*o+Math.sin(p.a)*e,p.z-Math.sin(p.a)*o+Math.cos(p.a)*e));}if(i%3===0)zones.push({d:NaN,half:0,x:p.x,z:p.z,r:8,weg:1});});
  for(const h of H)zones.push({d:NaN,half:0,x:h.x,z:h.z,r:h.r+1,weg:1});
- owHg={W,H,wege,netz,wagen:null,schafe:null,muenzen:null,fluegel:null};}
+ owHg={W,H,wege,netz,wagen:null,schafe:null,muenzen:null,fluegel:null};viertelPlan();}
 // Sichtbare Hoehe: am Fuss auf Wiesenniveau (-0,3), darueber genau die Fahrhoehe
 const huegelV=(x,z)=>{const h=huegelY(x,z);return h-.29*(1-Math.min(1,h/1.4));};
 function buildHuegel(grassMat){const pos=[],uv=[],col=[],idx=[],K=LITE?15:24,N=LITE?34:52,R=420*WK,c0=new T.Color(.86,.95,.88),c1=new T.Color(1.14,1.1,.92),c=new T.Color();
@@ -2367,7 +2419,7 @@ function updateWiesnland(dt,t){const Q=owHg,p=racers[0];for(const f of Q.fluegel
 // Wiese (drauffahren, hochspringen), eine steht draussen Richtung Kueste. Gefundene bleiben gespeichert.
 function weltBrezn(fx){const got=new Set(store.get('weltBrezn',[])),list=[],rnd=rng(1300),
   passt=(x,z,m)=>Math.hypot(x,z)<628&&huegelY(x,z)<.02&&!lakeAt(x,z)&&!owHg?.netz.has(wegKey(x,z))&&!zones.some(q=>Math.hypot(q.x-x,q.z-z)<(q.r||0)+m)&&!list.some(q=>Math.hypot(q.x-x,q.z-z)<34)&&(()=>{const q=sample(projectGlobal(x,z)).p;return Math.hypot(q.x-x,q.z-z)>24+m;})()&&(()=>{for(const cell of obsGrid.values())for(const o of cell)if(Math.hypot(x-o.x,z-o.z)<(o.r||0)+m)return false;return true;})();
- regionen.forEach((R,ri)=>{for(const art of [0,1]){let at=null;for(let v=0;v<1500&&!at;v++){const d=lapDist(R.s+R.l*(.12+rnd()*.76)),c=sample(d).p,l=Math.hypot(c.x,c.z),w=art?30+rnd()*70:-(48+rnd()*150),x=c.x+c.x/l*w,z=c.z+c.z/l*w;if(regionAt(projectGlobal(x,z))!==R)continue;if(passt(x,z,v<250?9:v<700?5:2.5))at={x,z};}
+ regionen.forEach((R,ri)=>{for(const art of [0,1]){let at=null;for(let v=0;v<6000&&!at;v++){const d=lapDist(R.s+R.l*(.12+rnd()*.76)),c=sample(d).p,l=Math.hypot(c.x,c.z),w=art?30+rnd()*70:-(44+rnd()*(v>700?240:150)),x=c.x+c.x/l*w,z=c.z+c.z/l*w;if(regionAt(projectGlobal(x,z))!==R)continue;if(passt(x,z,v<250?9:v<700?5:v<2500?2.5:.8))at={x,z};}
    if(!at)continue;at.i=ri*2+art;at.ti=R.ti;at.h=art?1.5:3.3;list.push(at);zones.push({d:NaN,half:0,x:at.x,z:at.z,r:7});
    if(!art){const g=(P.almdorf&&almPart('AD_Pauke'))||(P.bouncepad&&cloneProto(P.bouncepad));if(g){g.position.set(at.x,-.28,at.z);world.add(g);at.pauke=g;}}
    const b=lmPart('LM_Pretzel');if(!b){at.b=null;continue;}const g=new T.Group(),bx=new T.Box3().setFromObject(b),k=2.7/Math.max(.1,bx.max.y-bx.min.y),gm=breznGold();b.scale.multiplyScalar(k);b.position.y=-(bx.min.y+bx.max.y)/2*k;b.traverse(o=>{if(o.isMesh){o.material=gm;o.castShadow=true;}});g.add(b);
@@ -2400,7 +2452,7 @@ function weltMini(){const out=$('map').getContext('2d');if(!karteBild||karteBild
 function karteOffen(an){if(an===karteAuf)return;let el=$('weltKarte');if(!an){karteAuf=false;if(el)el.hidden=true;if(state==='paused')state='race';if(engine)engine.g.gain.value=soundOn?.011:0;return;}
  if(state!=='race'||!worldMode||!soloWelt())return;if(!el){el=document.createElement('section');el.id='weltKarte';el.className='modal';el.innerHTML='<div><div class="wk-kopf"><b>Karte</b><span id="wkBrezn"></span><button id="wkZu" type="button" aria-label="Karte schließen">✕</button></div><div class="wk-feld"><canvas width="880" height="880"></canvas><div class="wk-orte"></div></div><p>Tippe auf eine Region, um hinzureisen.</p></div>';document.body.append(el);$('wkZu').onclick=()=>{SFX.tick();karteOffen(false);};el.addEventListener('click',e=>{if(e.target===el)karteOffen(false);});}
  karteAuf=true;state='paused';beforePause='race';keys.clear();if(engine)engine.g.gain.value=0;SFX.select();el.hidden=false;const cv=el.querySelector('canvas'),q=cv.getContext('2d');q.clearRect(0,0,880,880);q.drawImage(karteBase(880),0,0);karteBrezn(q,880,8);kartePfeil(q,880,racers[0],24);
- const B=owFx?.brezn;setText('wkBrezn',B?`🥨 ${B.got.size} / ${B.list.length}`:'');const box=el.querySelector('.wk-orte');box.replaceChildren();regionen.forEach((R,i)=>{const c=courses[R.ti],m=sample(lapDist(R.s+R.l/2)).p.clone().multiplyScalar(R.l<320&&i%2?.7:1.02),b=document.createElement('button');b.type='button';b.textContent=c.name.replace(/-(Galopp|Flug)$/,'');b.style.left=(m.x/KW/2+.5)*100+'%';b.style.top=(m.z/KW/2+.5)*100+'%';b.dataset.ti=R.ti;b.onclick=()=>{karteOffen(false);weltReise(R.ti);};box.append(b);});}
+ const B=owFx?.brezn;setText('wkBrezn',B?`🥨 ${B.got.size} / ${B.list.length}`:'');const box=el.querySelector('.wk-orte');box.replaceChildren();regionen.forEach((R,i)=>{const c=courses[R.ti],m=sample(lapDist(R.s+R.l/2)).p.clone().multiplyScalar(R.l<320&&i%2?.7:1.02),b=document.createElement('button');b.type='button';b.textContent=c.icon+' '+c.name.replace(/-(Galopp|Flug)$/,'');b.style.left=(m.x/KW/2+.5)*100+'%';b.style.top=(m.z/KW/2+.5)*100+'%';b.dataset.ti=R.ti;b.onclick=()=>{karteOffen(false);weltReise(R.ti);};box.append(b);});}
 $('owPanel').addEventListener('click',()=>karteOffen(true));$('map').addEventListener('click',()=>karteOffen(true));
 let vonWelt=null;{const b=document.createElement('button');b.id='weltBack';b.type='button';b.className='secondary';b.hidden=true;b.textContent='Zurück ins Überland';b.onclick=()=>{const ti=vonWelt;vonWelt=null;pickMode('roam');gp=newGp(false);lastRaceSel=ti;selected=ti;start();};$('home').before(b);}
 // Zustand zuruecksetzen (neue Fahrt in der Welt): erledigte Missionen bleiben erledigt
@@ -2423,7 +2475,7 @@ const _cm=new T.Matrix4(),_cq=new T.Quaternion(),_cv=new T.Vector3(),_cs=new T.V
 function updateOW(dt){const fx=owFx,p=racers[0];if(!fx||!p)return;const t=elapsed,d=lapDist(p.distance);
  // R50: Portal-Schleier und Namensschild blenden beim Heranfahren aus - sie verdeckten die Sicht auf die Strasse
  for(const pt of fx.portals){const k=clamp((Math.abs(wrapDiff(pt.d,d))-8)/32,0,1);pt.veil.material.opacity=.18*k;pt.veil.visible=!route&&k>.02;pt.lab.visible=!route;pt.lab2.visible=!!route;pt.lab.material.opacity=pt.lab2.material.opacity=.12+.88*k;}
- breznTick(fx,p,dt,t);
+ breznTick(fx,p,dt,t);viertelTick(fx,dt,t);
  // Glockenschalter und Muenzen
  for(const sw of fx.switches){const m=sw.m;
   if(m.state==='ready'&&Math.abs(wrapDiff(d,sw.d))<2.4&&Math.abs(p.offset-sw.off)<2.8&&!p.air&&pswitchPress(m,t)){fx.active=sw;sw.cap.scale.y=.35;SFX.pickup();toast(`GLOCKENSCHALTER! ${OW.coins} Münzen in ${OW.coinTime} s`,1.6,'good');}
@@ -7542,7 +7594,7 @@ function lbOnline(){const sel=$('lbSel'),root=$('onLb');if(!sel||!root)return;co
   sel.onchange=()=>{store.set('lbSel',sel.value);lbPanel(root,sel.value);};}
  lbPanel(root,sel.value);}
 // Testschnittstelle nur mit ?test=1
-if(TEST){window.rallyTest={regSnap:()=>{regLook=null;wxSkyKey='';},feld:()=>[driverIndex,...AI_DRIVERS.slice(1)],brezn:()=>owFx?.brezn&&{got:[...owFx.brezn.got],list:owFx.brezn.list.map(c=>({i:c.i,ti:c.ti,x:c.x,z:c.z,h:c.h,pauke:!!c.pauke,b:!!c.b}))},reise:ti=>weltReise(ti),portal:ti=>{const q=owFx.portals.find(x=>x.ti===ti),p=racers[0],s=sample(q.d-1,0);Object.assign(p,{distance:q.d-1,offset:0,x:s.p.x,z:s.p.z,h:s.angle});q.cool=0;return q.d;},karte:an=>karteOffen(an),cup:()=>({route,state,grid:gp.grid,race:gp.race,sel:selected,order:racers.map(r=>[r.id,Math.round(r.distance)]),gitter:racers.slice().sort((a,b)=>b.distance-a.distance).map(r=>r.id)}),allesAn:()=>{const L=world.userData.weg||[];for(const q of L)if(q.aus){q.c.visible=q.war;q.aus=false;}},setzen:(x,z,h,v=0)=>{const p=racers[0],q=project(x,z,projectGlobal(x,z));Object.assign(p,{x,z,h,vx:Math.sin(h)*v,vz:Math.cos(h)*v,speed:v,distance:q.d,offset:q.off,air:false,vy:0,y:huegelY(x,z),stuckT:0,slowT:0,rescue:null,boost:0});regLook=null;wxSkyKey='';},regionen:()=>regionen.map(r=>[r.ti,Math.round(r.s),Math.round(r.l)]),route:()=>route,obs:(d,R=22)=>{const c=sample(d).p,o=[];for(const l of obsGrid.values())for(const q of l){if(Math.hypot(q.x-c.x,q.z-c.z)>R)continue;const e=projectGlobal(q.x,q.z),s=sample(e),n=s.p;o.push([Math.round(e),+Math.hypot(q.x-n.x,q.z-n.z).toFixed(1),+q.r.toFixed(1)]);}return o.sort((x,y)=>x[1]-y[1]);},dbg,start,home,use,pause,say,ceremony,hud,classes:()=>CLASSES,net:()=>net?{code:net.code,host:net.host,slot:net.mySlot,peers:[...net.peers.values()].map(q=>q.n),go:net.go,setup:!!net.setup,bufs:[...net.bufs.keys()],netRacers:racers.filter(r=>r.net).map(r=>r.id),lobby:net.lobby}:null,netOpen:(c,h,q)=>netOpen(c,h,q),chatSend:m=>chatSend(m),chatLog:()=>chatLog.map(e=>(e.sys?'* ':e.name+': ')+e.text),vote:t=>netVote(t),
+if(TEST){window.rallyTest={regSnap:()=>{regLook=null;wxSkyKey='';},feld:()=>[driverIndex,...AI_DRIVERS.slice(1)],brezn:()=>owFx?.brezn&&{got:[...owFx.brezn.got],list:owFx.brezn.list.map(c=>({i:c.i,ti:c.ti,x:c.x,z:c.z,h:c.h,pauke:!!c.pauke,b:!!c.b}))},P:()=>P,viertel:()=>({weg:owHg.geraeumt,v:owFx.vier,p:owHg.viertel.map(v=>({ti:v.ti,k:v.k,x:v.x,z:v.z,a:v.a,h:durchBau(v.k).half}))}),reise:ti=>weltReise(ti),portal:ti=>{const q=owFx.portals.find(x=>x.ti===ti),p=racers[0],s=sample(q.d-1,0);Object.assign(p,{distance:q.d-1,offset:0,x:s.p.x,z:s.p.z,h:s.angle});q.cool=0;return q.d;},karte:an=>karteOffen(an),cup:()=>({route,state,grid:gp.grid,race:gp.race,sel:selected,order:racers.map(r=>[r.id,Math.round(r.distance)]),gitter:racers.slice().sort((a,b)=>b.distance-a.distance).map(r=>r.id)}),allesAn:()=>{const L=world.userData.weg||[];for(const q of L)if(q.aus){q.c.visible=q.war;q.aus=false;}},setzen:(x,z,h,v=0)=>{const p=racers[0],q=project(x,z,projectGlobal(x,z));Object.assign(p,{x,z,h,vx:Math.sin(h)*v,vz:Math.cos(h)*v,speed:v,distance:q.d,offset:q.off,air:false,vy:0,y:huegelY(x,z),stuckT:0,slowT:0,rescue:null,boost:0});regLook=null;wxSkyKey='';},regionen:()=>regionen.map(r=>[r.ti,Math.round(r.s),Math.round(r.l)]),route:()=>route,obs:(d,R=22)=>{const c=sample(d).p,o=[];for(const l of obsGrid.values())for(const q of l){if(Math.hypot(q.x-c.x,q.z-c.z)>R)continue;const e=projectGlobal(q.x,q.z),s=sample(e),n=s.p;o.push([Math.round(e),+Math.hypot(q.x-n.x,q.z-n.z).toFixed(1),+q.r.toFixed(1)]);}return o.sort((x,y)=>x[1]-y[1]);},dbg,start,home,use,pause,say,ceremony,hud,classes:()=>CLASSES,net:()=>net?{code:net.code,host:net.host,slot:net.mySlot,peers:[...net.peers.values()].map(q=>q.n),go:net.go,setup:!!net.setup,bufs:[...net.bufs.keys()],netRacers:racers.filter(r=>r.net).map(r=>r.id),lobby:net.lobby}:null,netOpen:(c,h,q)=>netOpen(c,h,q),chatSend:m=>chatSend(m),chatLog:()=>chatLog.map(e=>(e.sys?'* ':e.name+': ')+e.text),vote:t=>netVote(t),
  lob:()=>net&&{lobS:net.lobS&&{u:Math.round(net.lobS.u),t:net.lobS.t,c:net.lobS.c},lobT:net.lobT&&{left:Math.round(net.lobT.until-performance.now()),votes:net.lobT.votes},setup:net.setup&&{w:net.setup.w,b:net.setup.b,lob:net.setup.lob,cyc:net.setup.cyc,t:net.setup.t},
   humans:[...net.humans.keys()],waiting:!!net.waiting,cycle:net.cycle,state,selected,worldMode,bar:!$('lobbyBar').hidden,barText:$('lobbyBar').innerText,battle:battle&&{open:battle.open,score:[...battle.score]},hearts:racers.map(r=>r.hearts??null),fighters:racers.filter(r=>r.fighter).length},
  drive:(d,off=0,speed=30,n=300)=>{const r=racers[0],s=sample(d,off),gy=groundAt(d,off).y;Object.assign(r,{distance:d,offset:off,x:s.p.x,z:s.p.z,h:s.angle,speed,vx:Math.sin(s.angle)*speed,vz:Math.cos(s.angle)*speed,y:gy,vy:0,air:false,stun:0,finishTime:null});
