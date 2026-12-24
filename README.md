@@ -2618,3 +2618,12 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Entfernt: XP und Fahrerstufen, Saison, Wochenziele, Tagesaufgabe, Serie, Glücksbrezn, Erfolge, Wiesn-Taler, Spielmodule, Rivale, Retro-Filter und die Bonus-Seite. Alle Farben, Hupen und Aufsätze sind frei.
 - Im Rennen erscheinen nur noch Warnungen und Rundenzeiten (`WICHTIG`), das Ergebnis zeigt Platz, Zeit und Rangliste.
 - Flimmern: Schattenkarte rastet auf ganze Texel ein (`sunFolgt`) und läuft jedes Bild mit, alle gezeichneten Texturen haben anisotrope Filterung.
+
+## Runde 127: Zwölf eigene Strecken (1.0.28)
+- Neue Grundrisse statt zwölf ähnlicher Rundkurse. Jede Strecke behält nur ihre eigene Spielidee, Tunnel, Tauchseen, Erdspiralen und Schluchtsprünge sind sonst überall raus:
+  Almdorf = Acht mit Looping, Canyon = Vollgas-Highway, Neon = Serpentinen mit schnellerer Driftladung, Geisterhaus = rechte Winkel, Lava = Kraterrand mit Hämmern und zwei Schluchtsprüngen (Vulkan in der Mitte),
+  Bierstraße = Wellenritt in die Spirale mit Brücke, Kirmes = Kleeblatt mit langer Achterbahn, Bucht = Hufeisen mit langer Bootsfahrt, Eisstock-See = weite Rutschpartie mit Bobbahn, Riesendom = Kreuz mit Überkopf-Fahrt, Schoko = Motocross.
+- `course.fahr:{speed,grip,drift}` gibt Strecken ein eigenes Fahrgefühl. Zeiten, Medaillen und Geister der alten Grundrisse werden einmalig zurückgesetzt (`grundriss`), Online-Listen laufen unter `tt2:`.
+- Strecken müssen im Radius von etwa 195 m bleiben, sonst bremst der Weltrand (Fehler im ersten Entwurf von Eis und Canyon).
+- Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
+- 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).

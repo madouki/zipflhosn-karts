@@ -55,7 +55,7 @@ export function driveKart(k,dt,input,surf={}){
  }
  let yaw;
  // Drift-Radius per Lenkung steuerbar: nach aussen gegenlenken = weiter Bogen, nach innen = enger Bogen.
- if(k.driftDir){const into=steer*k.driftDir;yaw=k.driftDir*P.turn*(k.mTurn||1)*driftFactor(into)*Math.min(1,sp/10);if(!air)k.drift+=dt*(into>.3?1.35:into<-.3?.55:1)*(off?.4:1);}
+ if(k.driftDir){const into=steer*k.driftDir;yaw=k.driftDir*P.turn*(k.mTurn||1)*driftFactor(into)*Math.min(1,sp/10);if(!air)k.drift+=dt*(surf.driftMul||1)*(into>.3?1.35:into<-.3?.55:1)*(off?.4:1);}
  else yaw=steer*P.turn*(k.mTurn||1)*turnCurve(sp)*(vf<-.5?-1:1);
  if(k.hopT>0&&!k.driftDir)yaw*=HOP_TURN;
  if(air)yaw*=P.airTurn;if(stunned)yaw=0;

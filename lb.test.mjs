@@ -5,7 +5,7 @@ import {schnorr} from './vendor/trystero.mjs';
 const K = c => c.repeat(64), ev = (pub, board, data, at) => ({...lbDraft(board, data, pub, at * 1000), id: 'x', sig: 'y'});
 test('R57 leaderboard: drafts, filter and tags',()=>{
  const e=lbDraft(ttBoard(3),{n:'Resi',t:101.5,d:6},K('a'),1_700_000_000_000);
- assert.equal(e.kind,LB_KIND);assert.equal(e.created_at,1_700_000_000);assert.deepEqual(e.tags[0],['d','wiesnkart-lb1:tt:3']);
+ assert.equal(e.kind,LB_KIND);assert.equal(e.created_at,1_700_000_000);assert.deepEqual(e.tags[0],['d','wiesnkart-lb1:tt2:3']);
  assert.equal(lbSerial(e),JSON.stringify([0,K('a'),1_700_000_000,30078,e.tags,e.content]));
  assert.deepEqual(lbFilter('wins',50),{kinds:[30078],'#d':[lbTag('wins')],limit:50});
  assert.equal(cleanLbName('  <b>Sepp</b>   der\tGroße!!  '),'bSeppb der Gro');assert.equal(cleanLbName(''),'');

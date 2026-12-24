@@ -52,6 +52,9 @@ const $=id=>document.getElementById(id),TAU=Math.PI*2,TEST=new URLSearchParams(l
 {const m=['Strecke wird aufgebaut …','Modul wird eingelegt … bitte nicht pusten!','Lade 16 Megabit Wiesn-Gaudi …','Bitte den Controller nicht ins Bier tunken …','Pixel werden auf Hochglanz poliert …'],el=document.getElementById('loaderText');if(el&&!TEST)el.textContent=m[Math.floor(Math.random()*m.length)];}
 const store={get(k,d){try{const v=localStorage.getItem('mr-'+k);return v===null?d:JSON.parse(v);}catch{return d;}},set(k,v){if(TEST)return;try{localStorage.setItem('mr-'+k,JSON.stringify(v));}catch{}}};
 
+// R127: neue Grundrisse - Zeiten, Medaillen und Geister der alten Streckenfuehrung gelten nicht mehr
+if(!TEST&&store.get('grundriss',1)<2){try{for(const k of Object.keys(localStorage))if(/^mr-(tt|medal|ghost|ghostShare|best|bestlap|stars)-(?!7(-|$))\d/.test(k))localStorage.removeItem(k);}catch(e){}store.set('grundriss',2);}
+
 // ---------------------------------------------------------------- Themen & Strecken
 // Jede Strecke hat eigenes Licht, eigene Farben, eigene Deko und eine eigene Spielmechanik.
 const THEMES={
@@ -109,77 +112,77 @@ const THEMES={
 const courses=[
  // R53: das Maerchenschloss steht nicht mehr am Inselrand, die Strasse fuehrt mitten hindurch (Torbau, Innenhof, Palas)
  // R100: Almdorf - eigene Alpenstrecke: Festzelt und Schloss zum Durchfahren, Holztunnel, Bach, Dorf mit Kirche, Festwagen als fahrende Rampe
- {name:'Almdorf-Galopp',icon:'⛰',kind:'Bergdorf · Festzelt · Schloss-Durchfahrt',medals:[77,82,91],music:'alm',theme:'forest',seed:7,alm:true,
+ {name:'Almdorf-Galopp',icon:'⛰',kind:'Dorf, Feldwege und der große Holz-Looping',medals:[79,84,94],music:'alm',theme:'forest',seed:7,alm:true,
   look:{hemiGround:0x74785a,road:0x565c66,roadSpot:0x7a808a,curbA:'#1f5fc4',curbB:'#ffffff',grass:0x4aa336,grassSpot:0x86cf4a,leaves:[0x2f7d35,0x4b9a3a,0x6fb043],balloons:3,hemiInt:1.75,sunCol:0xffe9b8,sunInt:3.7,sunPos:[90,95,70]},
   points:[[-45,-45],[-8,-8],[30,30],[72,62],[112,42],[118,-12],[82,-52],[38,-38],[-35,35],[-72,68],[-112,40],[-118,-15],[-85,-58]],sharp:[[9,13]],
-  raise:[[6.55,8.45,8,44,1]],hills:[[10.6,4,.022]],elem:[[2.95,4.3,'bach']],tunnel:[[2.35,2.92,'wood']],gaps:[[11.6,12]],loopc:[[10.75,13,1,1]],builds:[[.9,'festzelt'],[1.7,'schloss']],
+  raise:[[6.55,8.45,8,44,1]],hills:[[10.6,4,.022]],loopc:[[10.75,13,1,1]],builds:[[.9,'festzelt'],[1.7,'schloss']],
   ramps:[[4.4,0,9]],pads:[[5.0,-3.6],[5.0,3.6],[10.0,4]],
   village:{hof:[[4.75,1,27],[5.3,1,28],[5.75,1,27],[6.2,1,29],[8.75,-1,27],[9.35,1,28],[10.35,1,28],[12.45,-1,28]],stadel:[[5.05,1,52],[9.05,-1,30],[11.2,-1,30],[12.75,1,27],[6.0,-1,30]],kirche:[[5.5,1,58],[5.6,1,64],[9.2,1,60]],brunnen:[[5.55,1,14.5],[9.55,1,14.5],[12.6,-1,14.5]]},
-  feldweg:[[4.55,6.35],[8.75,10.5]],linden:[[66,23.5,.4],[66,-23.5,2.6]],hopser:[[505,3],[652,3],[905,2]],rollheu:[[5.95,1],[9.75,-1],[12.55,1]],fork:[[8.75,10.3,.36]],
+  feldweg:[[4.55,6.35],[8.75,10.5]],linden:[[66,23.5,.4],[66,-23.5,2.6]],hopser:[[505,3],[676,3],[905,2]],rollheu:[[5.95,1],[9.75,-1],[12.55,1]],
   hay:[[4.65,1],[4.7,-1],[5.65,-1],[6.35,1],[8.7,1],[9.15,-1],[9.45,-1],[10.2,1],[12.2,1],[12.7,-1]],wagons:[[4.72,6.35,-3.2],[8.62,9.55,3]],
   landmarks:{maypoles:[[.35,1],[10.0,-1]]},pennants:[0x1a73e8,0xffffff],cows:[[9.45,10.4,2]],boost:[1.9,5.5,12.3],boxes:[1.6,4.9,9.3,12.0],stands:[[.2,18],[5.2,-19]]},
  // R101: Goldrausch-Canyon - Goldgraeberstadt, Goldmuehle zum Durchfahren, Goldloren im Stollen, Geysire als Sprunghilfe
- {name:'Goldrausch-Canyon',icon:'⛏',kind:'Goldgräberstadt · Mine · Geysire · Güterzug',medals:[109,115,125],music:'canyon',theme:'canyon',seed:23,gold:true,holz:true,
+ {name:'Goldrausch-Canyon',fahr:{speed:1.12},minR:30,icon:'⛏',kind:'Vollgas auf dem Wüsten-Highway',medals:[62,66,73],music:'canyon',theme:'canyon',seed:23,gold:true,holz:true,
   look:{skyTop:0x2a86cf,skyBottom:0xffe0ae,fog:0xf6cfa0,fogNear:210,fogFar:560,exposure:1.06,hemiSky:0xfff0dc,hemiGround:0x9a6a44,hemiInt:1.65,sunCol:0xffe2ae,sunInt:3.7,sunPos:[-95,95,70],fillCol:0xa9c4ff,fillInt:.5,
    grass:0xdf9a55,grassSpot:0xf0b875,road:0x7d6a5c,roadSpot:0x9c8775,curbA:'#c2412a',curbB:'#fff1d6',line:'#fff3d0',skirt:0xb86a38},
-  points:[[0,78],[95,78],[125,45],[120,-20],[85,-45],[105,-88],[50,-102],[2,-50],[-60,-98],[-115,-72],[-122,0],[-105,55],[-55,80]],sharp:[[4,13]],
-  dunes:[[.55,2.25,1.7,18]],twisters:[[12.4,6,.32,1.7]],hills:[[1.5,4,.03],[4.5,6,.04]],plateau:[9.45,11.7,7,34],gaps:[[10.5,14]],fork:[[6.25,8.75,.36]],
-  raise:[[2.3,3.3,7,30,1]],tunnel:[[4.6,5.85,'rock']],builds:[[8.95,'muehle']],
-  ramps:[[3.3,0,9],[6.5,3,7]],pads:[],geysire:[[1.25,-3.4,0],[1.38,3.4,2.4],[8.35,0,1.2],[12.1,-3,3.2]],loren:[[4.7,5.75,-3.4],[4.7,5.75,3.4]],faesser:[[1.7,1],[4.1,-1],[7.2,-1],[9.25,1],[11.9,1],[12.6,-1]],
-  stadt:{GS_Saloon:[[.42,1,27],[12.55,1,27]],GS_Laden:[[.75,1,26],[12.3,1,27]],GS_Bank:[[.6,-1,28],[12.75,-1,28]],GS_Wasserturm:[[1.05,-1,22],[7.5,1,26],[11.8,-1,24]],GS_Windrad:[[1.3,1,26],[4.0,1,28],[8.0,-1,26],[12.0,1,24]],GS_Foerderturm:[[4.35,-1,30],[7.0,-1,30],[9.35,1,32]]},
-  rocker:[[11.72,13.55]],strasse:{RK_Tanke:[[11.95,1,30]],RK_Tafel:[[3.75,-1,25],[7.9,1,26],[11.35,1,26],[12.85,1,25]],RK_Pumpe:[[6.1,1,30],[9.0,-1,30],[12.2,-1,36],[1.6,-1,34]]},masten:[[11.75,13.9,-15.5],[6.0,8.6,16]],
-  train:[3.4,0],boost:[.5,5.2,12.2],boxes:[1.0,4.0,7.0,9.1,12.6],stands:[[.3,-18],[4.12,19]]},
+  points:[[-78,41],[-32,41],[18,41],[83,41],[127,35],[144,4],[121,-26],[83,-28],[41,-46],[-9,-22],[-55,-44],[-115,-37],[-138,2]],
+  
+  tunnel:[[10.05,11.2,'rock']],builds:[[6.55,'muehle']],
+  ramps:[[8.4,0,9]],pads:[],geysire:[[1.35,-3.4,0],[2.2,3.4,2.4],[2.75,-1,1.2],[7.4,-3,3.2]],loren:[[10.2,11.1,-3.4],[10.2,11.1,3.4]],faesser:[[1.7,1],[4.1,-1],[7.2,-1],[9.25,1]],
+  stadt:{GS_Saloon:[[.42,1,27],[12.75,1,27]],GS_Laden:[[.8,1,26]],GS_Bank:[[.95,-1,28]],GS_Wasserturm:[[1.5,1,24],[7.5,1,26]],GS_Windrad:[[2.4,1,26],[8.0,-1,26]],GS_Foerderturm:[[4.35,1,30],[9.35,1,32]]},
+  rocker:[[.5,3.1]],strasse:{RK_Tanke:[[2.05,1,30]],RK_Tafel:[[1.2,1,25],[2.8,1,26],[7.9,1,26]],RK_Pumpe:[[6.1,1,30],[9.0,-1,30],[12.2,1,36]]},masten:[[.3,3.9,15.5]],
+  train:[3.35,0],boost:[.45,2.6,5.7,11.6],boxes:[1.0,3.0,6.1,8.9,11.9],stands:[[.3,-18]]},
  // R104: Leuchtwald - Riesenpilze, Pilzhaeuser, Grillenkapelle, Taktplatten, Huepfkappen (create_leuchtwald.py, wald.mjs)
- {name:'Neon-Pilzwald',icon:'✦',kind:'Leuchtwald · Taktplatten · Waldsee',medals:[78,82,90],music:'neon',theme:'night',seed:41,wald:true,
+ {name:'Neon-Pilzwald',fahr:{drift:1.45},minR:17,icon:'✦',kind:'Serpentinen zum Dauer-Driften',medals:[78,83,92],music:'neon',theme:'night',seed:41,wald:true,
   look:{skyTop:0x14124a,skyBottom:0x8a6fe0,fog:0x5f55b8,fogNear:110,fogFar:500,exposure:1.32,hemiSky:0xb9b4ff,hemiGround:0x2a5a66,hemiInt:1.75,sunCol:0xd6e4ff,sunInt:2.5,sunPos:[80,110,-70],fillCol:0xff8ad0,fillInt:.45,
-   grass:0x1f6a66,grassSpot:0x35918a,skirt:0x17464c,road:0x4d4870,roadSpot:0x6a6392,edge:0xbfe9e4,curbA:'#35c9bd',curbB:'#f3ecff',line:'#ffd98a',sea:0x1c4f86,foam:0x9ff0ea,hills:[0x44508e,0x54489a],leaves:[0x2a8a80,0x5a4fb0,0x3a6fa8],caps:[0xb86ad8,0x2fb8b0,0xe88a4a],rockCol:0x6a62a8,rockTop:0x2f8a80},
-  points:[[0,70],[50,75],[80,50],[55,25],[85,0],[95,-45],[55,-60],[30,-35],[0,-60],[-30,-95],[-80,-80],[-70,-40],[-105,-10],[-95,40],[-60,35],[-40,65]],
-  hills:[[10.5,5,.035]],raise:[[1.1,2.1,7,28,1]],tunnel:[[8.9,10.3,'neon']],gaps:[[12.55,12]],elem:[[2.36,5.6,'see']],
-  ramps:[[10.6,0,8]],pads:[[4.4,-4.4],[4.4,0],[4.4,4.4],[12.4,-3]],builds:[[.75,'wurzelbogen'],[11.45,'wurzelbogen'],[14.2,'wurzelbogen']],
-  takt:[[6.6,14],[14.0,16],[11.0,12],[.25,12]],
+   grass:0x1f6a66,grassSpot:0x35918a,skirt:0x17464c,road:0x4d4870,roadSpot:0x6a6392,edge:0xbfe9e4,curbA:'#35c9bd',curbB:'#f3ecff',line:'#ffd98a',sea:0x1c4f86,foam:0x9ff0ea,leaves:[0x2a8a80,0x5a4fb0,0x3a6fa8],caps:[0xb86ad8,0x2fb8b0,0xe88a4a],rockCol:0x6a62a8,rockTop:0x2f8a80},
+  points:[[-102,38],[-54,70],[-25,50],[-25,-9],[-4,-32],[18,-9],[18,45],[40,67],[61,45],[61,-9],[81,-29],[94,-52],[54,-76],[-18,-72],[-90,-63],[-106,9]],
+  hills:[[10.5,5,.035]],
+  ramps:[[13.45,0,8]],pads:[[4.0,-3.4],[7.0,3.4],[11.0,-3]],builds:[[1.4,'wurzelbogen'],[9.6,'wurzelbogen'],[12.3,'wurzelbogen']],
+  takt:[[.35,8],[2.85,10],[5.35,10],[8.3,10],[12.6,16],[14.5,14]],
   leucht:{LW_Haus:[[.45,-1,27],[1.0,1,29],[6.3,-1,27],[11.1,1,27],[13.4,-1,28],[13.75,1,30],[14.6,-1,27]],LW_Buehne:[[15.35,-1,23],[12.0,1,24]],
    LW_Riese:[[.6,1,31],[1.35,-1,30],[5.8,1,32],[7.2,-1,32],[8.6,1,30],[10.9,-1,30],[11.7,-1,33],[13.1,1,30],[14.0,-1,32],[15.0,1,32]],LW_Baum:[[.2,-1,29],[6.0,-1,28],[6.9,1,28],[8.3,-1,27],[11.3,-1,27],[12.9,-1,28],[14.35,1,28],[15.6,1,29]]},
-  boost:[.6,6.3,11.6],fork:[[5.75,8.75,.36]],boxes:[1.3,3.6,6.9,9.8,13.8],stands:[[.25,18],[10.85,-19]]},
+  boost:[.15,12.0],boxes:[1.6,4.6,7.6,10.4,14.1],stands:[[.25,-18]]},
  // R108: Ballvilla - Kuerbistor, Gruft-Tunnel, Mondsee, Villa mit tanzenden Gspenstern, Irrlichter-Ketten (create_spuk.py, spuk.mjs)
- {name:'Geisterhaus',minR:24,icon:'👻',kind:'Ballvilla · Irrlichter · Mondsee',medals:[87,92,101],music:'gothic8',bgmRate:.9,theme:'haunted',seed:66,spuk:true,
+ {name:'Geisterhaus',sharp:[[2,12],[3,12],[4,12],[5,12],[6,12],[7,12],[9,12],[10,12],[11,12],[12,12],[13,12],[15,12]],minR:16,icon:'👻',kind:'Spukvilla voller rechter Winkel',medals:[93,99,110],music:'gothic8',bgmRate:.9,theme:'haunted',seed:66,spuk:true,
   look:{skyTop:0x0d1440,skyBottom:0x6a6fc4,fog:0x4a5098,fogNear:120,fogFar:520,exposure:1.36,hemiSky:0xb4bcff,hemiGround:0x2c4a4a,hemiInt:1.75,sunCol:0xdce6ff,sunInt:2.7,sunPos:[95,105,55],fillCol:0xffa860,fillInt:.42,noMoon:1,
-   grass:0x2f6a55,grassSpot:0x4b8a62,skirt:0x20443f,road:0x4c4a68,roadSpot:0x69668a,edge:0xd8d4f0,curbA:'#6a4fd0',curbB:'#f1ecff',line:'#ffc46a',sea:0x26407a,foam:0xa9c4ff,hills:[0x2c3058,0x343660],leaves:[0xc0561c,0x8f2a22,0xd98a24],caps:[0x8a5cff,0xff8a3d,0x5fc8b0]},
-  points:[[0,70],[55,78],[95,55],[105,10],[70,-16],[100,-60],[70,-95],[20,-90],[-30,-90],[-75,-95],[-112,-55],[-104,-18],[-93,12],[-104,40],[-80,70],[-40,76]],
-  hills:[[3.5,4,.03],[13.6,5,.03]],raise:[[10.1,11.3,8,34,1]],tunnel:[[2.2,3.6,'crypt']],elem:[[5.9,7.6,'see']],
-  ramps:[[5.4,0,9],[13.5,0,8]],pads:[[4.6,3],[14.6,-3]],builds:[[.8,'spuktor'],[8.55,'spukvilla'],[11.9,'spuktor']],irr:[[4.0,0],[12.3,1.7],[14.8,3.1]],
+   grass:0x2f6a55,grassSpot:0x4b8a62,skirt:0x20443f,road:0x4c4a68,roadSpot:0x69668a,edge:0xd8d4f0,curbA:'#6a4fd0',curbB:'#f1ecff',line:'#ffc46a',sea:0x26407a,foam:0xa9c4ff,leaves:[0xc0561c,0x8f2a22,0xd98a24],caps:[0x8a5cff,0xff8a3d,0x5fc8b0]},
+  points:[[11,84],[56,84],[102,84],[102,28],[47,28],[47,-28],[102,-28],[102,-84],[9,-84],[-46,-84],[-46,-33],[-102,-33],[-102,23],[-46,23],[-46,56],[-46,84]],
+  hills:[[3.5,4,.03],[13.6,5,.03]],
+  ramps:[[8.75,0,8]],pads:[],builds:[[.6,'spuktor'],[8.1,'spukvilla'],[14.3,'spuktor']],irr:[[2.4,0],[5.4,1.7],[11.4,3.1]],
   spukig:{SP_Haus:[[.45,-1,27],[1.35,1,28],[4.7,1,27],[12.7,-1,28],[14.2,1,28],[14.9,-1,27]],SP_Gruft:[[1.75,-1,24],[3.95,-1,25],[9.55,1,26],[13.0,1,25]],SP_Grab:[[1.55,-1,16],[1.9,1,17],[3.85,1,16],[4.3,-1,16],[9.4,1,16],[9.75,-1,16],[12.9,1,16],[13.2,-1,17]],
    SP_Kuerbis:[[.25,1,14],[1.15,-1,14],[4.95,-1,14],[5.2,1,14],[9.3,-1,14],[12.15,1,14],[13.8,-1,14],[14.45,1,14],[15.5,1,14]]},
-  hands:[[12.75,13.2,3]],boost:[1.45,5.1,9.5],boxes:[1.2,4.4,9.6,13.9],stands:[[.3,-19],[13.2,19]]},
+  hands:[[9.3,9.8,3],[12.3,12.8,3]],boost:[.3,7.3],boxes:[1.5,4.5,6.5,10.5,13.5],stands:[[.25,-19]]},
  // R109: Zwergenschmiede - Schmiedehalle mit Fallhaemmern im Takt, Steinriesen-Tor, Gleitflug ueber den Lavasee, Magmaschacht (create_schmiede.py, schmiede.mjs)
- {name:'Lava-Feste',icon:'\u2668',kind:'Zwergenschmiede \u00b7 Taktschlag-H\u00e4mmer \u00b7 Lavaflug',medals:[82,87,96],music:'lava',bgmRate:1.06,theme:'lava',seed:88,schmiede:true,
+ {name:'Lava-Feste',minR:20,icon:'\u2668',kind:'Kraterrand, Hämmer und Lavasprünge',medals:[89,94,105],music:'lava',bgmRate:1.06,theme:'lava',seed:88,schmiede:true,
   look:{skyTop:0x2c2370,skyBottom:0xff9a62,fog:0xd4866f,fogNear:130,fogFar:600,exposure:1.16,hemiSky:0xffdcc8,hemiGround:0x5e4256,hemiInt:1.6,sunCol:0xffc890,sunInt:3.2,sunPos:[-95,78,60],fillCol:0x9a90ff,fillInt:.6,dusk:1,glow:0,
-   ramp:0xc2571f,grass:0x456a66,grassSpot:0x6a8472,skirt:0x3d3548,road:0x4c4a66,roadSpot:0x676388,edge:0xffd9b0,curbA:'#d4541e',curbB:'#fff1de',line:'#ffd68a',sea:0xffffff,foam:0xffd08a,hills:[0x4a3c5a,0x5a4660],leaves:[0x2a6a62,0x3a7a62],cloudCols:[0xffc4a8,0xff7a4a],rockCol:0x5c5470,rockTop:0x3a7466,chev:'#ffd68a'},
-  points:[[-80,86],[0,90],[80,84],[118,56],[126,12],[112,-34],[92,-74],[44,-98],[-14,-94],[-62,-86],[-92,-56],[-72,-26],[-96,6],[-118,44],[-108,74]],
-  hills:[[8.6,3,.028]],elem:[[2.62,4.52,'flug']],raise:[[12.2,13.3,8,34,1]],tunnel:[[4.7,5.35,'lava']],gaps:[[8.15,14]],builds:[[1.05,'schmiedehalle'],[6.5,'zwergentor'],[11.75,'zwergentor']],haemmer:[[9.75,3],[7.1,3]],
+   ramp:0xc2571f,grass:0x456a66,grassSpot:0x6a8472,skirt:0x3d3548,road:0x4c4a66,roadSpot:0x676388,edge:0xffd9b0,curbA:'#d4541e',curbB:'#fff1de',line:'#ffd68a',sea:0xffffff,foam:0xffd08a,leaves:[0x2a6a62,0x3a7a62],cloudCols:[0xffc4a8,0xff7a4a],rockCol:0x5c5470,rockTop:0x3a7466,chev:'#ffd68a'},
+  points:[[-108,-20],[-104,40],[-70,90],[-10,118],[55,104],[98,60],[112,0],[98,-60],[60,-98],[42,-70],[34,-30],[-8,-24],[-20,-62],[-46,-92],[-88,-74]],
+  hills:[[8.6,3,.028]],gaps:[[8.55,14],[12.15,14]],builds:[[.7,'schmiedehalle'],[6.4,'zwergentor'],[13.5,'zwergentor']],haemmer:[[1.9,3],[4.4,3]],
   werk:{SM_Haus:[[.35,-1,28],[2.2,1,28],[5.9,1,28],[7.2,-1,28],[9.3,1,28],[10.7,-1,28],[13.7,1,28],[14.6,-1,28]],SM_Basalt:[[1.9,-1,24],[5.75,-1,24],[7.6,1,25],[9.05,-1,26],[11.2,1,24],[14.2,1,25],[.6,1,30]],SM_BasaltK:[[2.35,-1,16],[6.95,1,16],[8.8,1,16],[10.4,1,16],[12.0,-1,16],[13.9,-1,17]],
    SM_Kristall:[[.45,1,14],[2.05,1,14],[5.6,1,14],[7.0,-1,14],[9.2,-1,14],[11.0,1,14],[13.55,-1,14],[14.75,1,14]]},
   zwerge:[[.62,-1,13,0],[.55,1,13,1],[2.3,1,13,0],[6.2,1,13,1],[6.25,-1,13,0],[9.45,1,13,1],[9.55,-1,13,0],[11.45,1,13,0],[13.75,1,13,1],[13.85,-1,13,0]],
-  ramps:[[2.4,0,9],[10.4,0,8]],pads:[[5.9,-4]],
-  boost:[.55,6.9,11.2],boxes:[1.75,4.6,7.85,9.35,13.55],stands:[[.4,18],[8.7,-19]]},
- {name:'Bierstraße',oil:[[2.6,2.2,2.4]],icon:'🍺',kind:'Sternenbräu \u00b7 Zapfstrahl im Takt \u00b7 Prost-Tor',medals:[114,119,129],music:'polka',bgmRate:1.04,theme:'rainbow',seed:101,braeu:true,
+  ramps:[],pads:[],
+  boost:[.3,3.2,7.4],boxes:[1.4,3.6,5.6,10.4,14.3],stands:[[.35,18]]},
+ {name:'Bierstraße',raise:[[7.6,8.4,8,44,1]],minR:24,oil:[[12.4,2.2,2.4]],icon:'🍺',kind:'Wellenritt in die Spirale',medals:[98,104,116],music:'polka',bgmRate:1.04,theme:'rainbow',seed:101,braeu:true,
   look:{skyTop:0x160f4c,skyBottom:0xc8624a,fog:0x9a5560,fogNear:170,fogFar:760,exposure:1.2,hemiSky:0xffe2cc,hemiGround:0xb07050,hemiInt:1.75,sunCol:0xffd9a8,sunInt:2.7,sunPos:[80,90,70],fillCol:0x9a8cff,fillInt:.8,head:26},
-  builds:[[3.5,'sudkessel']],zapf:[[5.9],[9.6]],prost:[2.55,10.2],
+  builds:[[3.4,'sudkessel']],zapf:[[5.4],[9.4]],prost:[2.1,10.6],
   brau:{SB_Laterne:[[.1,-1,12],[.1,1,12],[2.1,-1,12],[2.9,1,12],[4.05,-1,12],[4.9,1,12],[5.6,-1,12],[6.05,1,12],[7.4,-1,12],[7.9,1,12],[8.7,-1,12],[9.2,1,12],[9.9,-1,12],[10.4,1,12],[13.4,-1,12],[13.8,1,12]],SB_Insel:[[2.4,1,27],[4.2,1,28],[5.3,1,29],[7.6,1,27],[9.0,-1,28],[10.5,-1,28],[13.5,1,28],[13.75,-1,30],[.25,1,30]]},
-  points:[[0,90],[70,88],[120,52],[108,-2],[128,-52],[96,-96],[36,-104],[-18,-78],[-8,-30],[-52,-8],[-104,-30],[-126,16],[-96,64],[-40,84]],
-  loopc:[[6.2,21,1,-1,'curve']],coaster:[[10.9,12.95,'hills']],
-  hills:[[8.4,5,.03]],gaps:[[4.55,13]],elem:[[.3,1.72,'flug']],stampers:[[13.1,-3.6,0],[13.28,3.6,1.8]],
-  ramps:[[1.9,0,9],[8.15,0,8]],pads:[[3.9,-4]],
-  meteors:[[4.7,5.85]],boost:[.6,5.4,11.4],boxes:[1.4,4.0,7.9,10.7,.45]},
+  points:[[34,101],[79,83],[113,27],[95,-54],[27,-94],[-54,-81],[-94,-18],[-72,45],[-9,63],[45,36],[50,-18],[0,-40],[-36,-4],[-9,23]],
+  
+  hills:[[1.6,7,.022],[2.6,7,.022],[4.6,8,.022],[6.4,7,.022]],stampers:[[11.6,-3.6,0]],
+  ramps:[],pads:[[3.9,-4]],
+  boost:[.3,3.9,8.9],boxes:[1.1,3.0,5.9,9.9,12.2]},
  // R38: Kirmes-Strecke rund um die Magnet-Achterbahn (Katapult, Top-Hat, Kamelruecken, Bunny-Hop),
  // dazu Looping auf der rechten Geraden und ein Korkenzieher links.
- {name:'Magnet-Kirmes',icon:'❂',kind:'Achterbahn · Hau den Lukas · Wechselmagnete',medals:[104,109,119],music:'kirmes',bgmRate:1.05,theme:'fair',seed:138,kirmes:true,
-  look:{skyTop:0x1b1a5e,skyBottom:0xff9a6a,fog:0xc88096,fogNear:230,fogFar:720,exposure:1.2,hemiSky:0xffe0ea,hemiGround:0x7a5a80,hemiInt:1.9,road:0x565a80,roadSpot:0x6c7098,hills:[0x3f5a9a,0x5a4f9c],grass:0x43a552},
-  lukas:[938],magnete:[[782,-1],[826,1],[870,-1]],ferrisAt:[-128,146],
-  points:[[0,92],[70,94],[118,66],[132,10],[126,-48],[96,-92],[40,-110],[-30,-112],[-92,-100],[-126,-56],[-122,0],[-90,26],[-104,60],[-60,88]],
-  coaster:[[5.45,9.2,'dragon']],halfpipe:[[.95,110]],elem:[[1.82,4.75,'see']],
+ {name:'Magnet-Kirmes',minR:26,icon:'❂',kind:'Die große Achterbahn',medals:[68,72,80],music:'kirmes',bgmRate:1.05,theme:'fair',seed:138,kirmes:true,
+  look:{skyTop:0x1b1a5e,skyBottom:0xff9a6a,fog:0xc88096,fogNear:230,fogFar:720,exposure:1.2,hemiSky:0xffe0ea,hemiGround:0x7a5a80,hemiInt:1.9,road:0x565a80,roadSpot:0x6c7098,grass:0x43a552},
+  lukas:[860],magnete:[[90,-1],[135,1],[180,-1]],ferrisAt:[-128,146],
+  points:[[0,54],[42,87],[99,79],[94,22],[53,-12],[50,-40],[48,-100],[0,-122],[-35,-72],[-39,-31],[-77,-18],[-119,27],[-87,70],[-28,58]],
+  coaster:[[4.6,9.4,'dragon']],
   hills:[[11.9,4,.03]],
-  ramps:[[1.4,0,9]],pads:[[12.5,3]],
-  boost:[.55,4.7,11.3],boxes:[.8,2.7,4.7,9.0,11.7,13.2],stands:[[.3,18],[4.4,-19]]},
+  ramps:[],pads:[],
+  boost:[.4,3.6,10.6],boxes:[.9,2.7,4.2,10.1,12.2],stands:[[.3,18]]},
  // R56 Graben-Flug (Nutzerwunsch: reine Flugstrecke durch einen Graben einer Weltraum-Festung): fast die ganze Runde
  // ist Flugschneise in 9 m Hoehe zwischen 24 m hohen Stahlwaenden; oben die Stationsoberflaeche mit Tuermen
  {name:'Kuckucksuhr-Flug',icon:'🕰️',kind:'Riesen-Uhrwerk \u00b7 Zahnrad-Schlucht \u00b7 Ringflug',uhr:true,
@@ -193,12 +196,12 @@ const courses=[
  // Schildkroeten-Bucht: Strandpromenade mit Brandungswellen (surf), Sandbank-Abkuerzung mit Ebbe und Flut (tide = Index
  // der Abzweigung), Bootsfahrt durch die Lagune, Wellen-Looping an der Steilkueste, Krabben queren den Strand.
  // bay:{palms,huts,chairs,shades,boards,light,turtles} [cp, Seite, Versatz m]
- {name:'Schildkröten-Bucht',icon:'🏝',kind:'Schildkröten-Hüpfen · Korallengrotte · Tsunami',medals:[109,114,125],music:'beach',bgmRate:1.04,theme:'beach',seed:177,bucht:true,
+ {name:'Schildkröten-Bucht',minR:26,icon:'🏝',kind:'Küste hin, mit dem Boot zurück',medals:[93,99,110],music:'beach',bgmRate:1.04,theme:'beach',seed:177,bucht:true,
   look:{skyTop:0x0f78ea,skyBottom:0xbff0ff,fog:0xc4eef8,fogNear:260,fogFar:900,road:0x9c8f86,roadSpot:0xb0a398,grass:0xf4dda6,grassSpot:0xe8c988,sea:0x10b6cc,hemiInt:1.45,sunInt:3.4,exposure:1.08,fillInt:.45},
-  kroeten:[285,578],steg:[46,196],builds:[[11.55,'grotte']],
-  points:[[-60,98],[10,102],[75,92],[118,62],[130,10],[112,-38],[66,-46],[98,-98],[32,-132],[-45,-118],[-104,-84],[-124,-22],[-100,28],[-116,70]],
-  surf:[[.5,1.9]],fork:[[6.3,8.9,.3]],tide:[0],elem:[[9.45,10.9,'bach']],hills:[[5.1,4,.03],[12.2,3,.02]],crabs:[[12.05,13.45,2]],
-  ramps:[[2.45,0,9]],pads:[],boost:[.3,4.6,12.3],boxes:[1.3,3.1,5.4,9.05,12.8],stands:[[.2,18],[5.8,-19]],
+  kroeten:[285,578],steg:[46,196],builds:[[12.35,'grotte']],
+  points:[[-57,105],[19,119],[95,95],[138,29],[124,-57],[81,-114],[38,-106],[63,-59],[86,-9],[67,43],[10,67],[-47,55],[-99,38],[-112,78]],
+  surf:[[.5,1.9]],elem:[[7.3,11.4,'bach']],crabs:[[13.2,13.8,2]],
+  ramps:[[3.6,0,9]],pads:[],boost:[.3,4.6,12.0],boxes:[1.3,2.9,4.9,7.0,11.8],stands:[[.2,18]],
   wiesn:{stalls:[[.6,1],[12.75,1]],benches:[[.85,1,24],[12.95,1,24]],},
   bay:{palms:[[.15,1],[.4,-1],[.75,-1],[1.15,1],[1.6,-1],[2.1,1],[2.6,-1],[4.2,1],[5.5,1],[9.3,1],[11.0,1],[11.8,-1],[12.5,-1],[13.05,-1],[13.6,1]],
    huts:[],chairs:[[.3,-1,17],[.95,-1,17],[1.45,-1,18],[13.3,-1,17]],shades:[[.62,-1,20],[1.25,-1,21],[13.5,-1,20],[12.9,-1,21]],
@@ -210,14 +213,14 @@ const courses=[
   bay2:{isle:[1.1],wreck:[5.0],castles:[[8.2,1,30]],guards:[[.9,-1,15],[4.9,1,15]],dolphins:[1.0,1.5,4.8,5.3,9.1,12.6,13.4]}},
  // Eisstock-See: zugefrorener Bergsee - Glatteis (weniger Seitenhalt, Drift laedt schneller), Eisstoecke gleiten quer,
  // Eisbloecke zerspringen, Gletscherspalte, Eishoehle, Bobbahn (Halfpipe). snow:{firs,men,huts,cabin,chapel,lane}
- {name:'Eisstock-See',icon:'❄',kind:'Schneeball-Schieben · Glatteis · Eishöhle · Bobbahn',medals:[105,111,121],music:'ice',bgmRate:.97,theme:'ice',seed:211,eisig:true,
+ {name:'Eisstock-See',fahr:{grip:.86,speed:1.04},minR:46,icon:'❄',kind:'Eine einzige große Rutschpartie',medals:[77,82,91],music:'ice',bgmRate:.97,theme:'ice',seed:211,eisig:true,
   look:{skyTop:0x2374e0,skyBottom:0xe2f4ff,fog:0xe4f0fb,fogNear:260,fogFar:820,exposure:1.1,hemiSky:0xe8f2ff,hemiGround:0x8a9cc8,hemiInt:1.55,sunCol:0xffe6c8,sunInt:3.4,road:0x7488ae,roadSpot:0x90a4c8,grass:0xeef4fc,grassSpot:0xd2e0f4},
-  schnee:[[214,44,-3.9],[372,40,3.9],[905,46,3.8],[966,44,-3.8]],
-  points:[[0,-95],[-60,-100],[-110,-70],[-125,-10],[-95,35],[-40,20],[10,50],[-15,95],[50,110],[110,85],[120,30],[90,-15],[115,-60],[70,-100]],
-  ice:[[4.72,6.62],[10.55,11.55]],curling:[[5.25,5.6,.6,0],[11.05,5.2,.65,1]],blocks:[[5.6,-4.6],[11.36,4.2]],
-  tunnel:[[1.35,2.55,'ice']],gaps:[[3.45,12]],halfpipe:[[7.55,110]],hills:[[10.3,4,.025]],
-  ramps:[[9.75,0,9]],pads:[],boost:[.4,4.35,8.95],boxes:[1.05,2.95,4.95,6.95,10.25,12.95],stands:[[.25,18],[9.05,-19]],
-  snow:{firs:[[.2,-1],[.55,1],[.9,-1],[3.0,1],[3.2,-1],[4.05,1],[7.0,-1],[7.7,1],[9.95,-1],[10.2,1],[12.1,1],[13.3,-1],[13.6,1]],men:[[.45,-1,16],[4.4,1,17],[7.45,-1,16],[10.4,-1,16],[13.1,1,16]],
+  schnee:[[214,44,-3.9],[640,46,3.8]],
+  points:[[0,-105],[-68,-100],[-121,-68],[-121,-5],[-78,49],[-39,97],[19,124],[73,102],[92,53],[76,8],[81,-27],[109,-48],[114,-83],[66,-107]],
+  ice:[[.8,4.1],[4.6,8.6],[9.1,13.2]],curling:[[5.25,5.6,.6,0],[11.05,5.2,.65,1]],blocks:[[5.6,-4.6],[10.4,3.6]],
+  halfpipe:[[4.15,110]],
+  ramps:[],pads:[],boost:[.4,6.5],boxes:[1.05,2.95,5.4,7.6,10.25,12.6],stands:[[.25,18]],
+  snow:{firs:[[.2,-1],[.55,1],[.9,-1],[3.0,1],[3.2,-1],[4.05,1],[7.0,-1],[7.7,1],[9.95,-1],[10.2,1],[13.3,-1],[13.6,1]],men:[[.45,-1,16],[4.4,1,17],[7.45,-1,16],[10.4,-1,16],[13.1,1,16]],
    huts:[[5.2,1,26],[5.95,-1,28],[11.2,1,24]],cabin:[.8,1,34],chapel:[9.0,-1,40]},
   // R61: Eispalast am See, Eisskulpturen (Masskrug, Brezn), Iglu-Dorf, gefrorener Wasserfall an der Eishoehle
   ice2:{palace:[[5.6,-1,50],[5.9,1,52]],sculpt:[[8.3,1,16,'IC_Stein'],[12.0,-1,16,'IC_Brezn'],[4.3,1,15,'IC_Brezn']],
@@ -225,28 +228,27 @@ const courses=[
  // Riesendom: Goetterstadt in ewiger Abendsonne - Fahrt durchs Kirchenschiff (Sonnen-Turbos aus den Fenstern),
  // Riesenwaechter mit Hellebarden (sentinels [cp, Seite, Phase]), Strebebogen-Bruecke, Dachsprung, Glockenturm-Looping.
  // dome:{statues,candles,banners,arches,spires,cypress,columns}
- {name:'Riesendom',icon:'⛪',kind:'Himmelsstadt · Glockensprung · Riesenwächter',medals:[109,115,125],music:'dome',bgmRate:.94,theme:'dome',seed:243,himmel:true,
-  look:{skyTop:0x2a7ff0,skyBottom:0xffe3c0,fog:0xf6ece4,fogNear:260,fogFar:900,exposure:1.06,hemiSky:0xf4f8ff,hemiGround:0xa8b48c,hemiInt:1.45,sunCol:0xffe9c4,sunInt:3.4,sunPos:[-110,95,-80],fillCol:0xbcd6ff,fillInt:.5,grass:0x6cb84a,grassSpot:0x8fd060,skirt:0xcfc6bc,road:0x8d879c,roadSpot:0xa39db0,edge:0xffffff,curbA:'#f0b429',curbB:'#ffffff',line:'#ffffff',sea:0xf4f8ff,foam:0xffffff,hills:[0xbfd0ea,0xd4def0],pennants:[0x1f5fc4,0xffd45c],clouds:true,cloudCols:[0xffffff,0xffeedd],rockCol:0xf0e8dc,rockTop:0xf0c050,chasm:{c:0xf4f8ff,e:0x9ab8e0,i:.5,label:'WOLKENLOCH! SPRING!'}},
-  glocken:[486,720,1000],
-  points:[[-80,-90],[0,-100],[80,-95],[120,-55],[105,-5],[125,45],[95,95],[35,85],[5,40],[-35,85],[-95,95],[-125,45],[-100,-5],[-120,-50]],
-  tunnel:[[.92,1.78,'nave']],sentinels:[[4.3,1,0],[4.94,1,4.6],[9.8,-1,1.2]],raise:[[6.35,7.55,9,40,1]],gaps:[[11.55,13]],hills:[[3.2,3,.02]],
+ {name:'Riesendom',minR:18,icon:'⛪',kind:'Kathedralen-Kreuz, einmal über Kopf',medals:[87,93,103],music:'dome',bgmRate:.94,theme:'dome',seed:243,himmel:true,
+  look:{skyTop:0x2a7ff0,skyBottom:0xffe3c0,fog:0xf6ece4,fogNear:260,fogFar:900,exposure:1.06,hemiSky:0xf4f8ff,hemiGround:0xa8b48c,hemiInt:1.45,sunCol:0xffe9c4,sunInt:3.4,sunPos:[-110,95,-80],fillCol:0xbcd6ff,fillInt:.5,grass:0x6cb84a,grassSpot:0x8fd060,skirt:0xcfc6bc,road:0x8d879c,roadSpot:0xa39db0,edge:0xffffff,curbA:'#f0b429',curbB:'#ffffff',line:'#ffffff',sea:0xf4f8ff,foam:0xffffff,pennants:[0x1f5fc4,0xffd45c],clouds:true,cloudCols:[0xffffff,0xffeedd],rockCol:0xf0e8dc,rockTop:0xf0c050,chasm:{c:0xf4f8ff,e:0x9ab8e0,i:.5,label:'WOLKENLOCH! SPRING!'}},
+  glocken:[340,640,960],
+  points:[[-66,-25],[-31,-29],[-23,-103],[0,-123],[23,-103],[29,-31],[103,-23],[123,0],[103,23],[31,29],[23,103],[0,123],[-23,103],[-29,31],[-103,23],[-123,0]],
+  tunnel:[[.15,.9,'nave']],sentinels:[[1.5,1,0],[9.5,-1,1.2],[12.6,1,3]],hills:[[3.2,3,.02]],
   // R61 (Nutzerwunsch "XXL-Kathedralenstadt, Anti-Grav durch den Gebaeudekomplex"): Wand-Decke-Wand-Passage durch die
   // Arkadenschlucht (ueber Kopf) und eine Rundum-Tour unter den Strebebogen-Toren; city = Riesen-Kathedralen, Glockentuerme, Kuppel-Rotunden
-  agrav:[[1.95,2.95,'ceiling',1]],
+  agrav:[[5.1,6.1,'ceiling',1]],
 
-  ramps:[[3.35,0,9]],pads:[],boost:[.45,5.55,10.3],boxes:[.62,3.05,5.4,9.25,10.75,12.25],stands:[[.28,19],[9.05,-19]],
+  ramps:[],pads:[],boost:[2.0,6.3,10.3,14.1],boxes:[1.6,4.4,8.3,10.0,12.4,14.4],stands:[[13.7,-19]],
   dome:{statues:[[5.3,-1],[10.4,-1]],candles:[],banners:[[.3,1],[.3,-1],[6.1,1],[6.1,-1],[10.9,1],[10.9,-1],[13.7,1],[13.7,-1]],arches:[],spires:0,cypress:[[.7,1],[2.45,-1],[5.6,-1],[8.1,-1],[9.2,1],[11.9,1],[13.1,1]],columns:[]}},
  // R61 Schoko-Matsch (Nutzerwunsch, eigene Strecke im Wiesn-Stil): Schokomatsch-Pfuetzen bremsen (mit Turbo gleitet man
  // durch), Schokobrocken rollen vom Hang quer ueber die Bahn, Sprung ueber den Schokofluss, Keks-Stollen, Waffel-Buckel.
  // choco:{mud:[[cp,Versatz,Laenge,halbe Breite]],boulders:[[cp,Seite,Phase]],hearts,brezn,wafers,creams,fountain,pralines,trees}
- {name:'Schoko-Matsch',icon:'🍫',kind:'Schokobrunnen · Streusel-Turbo · Schokofluss',medals:[125,132,144],music:'choco',theme:'choco',seed:307,konditor:true,
+ {name:'Schoko-Matsch',fahr:{grip:.72},minR:19,icon:'🍫',kind:'Motocross durch den Matsch',medals:[87,93,103],music:'choco',theme:'choco',seed:307,konditor:true,
   look:{skyTop:0x3f9af0,skyBottom:0xffe2ee,fog:0xffdbe6,fogNear:240,fogFar:820,exposure:1.04,hemiSky:0xfff2f6,hemiGround:0xc47a90,hemiInt:1.45,sunCol:0xffe8c8,sunInt:3.2,fillCol:0xffc0e0,grass:0xf29ab8,grassSpot:0xf8b4c8,skirt:0x8a4a30,road:0x7a4b34,roadSpot:0x8e5a40,sea:0x5a2a14,foam:0xffe6d0,clouds:true,cloudCols:[0xffffff,0xffd6e6]},
-  brunnen:[112,596,905],streusel:[[322,34,3.8],[770,34,-3.8],[1010,34,3.8]],
-  points:[[0,-100],[70,-110],[125,-80],[120,-25],[80,0],[110,45],[95,100],[35,110],[-10,70],[-50,105],[-110,90],[-130,30],[-95,-10],[-120,-60],[-70,-100]],
-  tunnel:[[2.25,3.2,'choco']],gaps:[[7.35,12]],hills:[[5.8,4,.035],[11.4,4,.03],[13.3,3,.035]],loopc:[[9.2,13,1,1]],
-  ramps:[[4.75,0,9]],pads:[],boost:[.4,6.3,12.1],boxes:[1.1,2.9,4.3,8.0,9.9,12.9],stands:[[.25,18],[8.4,-19]],
-    choco:{mud:[[5.2,3.2,24,2.8]],
-   boulders:[[3.9,1,0]]}}];
+  brunnen:[200,700],streusel:[[420,34,3.8],[930,34,-3.8]],
+  points:[[-68,-92],[-19,-90],[57,-90],[109,-76],[105,-43],[29,-47],[-38,-43],[-57,-14],[0,-5],[86,0],[109,29],[57,48],[-28,43],[-104,33],[-123,-28]],
+  hills:[[1.0,6,.05],[5.2,6,.05],[8.5,6,.05],[12.0,6,.05]],
+  ramps:[[1.85,0,9],[11.6,0,9]],pads:[],boost:[.4,7.2,13.4],boxes:[1.5,3.4,6.4,9.6,12.9],stands:[[.3,18]],
+    choco:{mud:[[3.6,2.6,20,2.8],[6.6,-2.6,20,2.8],[10.2,2.4,18,2.8],[13.9,-2.4,22,2.8]],boulders:[[8.8,1,0]]}}];
 // ---------- Wiesnland (R41): Open World, die die Rennstrecken verbindet. Eine grosse Rundstrasse durch
 // Wald, Flussaue, Canyon, Seen und Flugschneisen - an Portalen geht es in jede Rennstrecke, dazu
 // Missionen (Glockenschalter mit 8 Muenzen, Bojen-Slalom als Boot, Ringflug als Flugzeug). Steht nicht in
@@ -3505,7 +3507,7 @@ function buildAlm(){almFx={hay:[],wagons:[],t:0,puff:0};buildHopser();if(!P.almd
  // Festwagen: fahrende Rampe. Hinten hinauf = Sprung mit Schub
  for(const [a,b,off] of course.wagons||[]){const s=cpDist(a),len=lapDist(cpDist(b)-s),g=almPart('AD_Wagen');if(!g)continue;world.add(g);almFx.wagons.push({g,s,len,off,v:13,d:s,on:false,k:0});}}
 // R101: Hopser - Holzbuckel in Dreierreihe. Jeder gibt einen kurzen Sprung (Drift druecken = Trick), alle drei am Stueck = Turbo
-function buildHopser(){almFx.hop=[];const geo=r60Proto('hopser101',()=>{const g=new T.CylinderGeometry(1.5,1.5,15,18,1,false,-Math.PI/2,Math.PI);g.rotateZ(Math.PI/2);g.rotateX(0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=Math.abs(p.getY(i)),z=p.getZ(i);p.setY(i,Math.abs(y)*.46);p.setZ(i,z*1.15);}g.computeVertexNormals();return {g};}).g,t=canvasTex(256,64,(q,w,h)=>{for(let x=0;x<8;x++){q.fillStyle=x%2?'#ffffff':'#2468cf';q.fillRect(x*w/8,0,w/8+1,h);}q.fillStyle='rgba(60,30,10,.25)';for(let y=0;y<h;y+=11)q.fillRect(0,y,w,1.5);},true);
+function buildHopser(){almFx.hop=[];const geo=r60Proto('hopser101',()=>{const g=new T.CylinderGeometry(1.5,1.5,15,18,1,false,-Math.PI/2,Math.PI);g.rotateZ(Math.PI/2);g.rotateX(0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=Math.abs(p.getY(i)),z=p.getZ(i);p.setY(i,Math.abs(y)*.46);p.setZ(i,z*1.15);}g.computeVertexNormals();return {g};}).g,t=canvasTex(256,64,(q,w,h)=>{for(let x=0;x<8;x++){q.fillStyle=['#9a6232','#a86d3a','#8d5829','#b07640'][x%4];q.fillRect(x*w/8,0,w/8+1,h);q.fillStyle='#5a3416';q.fillRect(x*w/8,0,3,h);}q.fillStyle='rgba(50,24,8,.28)';for(let y=0;y<h;y+=11)q.fillRect(0,y,w,1.5);},true);
  const pos=geo.attributes.position,uv=new Float32Array(pos.count*2);for(let i=0;i<pos.count;i++){uv[i*2]=pos.getX(i)/15+.5;uv[i*2+1]=pos.getZ(i)/3.4+.5;}geo.setAttribute('uv',new T.BufferAttribute(uv,2));const m=stdMat({map:t,roughness:.7});
  (course.hopser||[]).forEach(([d0,n],grp)=>{while(d0>length*.5&&d0+(n-1)*17>length-56)d0-=4;for(let k=0;k<n;k++){const d=lapDist(d0+k*17);if(inGap(d)||inTunnel(d)||nearLoop(d))continue;const s=sample(d,0),o=new T.Mesh(geo,m);o.position.copy(s.p);o.position.y+=.03;o.rotation.order='YXZ';o.rotation.set(Math.atan(-slopeAt(d)),s.angle,s.bank||0);o.receiveShadow=true;world.add(o);almFx.hop.push({d,grp,k,n});}});}
 function hopserTick(r,me){for(const h of almFx.hop){const rel=wrapDiff(r.distance,h.d);if(rel<-.9||rel>1.3||r.air||r.speed<12||(r.hopCd||0)>elapsed||Math.abs(r.offset)>8.2)continue;r.hopCd=elapsed+.18;r.air=true;r.airT=0;r.vy=5.2+r.speed*.085;r.y=(r.y||0)+.25;r.boost=Math.max(r.boost,.12);
@@ -3853,7 +3855,7 @@ let schmFx=null;
 function buildSchmiede(){if(!P.schmiede)return;const S=schmFx={glut:[],ham:[],zw:[],rad:[],b:0},L=course.werk||{};
  P.schmiede.traverse(o=>{const m=o.material;if(o.isMesh&&m?.name?.startsWith('Glut')&&!S.glut.some(q=>q.m===m)){m.userData.e0??=m.emissiveIntensity;S.glut.push({m,e:m.userData.e0});}});
  for(const [n,rad,sc,ob] of [['SM_Haus',5.6,1.12,4.6],['SM_Basalt',5.2,1,4.4],['SM_BasaltK',4,1,3.2],['SM_Kristall',1.8,1.1,1.3]])almPut(n,L[n],rad,sc,ob,smPart);
- const v=smPart('SM_Vulkan');v.position.set(372,-9,20);v.rotation.y=Math.atan2(-372,-20);v.scale.setScalar(1.2);v.traverse(q=>{if(q.isMesh)q.castShadow=q.receiveShadow=false;});world.add(v);
+ const v=smPart('SM_Vulkan');v.position.set(-8,-4,38);v.rotation.y=.6;v.scale.setScalar(.52);/* R127: der Vulkan steht mitten im Krater */v.traverse(q=>{if(q.isMesh)q.castShadow=q.receiveShadow=false;});world.add(v);
  for(const [cp,side,off,k] of course.zwerge||[]){let d=cpDist(cp),ok=false;for(const o of [0,6,-6,12,-12,18]){if(decoSpot(lapDist(d+o),side*off,1.6)){d=lapDist(d+o);ok=true;break;}}if(!ok)continue;const g=new T.Group(),z=smPart('SM_Zwerg'+k);g.add(z);if(!k){const a=smPart('SM_Amboss');a.position.set(1.1,0,.75);g.add(a);z.position.set(-.35,0,0);}const p=lmAt(g,d,side*off,1.2);addObstacle(p.x,p.z,1.5);S.zw.push({z,k,ph:S.zw.length%2});}}
 function buildHaemmer(){if(!schmFx)return;const S=schmFx,sets=[];const hall=zones.find(z=>z.kind==='schmiedehalle');if(hall){sets.push([hall.d-9,3,true]);
   // Zahnraeder an den Waenden
@@ -4609,7 +4611,9 @@ function startTrick(r){r.trick=.001;if(r.id===0)SFX.whoosh();}
 function respawn(r){resetGlider(r,true);const me=r.id===0,d=r.safeD??0,fromD=Math.round(lapDist(r.distance)),fromOff=+(r.offset||0).toFixed(1),s=sample(d,0),gy=groundAt(d,0).y,fell=gaps.some(g=>Math.abs(wrapDiff(g.c,lapDist(r.distance)))<40);r.x=s.p.x;r.z=s.p.z;r.h=s.angle;r.vx=r.vz=0;r.speed=0;r.distance+=wrapDiff(d,lapDist(r.distance));r.offset=0;r.y=gy+2.2;r.vy=0;r.air=true;r.airT=0;r.trick=0;r.hpOn=r.hpAir=r.hpOut=false;r.hpIn=null;r.driftDir=0;r.drift=0;r.stun=.5;r.lastGround=gy;
  if(me&&stats){stats.falls++;r.lapDirty=true;(stats.fallAt||(stats.fallAt=[])).push([fromD,fromOff,Math.round(lapDist(r.distance))]);toast(fell?'🎣 DER LUFT-LOISL FISCHT DICH RAUS! Mehr Tempo über die Schanze':'🎣 DER LUFT-LOISL FISCHT DICH RAUS!',2,'bad');if(P.loisl){r.rescue={t:0,gy};loislMode('rescue');}if(fell)SFX.splash();shake=.3;}}
 const nearPlayer=(r,range)=>racers[0]&&Math.abs(r.distance-racers[0].distance)<range;
-function collideStatic(r){hazardHits(r,r.id===0);trainHits(r,r.id===0);characterHits(r,r.id===0);if(r.hpOn&&Math.abs(r.offset)>HP.flat)return;const ix=Math.floor(r.x/16),iz=Math.floor(r.z/16);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const cell=obsGrid.get((ix+a+500)*1000+(iz+b+500));if(!cell)continue;for(const o of cell){const dx=r.x-o.x,dz=r.z-o.z,rr=o.r+1.05,d2=dx*dx+dz*dz;if(d2<rr*rr&&r.y<o.h){const d=Math.sqrt(d2)||1,nx=dx/d,nz=dz/d;r.x=o.x+nx*rr;r.z=o.z+nz*rr;bounce(r,nx,nz);}}}
+function collideStatic(r){hazardHits(r,r.id===0);trainHits(r,r.id===0);characterHits(r,r.id===0);if(r.hpOn&&Math.abs(r.offset)>HP.flat)return;const ix=Math.floor(r.x/16),iz=Math.floor(r.z/16);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const cell=obsGrid.get((ix+a+500)*1000+(iz+b+500));if(!cell)continue;for(const o of cell){const dx=r.x-o.x,dz=r.z-o.z,rr=o.r+1.05,d2=dx*dx+dz*dz;if(d2<rr*rr&&r.y<o.h){const d=Math.sqrt(d2)||1,nx=dx/d,nz=dz/d;r.x=o.x+nx*rr;r.z=o.z+nz*rr;bounce(r,nx,nz);
+  // R127: wer langsam an Laterne oder Baum klemmt, rutscht seitlich zur Fahrbahn hin vorbei
+  if(Math.abs(r.speed)<7&&!worldMode){const c=sample(r.distance).p,q=(-nz*(c.x-r.x)+nx*(c.z-r.z))>=0?.15:-.15;r.x-=nz*q;r.z+=nx*q;}}}}
  for(const s of swingers){if(s.kind==='ghost')continue;if(s.side){if(!s.active)continue;const dx=r.x-s.x,dz=r.z-s.z;if(dx*dx+dz*dz<7.3&&(r.burnCd||0)<elapsed&&(r.y||0)<trackAt(s.d).h+3){r.burnCd=elapsed+1.4;if(r.shield>0){r.shield=0;burst(r,0xffe263,10);}else{hitKart(r,1,.4);loseSpores(r,1);burst(r,0xff7a1a,16);if(r.id===0){SFX.hit();toast('ANGEBRANNT!',.9,'bad');}}}continue;}
   const dx=r.x-s.x,dz=r.z-s.z,rr=2.3+1.05,d2=dx*dx+dz*dz;if(d2<rr*rr&&r.y<trackAt(s.d).h+3){const d=Math.sqrt(d2)||1,nx=dx/d,nz=dz/d;r.x=s.x+nx*rr;r.z=s.z+nz*rr;bounce(r,nx,nz,true);}}
  const R=Math.hypot(r.x,r.z),RB=WK>1?210*WK-30:189;if(R>RB){const nx=-r.x/R,nz=-r.z/R;r.x=-nx*RB;r.z=-nz*RB;bounce(r,nx,nz);}}
@@ -4961,7 +4965,8 @@ function setAmbience(on){if(!ctx)return;
   ambGain.gain.setTargetAtTime(.18,ctx.currentTime,1.2);}
  else if(!on&&ambSrc){const s=ambSrc,g=ambGain,lfo=ambLfo;ambSrc=null;ambGain=null;ambLfo=null;g.gain.setTargetAtTime(0,ctx.currentTime,.4);setTimeout(()=>{try{s.stop();lfo?.stop();}catch(e){}},1400);}}
 function sfxNoise(dur,f0,f1,vol=.2,q=2){if(!soundOn||!ctx||state==='paused'||effectSources.size>=18)return;const t=ctx.currentTime;if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=trackEffect(ctx.createBufferSource());s.buffer=noiseBuf;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);const gg=ctx.createGain();gg.gain.setValueAtTime(.001,t);gg.gain.linearRampToValueAtTime(vol,t+.006);gg.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(bp);bp.connect(gg);gg.connect(sfxGain);s.start(t,Math.random()*.9,dur+.02);}
-function sfxTone(f0,f1,dur,type='square',vol=.08,delay=0){if(!soundOn||!ctx||state==='paused'||effectSources.size>=18)return;const t=ctx.currentTime+delay,o=trackEffect(ctx.createOscillator());o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);const gg=ctx.createGain();gg.gain.setValueAtTime(.001,t);gg.gain.linearRampToValueAtTime(vol,t+.005);gg.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(gg);gg.connect(sfxGain);o.start(t);o.stop(t+dur+.02);}
+// R127: Restliche Pieptoene weich (Dreieck statt Rechteck), damit sie zum Orchesterklang passen
+function sfxTone(f0,f1,dur,type='square',vol=.08,delay=0){if(type==='square'||type==='sawtooth'){type='triangle';vol*=1.7;}if(!soundOn||!ctx||state==='paused'||effectSources.size>=18)return;const t=ctx.currentTime+delay,o=trackEffect(ctx.createOscillator());o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);const gg=ctx.createGain();gg.gain.setValueAtTime(.001,t);gg.gain.linearRampToValueAtTime(vol,t+.005);gg.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(gg);gg.connect(sfxGain);o.start(t);o.stop(t+dur+.02);}
 let agHum=null;
 const SFX={
  // Magnetfeld-Summen des Spielers in Rollzonen: leiser Sawtooth durch Tiefpass, weich ein/ausgeblendet
@@ -5515,7 +5520,7 @@ function update(dt){
   // fehlt genau dort der Schwung, wo die Strecke zusaetzlich noch kippt.
   if(me&&offroad&&!r.air&&state==='race')r.lapDirty=true;
   const sf=r60Surf(r);if(tsu&&tsu.surf&&!r.air){sf.speedMul*=TSU.speed;sf.gripMul*=TSU.grip/.85;}if(r.cannon>0){sf.speedMul*=1.42;sf.gripMul*=1.8;}if(r.flat>0){sf.speedMul*=.62;}
-  driveKart(r,dt,input,{air:r.air,offroad,meadow,slope:inRoll?0:farOff?(owHg?huegelS(owHg.H,r.x,r.z,Math.sin(r.h),Math.cos(r.h)):0):slopeAt(r.distance)*dot,speedMul:sf.speedMul*(meadow?.95:1)*(r.mega>0?1.1:1)*speedMul*(czn&&r.czRun?.launched?COASTER.launchTop/PHYS.boostTop:1)*(tfF==='dive'?.95:tfF==='plane'?1.04:1),gripMul:(lp?1.5:inRoll?2.3:1)*(tfF==='boat'?.85:1)*(lp||inRoll?1:wxGripMul*sf.gripMul),moveMul:lp?1/loopStretch(lp,loopFrame(lp,r.distance)):czMove});
+  driveKart(r,dt,input,{air:r.air,offroad,meadow,slope:inRoll?0:farOff?(owHg?huegelS(owHg.H,r.x,r.z,Math.sin(r.h),Math.cos(r.h)):0):slopeAt(r.distance)*dot,driftMul:worldMode?1:course.fahr?.drift||1,speedMul:(worldMode?1:course.fahr?.speed||1)*sf.speedMul*(meadow?.95:1)*(r.mega>0?1.1:1)*speedMul*(czn&&r.czRun?.launched?COASTER.launchTop/PHYS.boostTop:1)*(tfF==='dive'?.95:tfF==='plane'?1.04:1),gripMul:(lp?1.5:inRoll?2.3:1)*(tfF==='boat'?.85:1)*(lp||inRoll?1:wxGripMul*sf.gripMul*(worldMode?1:course.fahr?.grip||1)),moveMul:lp?1/loopStretch(lp,loopFrame(lp,r.distance)):czMove});
   if(wxWindA&&!r.air&&!inRoll&&!czn&&!lp){r.vx+=Math.sin(wxWindDir)*wxWindA*dt;r.vz+=Math.cos(wxWindDir)*wxWindA*dt;}   // R50 Sturmboeen (fuer alle gleich)
   if(me&&r.hopT>0&&!r.hopWas)SFX.hop();r.hopWas=r.hopT>0;desertHits(r,me,dt);r60Hits(r,me,dt,sf);chocoHits(r,me,dt,sf);cannonTick(r,me,dt);if(r.rescue)rescueTick(r,dt);r63Tick(r,me,dt);
   // Luftfuehrung (R44): nach Schanzen und Luecken folgt das Kart in der Luft sanft dem Streckenverlauf und wird
@@ -7399,7 +7404,7 @@ function lbTalk(url,msg,onMsg,ms=6000){return new Promise(res=>{let ws=null,done
  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(Array.isArray(m)&&onMsg(m))end();};});}
 // Zeiten unter 70 % der Gold-Medaille gelten als unmoeglich (Schutz gegen offensichtlich gefaelschte Eintraege);
 // R87 Wochen-Cup: Grenzen aus der Summe der Gold-Medaillezzeiten des Wochen-Cups (70 % bis 4-fach)
-const lbOpts=board=>{const m=/^tt:(\d+)$/.exec(board),c=m&&courses[+m[1]];
+const lbOpts=board=>{const m=/^tt2?:(\d+)$/.exec(board),c=m&&courses[+m[1]];
  if(board.startsWith('wc:')){const wc=weekCup(board.slice(3)),gold=cupTracks(wc.cup,courses.length).reduce((a,i)=>a+(courses[i]?.medals[0]||0),0);return {minTime:gold*.7,maxTime:Math.max(900,gold*4),drivers:DRIVERS.length};}
  return {minTime:c?c.medals[0]*.7:0,maxTime:900,drivers:DRIVERS.length};};
 async function lbFetch(board){const sub='wk'+Math.random().toString(36).slice(2,9),evs=[];let answered=0;
@@ -7421,7 +7426,7 @@ function lbRender(ol,board,list){ol.replaceChildren();const me=store.get('lbPub'
   if(e.g){const du=document.createElement('button');du.type='button';du.className='lb-duel';du.textContent='👻';du.title=`Gegen ${e.n}s Geist fahren`;du.setAttribute('aria-label',`Gegen ${e.n}s Geist fahren`);du.onclick=()=>lbDuel(board,e);li.append(du);}   // R93
   ol.append(li);}}
 // R93: aus der Weltrangliste direkt gegen einen fremden Geist fahren (Zeitfahren startet sofort)
-function lbDuel(board,e){const m=/^tt:(\d+)$/.exec(board),ti=m?+m[1]:-1;if(ti<0||ti>=courses.length)return;
+function lbDuel(board,e){const m=/^tt2?:(\d+)$/.exec(board),ti=m?+m[1]:-1;if(ti<0||ti>=courses.length)return;
  const data=unpackGhost(e.g);if(!data){toast('👻 Geist unlesbar',2,'bad');return;}
  store.set(`ghostShare-${ti}`,{...data,color:KART_COLORS[(e.d*3)%KART_COLORS.length].c,driver:e.d,time:e.t,name:e.n});
  SFX.select();pickMode('tt');selected=ti;syncTrackButtons();buildCourse();gp=newGp(false);start();SFX.spook();}
@@ -7433,7 +7438,7 @@ async function lbPanel(root,board){const ol=root.querySelector('.lb-list'),btn=r
  btn.hidden=v===null||bad;btn.disabled=!fresh;btn.textContent=!fresh?'✓ Dein Eintrag ist aktuell':board==='wins'?`🌍 Meine ${v} ${v===1?'Sieg':'Siege'} eintragen`:board.startsWith('wc:')?`🌍 Meine Cup-Gesamtzeit ${format(v)} eintragen`:`🌍 Meine Bestzeit ${format(v)} eintragen`;say();
  btn.onclick=async()=>{btn.disabled=true;btn.textContent='trägt ein …';let ok=0;
   // R93: Zeitfahren-Eintraege nehmen den eigenen Geist mit (hoechstens 8 kB), damit jeder aus der Liste dagegen fahren kann
-  const tt=/^tt:(\d+)$/.exec(board);let gf;
+  const tt=/^tt2?:(\d+)$/.exec(board);let gf;
   if(tt){const own=store.get(`ghost-${+tt[1]}`,null);try{gf=packGhost(own);}catch(e){}if(gf&&gf.length>8000)gf=undefined;}
   try{ok=await lbPublish(board,board==='wins'?{n:myNetName(),w:v,d:driverIndex}:{n:myNetName(),t:v,d:driverIndex,...(gf?{g:gf}:{})});}catch(e){ok=0;}
   if(ok){store.set('lbSent-'+board,v);toast('🌍 Eingetragen!',1.4,'good');lbPanel(root,board);}else{btn.disabled=false;btn.textContent='Hat nicht geklappt – nochmal?';}};
@@ -7446,7 +7451,7 @@ function lbOnline(){const sel=$('lbSel'),root=$('onLb');if(!sel||!root)return;co
   sel.onchange=()=>{store.set('lbSel',sel.value);lbPanel(root,sel.value);};}
  lbPanel(root,sel.value);}
 // Testschnittstelle nur mit ?test=1
-if(TEST){window.rallyTest={dbg,start,home,use,pause,say,ceremony,hud,classes:()=>CLASSES,net:()=>net?{code:net.code,host:net.host,slot:net.mySlot,peers:[...net.peers.values()].map(q=>q.n),go:net.go,setup:!!net.setup,bufs:[...net.bufs.keys()],netRacers:racers.filter(r=>r.net).map(r=>r.id),lobby:net.lobby}:null,netOpen:(c,h,q)=>netOpen(c,h,q),chatSend:m=>chatSend(m),chatLog:()=>chatLog.map(e=>(e.sys?'* ':e.name+': ')+e.text),vote:t=>netVote(t),
+if(TEST){window.rallyTest={obs:(d,R=22)=>{const c=sample(d).p,o=[];for(const l of obsGrid.values())for(const q of l){if(Math.hypot(q.x-c.x,q.z-c.z)>R)continue;const e=projectGlobal(q.x,q.z),s=sample(e),n=s.p;o.push([Math.round(e),+Math.hypot(q.x-n.x,q.z-n.z).toFixed(1),+q.r.toFixed(1)]);}return o.sort((x,y)=>x[1]-y[1]);},dbg,start,home,use,pause,say,ceremony,hud,classes:()=>CLASSES,net:()=>net?{code:net.code,host:net.host,slot:net.mySlot,peers:[...net.peers.values()].map(q=>q.n),go:net.go,setup:!!net.setup,bufs:[...net.bufs.keys()],netRacers:racers.filter(r=>r.net).map(r=>r.id),lobby:net.lobby}:null,netOpen:(c,h,q)=>netOpen(c,h,q),chatSend:m=>chatSend(m),chatLog:()=>chatLog.map(e=>(e.sys?'* ':e.name+': ')+e.text),vote:t=>netVote(t),
  lob:()=>net&&{lobS:net.lobS&&{u:Math.round(net.lobS.u),t:net.lobS.t,c:net.lobS.c},lobT:net.lobT&&{left:Math.round(net.lobT.until-performance.now()),votes:net.lobT.votes},setup:net.setup&&{w:net.setup.w,b:net.setup.b,lob:net.setup.lob,cyc:net.setup.cyc,t:net.setup.t},
   humans:[...net.humans.keys()],waiting:!!net.waiting,cycle:net.cycle,state,selected,worldMode,bar:!$('lobbyBar').hidden,barText:$('lobbyBar').innerText,battle:battle&&{open:battle.open,score:[...battle.score]},hearts:racers.map(r=>r.hearts??null),fighters:racers.filter(r=>r.fighter).length},
  drive:(d,off=0,speed=30,n=300)=>{const r=racers[0],s=sample(d,off),gy=groundAt(d,off).y;Object.assign(r,{distance:d,offset:off,x:s.p.x,z:s.p.z,h:s.angle,speed,vx:Math.sin(s.angle)*speed,vz:Math.cos(s.angle)*speed,y:gy,vy:0,air:false,stun:0,finishTime:null});
