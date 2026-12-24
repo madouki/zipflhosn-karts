@@ -2608,3 +2608,7 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 ## Runde 124: Jede Strecke mit eigenem Belag (1.0.25)
 - Neue Fahrbahnen (`BELAG`, `belagTex`, `belagMat`): Kopfsteinpflaster mit leuchtendem Moos im Geisterhaus, glühender Basalt in der Lava-Feste, Leuchtplatten im Neon-Pilzwald, Steinplatten in der Bucht, verschneites Pflaster am Eisstock-See, Schokotafel im Schoko-Matsch, Holzdielen auf der Magnet-Kirmes und in der Kuckucksuhr, Piste mit Spurrillen im Goldrausch-Canyon. Alles zur Laufzeit gezeichnet, keine zusätzlichen Downloads.
 - Eisenzäune in Geisterhaus und Lava-Feste; Zackenberge, windschiefes Dorf und Nebel am Horizont des Geisterhauses (`buildSpukPanorama`); Bierfluss statt türkisem Wasser auf der Bierstraße.
+
+## Runde 125: Almdorf-Belag und Vorschaubilder (1.0.26)
+- Almdorf-Galopp und Wiesnland: Kopfsteinpflaster mit blau-weißem Rand und Edelweiß (`BELAG.dorf`). Über die Wiese führen Feldwege mit Grasnarbe (`BELAG.feld`, `course.feldweg`), am Übergang liegt eine Holzschwelle.
+- Streckenauswahl mit echten Bildern aus dem Spiel (`assets/strecken/*.webp`), der Streckenplan sitzt klein oben rechts. Ohne Bild bleibt der alte Plan stehen. Der Platzhalter-Strich bei fehlender Bestzeit entfällt.

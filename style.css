@@ -2239,3 +2239,10 @@ html body.titel:not(.racing):not(.cer) #toast{top:104px!important;bottom:auto!im
 
 /* R113: schwache Hardware - nur das Warnschild, kein Spiegel */
 #mirror.nur .mr-rahmen{display:none}#mirror.nur .mr-warn{left:50%;right:auto;top:6px;transform:translateX(-50%)}
+/* R125: Streckenkarten mit echtem Vorschaubild, der Streckenplan sitzt klein oben rechts */
+body #menu #tracks .track .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s,transform .45s}
+body #menu #tracks .track.mit-foto .foto{opacity:1}
+body #menu #tracks .track.mit-foto:hover .foto,body #menu #tracks .track.mit-foto.selected .foto{transform:scale(1.07)}
+body #menu #tracks .track.mit-foto canvas{left:auto;right:4px;top:4px;bottom:auto;width:32%;height:auto;aspect-ratio:16/9;object-fit:contain;opacity:.95;z-index:2;background:#0a1a3a8c;border-radius:8px;padding:2px;box-sizing:border-box}
+body #menu #tracks .track.mit-foto:after{height:48%;background:linear-gradient(0deg,#061230e6,#06123000)}
+@media(prefers-reduced-motion:reduce){body #menu #tracks .track .foto{transition:none;transform:none!important}}

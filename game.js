@@ -115,7 +115,7 @@ const courses=[
   raise:[[6.55,8.45,8,44,1]],hills:[[10.6,4,.022]],elem:[[2.95,4.3,'bach']],tunnel:[[2.35,2.92,'wood']],gaps:[[11.6,12]],loopc:[[10.75,13,1,1]],builds:[[.9,'festzelt'],[1.7,'schloss']],
   ramps:[[4.4,0,9]],pads:[[5.0,-3.6],[5.0,3.6],[10.0,4]],
   village:{hof:[[4.75,1,27],[5.3,1,28],[5.75,1,27],[6.2,1,29],[8.75,-1,27],[9.35,1,28],[10.35,1,28],[12.45,-1,28]],stadel:[[5.05,1,52],[9.05,-1,30],[11.2,-1,30],[12.75,1,27],[6.0,-1,30]],kirche:[[5.5,1,58],[5.6,1,64],[9.2,1,60]],brunnen:[[5.55,1,14.5],[9.55,1,14.5],[12.6,-1,14.5]]},
-  linden:[[66,23.5,.4],[66,-23.5,2.6]],hopser:[[505,3],[652,3],[905,2]],rollheu:[[5.95,1],[9.75,-1],[12.55,1]],fork:[[8.75,10.3,.36]],
+  feldweg:[[4.55,6.35],[8.75,10.5]],linden:[[66,23.5,.4],[66,-23.5,2.6]],hopser:[[505,3],[652,3],[905,2]],rollheu:[[5.95,1],[9.75,-1],[12.55,1]],fork:[[8.75,10.3,.36]],
   hay:[[4.65,1],[4.7,-1],[5.65,-1],[6.35,1],[8.7,1],[9.15,-1],[9.45,-1],[10.2,1],[12.2,1],[12.7,-1]],wagons:[[4.72,6.35,-3.2],[8.62,9.55,3]],
   landmarks:{maypoles:[[.35,1],[10.0,-1]]},pennants:[0x1a73e8,0xffffff],cows:[[9.45,10.4,2]],boost:[1.9,5.5,12.3],boxes:[1.6,4.9,9.3,12.0],stands:[[.2,18],[5.2,-19]]},
  // R101: Goldrausch-Canyon - Goldgraeberstadt, Goldmuehle zum Durchfahren, Goldloren im Stollen, Geysire als Sprunghilfe
@@ -644,8 +644,10 @@ const BELAG={
  konditor:{raster:[8,4],c:[118,66,36],v:12,rand:'#ff9fc4',band:'#fff2e0',bild:null,r:.42},
  kirmes:{bretter:16,c:[106,84,148],v:20,rand:'#e8325e',band:'#ffe45c',bild:'stern',bc:'#ffd84a',r:.7},
  uhr:{bretter:14,c:[156,98,54],v:26,rand:'#5a2c14',band:'#f0b840',bild:'herz',bc:'#f0b840',r:.62},
+ dorf:{nx:16,ny:9,jit:.42,c:[150,140,132],v:30,fuge:[96,90,84],fb:.10,rand:'#1f5fc4',band:'#ffffff',bild:'edelweiss',bc:'#fff8e6',r:.82},
+ feld:{erde:true,gruen:true,c:[178,142,94],v:0,rand:null,bild:null,r:.96},
  gold:{erde:true,c:[176,122,76],v:0,rand:null,bild:'huf',bc:'rgba(92,54,28,.42)',r:.95}};
-const belagKey=()=>course.spuk?'spuk':course.schmiede?'schmiede':course.wald?'wald':course.bucht?'bucht':course.eisig?'eisig':course.konditor?'konditor':course.kirmes?'kirmes':course.uhr?'uhr':course.gold?'gold':null;
+const belagKey=()=>course.spuk?'spuk':course.schmiede?'schmiede':course.wald?'wald':course.bucht?'bucht':course.eisig?'eisig':course.konditor?'konditor':course.kirmes?'kirmes':course.uhr?'uhr':course.gold?'gold':course.alm||course.openWorld?'dorf':null;
 const belagCache=new Map();
 function belagBild(q,art,x,y,r){q.save();q.translate(x,y);q.beginPath();const T2=TAU;
  if(art==='stern'){for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.45:r;q.lineTo(Math.cos(a)*k,Math.sin(a)*k*1.25);}q.fill();}
@@ -655,6 +657,7 @@ function belagBild(q,art,x,y,r){q.save();q.translate(x,y);q.beginPath();const T2
  else if(art==='fleder'){q.moveTo(0,r*.5);q.quadraticCurveTo(-r*.3,0,-r*.6,r*.35);q.quadraticCurveTo(-r*.8,0,-r*1.4,r*.2);q.quadraticCurveTo(-r*1.2,-r*.6,-r*.35,-r*.35);q.lineTo(-r*.2,-r*.65);q.lineTo(0,-r*.42);q.lineTo(r*.2,-r*.65);q.lineTo(r*.35,-r*.35);q.quadraticCurveTo(r*1.2,-r*.6,r*1.4,r*.2);q.quadraticCurveTo(r*.8,0,r*.6,r*.35);q.quadraticCurveTo(r*.3,0,0,r*.5);q.fill();}
  else if(art==='hammer'){q.fillRect(-r*.12,-r*.3,r*.24,r*1.3);q.fillRect(-r*.75,-r*.85,r*1.5,r*.6);}
  else if(art==='muschel'){for(let i=-3;i<=3;i++){const a=i*.36-Math.PI/2;q.moveTo(0,r*.7);q.lineTo(Math.cos(a-.15)*r,Math.sin(a-.15)*r);q.arc(Math.cos(a)*r*.98,Math.sin(a)*r*.98,r*.17,a-1.5,a+1.5);q.lineTo(0,r*.7);}q.fill();q.fillRect(-r*.3,r*.55,r*.6,r*.26);}
+ else if(art==='edelweiss'){for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?r*.78:r;q.save();q.rotate(a);q.beginPath();q.moveTo(0,0);q.quadraticCurveTo(r*.3,-l*.55,0,-l);q.quadraticCurveTo(-r*.3,-l*.55,0,0);q.fill();q.restore();}q.fillStyle='#ffc53a';for(let i=0;i<6;i++){q.beginPath();q.arc(Math.cos(i*1.05)*r*.17,Math.sin(i*1.05)*r*.17,r*.11,0,T2);q.fill();}q.beginPath();q.arc(0,0,r*.12,0,T2);q.fill();}
  else if(art==='huf'){q.lineWidth=r*.34;q.arc(0,0,r*.7,Math.PI*.62,Math.PI*2.38);q.stroke();}
  q.restore();}
 function belagTex(key){let t=belagCache.get(key);if(t)return t;const B=BELAG[key],W=LITE?512:1024,H=W/2,cv=document.createElement('canvas'),ce=document.createElement('canvas');cv.width=ce.width=W;cv.height=ce.height=H;
@@ -672,7 +675,8 @@ function belagTex(key){let t=belagCache.get(key);if(t)return t;const B=BELAG[key
    q.fillStyle='rgba(20,8,16,.55)';q.fillRect(0,y*z,W,z*.07);q.fillStyle='rgba(255,244,226,.16)';q.fillRect(0,y*z+z*.07,W,z*.07);}}
  else{q.fillStyle=`rgb(${B.c})`;q.fillRect(0,0,W,H);for(let i=0;i<260;i++){const x=rn()*W,y=rn()*H,r=(12+rn()*46)*W/1024,h=rn()<.5;for(const dy of [-H,0,H]){const g=q.createRadialGradient(x,y+dy,0,x,y+dy,r);g.addColorStop(0,h?'rgba(226,176,120,.16)':'rgba(96,56,30,.14)');g.addColorStop(1,'rgba(150,100,60,0)');q.fillStyle=g;q.fillRect(x-r,y+dy-r,2*r,2*r);}}
   for(const cx of [.22,.31,.69,.78]){const g=q.createLinearGradient((cx-.035)*W,0,(cx+.035)*W,0);g.addColorStop(0,'rgba(80,44,22,0)');g.addColorStop(.35,'rgba(80,44,22,.34)');g.addColorStop(.65,'rgba(80,44,22,.34)');g.addColorStop(.8,'rgba(240,196,140,.22)');g.addColorStop(1,'rgba(80,44,22,0)');q.fillStyle=g;q.fillRect((cx-.035)*W,0,.07*W,H);q.fillStyle='rgba(60,32,16,.20)';for(let y=0;y<H;y+=H/32)q.fillRect((cx-.02)*W,y,.04*W,H/90);}
-  for(let i=0;i<420;i++){const x=rn()*W,y=rn()*H,r=(1.2+rn()*rn()*5)*W/1024;q.fillStyle='rgba(60,34,18,.35)';q.beginPath();q.ellipse(x+r*.4,y+r*.5,r,r*.8,0,0,TAU);q.fill();q.fillStyle=rn()<.5?'#d3a374':'#9a7454';q.beginPath();q.ellipse(x,y,r,r*.8,0,0,TAU);q.fill();}}
+  for(let i=0;i<420;i++){const x=rn()*W,y=rn()*H,r=(1.2+rn()*rn()*5)*W/1024;q.fillStyle='rgba(60,34,18,.35)';q.beginPath();q.ellipse(x+r*.4,y+r*.5,r,r*.8,0,0,TAU);q.fill();q.fillStyle=rn()<.5?'#d3a374':'#9a7454';q.beginPath();q.ellipse(x,y,r,r*.8,0,0,TAU);q.fill();}
+  if(B.gruen)for(const [cx,br,n] of [[.5,.055,1700],[.015,.03,330],[.985,.03,330]])for(let i=0;i<n;i++){const x=(cx+(rn()+rn()-1)*br)*W,y=rn()*H,l=(5+rn()*9)*W/1024;q.strokeStyle=['#4f9a34','#6fb544','#3e8230','#8cc654'][i%4];q.lineWidth=2.4*W/1024;for(const dy of [-H,0,H]){q.beginPath();q.moveTo(x,y+dy);q.lineTo(x+(rn()-.5)*l,y+dy-l);q.stroke();}if(i%29===0){q.fillStyle=i%2?'#fff':'#ffd84a';q.beginPath();q.arc(x,y-l,2.6*W/1024,0,TAU);q.fill();}}}
  // Reifenspur, Randband, Bild in der Mitte (Spitze in Fahrtrichtung: v waechst nach vorn, die Leinwand steht auf dem Kopf)
  for(const cx of [.28,.72]){const g=q.createLinearGradient((cx-.1)*W,0,(cx+.1)*W,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.10)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect((cx-.1)*W,0,.2*W,H);}
  if(B.rand)for(const sd of [0,1]){const b=.05*W,x=sd?W-b:0;q.fillStyle=B.rand;q.fillRect(x,0,b,H);q.fillStyle='rgba(255,255,255,.10)';for(let i=0;i<8;i+=2)q.fillRect(x,i*H/8,b,H/8);q.fillStyle=B.band;q.fillRect(sd?x-.007*W:x+b,0,.007*W,H);const z=H/8;for(let i=0;i<8;i++){q.beginPath();const cx=x+b*(sd?.52:.48),cy=(i+.5)*z,r=b*.2;if(key==='konditor'){q.fillStyle=['#fff','#48d6b0','#ffc52e','#a07cff'][i%4];q.ellipse(cx,cy,r*.6,r*1.7,i*1.3,0,TAU);}else{q.moveTo(cx,cy-r*1.5);q.lineTo(cx+r,cy);q.lineTo(cx,cy+r*1.5);q.lineTo(cx-r,cy);}q.fill();}
@@ -1312,6 +1316,9 @@ diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseCol
   // R29: Deckkraft 60 % und Emission zurueckgenommen - 80 % war dem Nutzer noch zu dicht.
   const rbMat=stdMat({map:rb,emissive:0xffffff,emissiveMap:rb,emissiveIntensity:course.braeu?.2:.55,roughness:course.braeu?.3:.18,metalness:.05,transparent:true,opacity:course.braeu?.94:.8,depthWrite:false,side:T.DoubleSide});
   rainbowTex=rb;stripSegs(0,15.2,.065,15.2,rbMat);}
+ else if(course.feldweg){ // R125: Feldweg-Abschnitte zwischen Dorfpflaster, Uebergang als Bohlenschwelle
+  const Z=course.feldweg.map(([a,b])=>[cpDist(a),lapDist(cpDist(b)-cpDist(a))]),feld=d=>Z.some(([s,l])=>lapDist(d-s)<l),M={dorf:roadMat(),feld:belagMat('feld')};
+  for(const [a,b] of roadSegments())for(const [a2,b2,sc] of loopParts(a,b)){let x=a2,k=feld(a2+.5);for(let d=a2+1;d<=b2+.99;d+=1){const e=Math.min(d,b2),n=e>=b2?!k:feld(e+.5);if(n===k)continue;if(e-x>.5)addStrip(strip(x,e,0,15.2,.065,7.6,Math.max(2,Math.ceil((e-x)*sc/1.1)),sc),k?M.feld:M.dorf,true);if(e<b2)addStrip(strip(e-.5,e+.5,0,15.2,.074,1,2),mat(0x7a4d28,{roughness:.9}),true);x=e;k=n;}}}
  else stripSegs(0,15.2,.065,course.himmel||belagKey()?7.6:6,roadMat());
  buildShoulder();if(!theme.space){const shM=stdMat({map:speckleTexture(hex(new T.Color(theme.road).lerp(new T.Color(0xffffff),.16).getHex()),hex(theme.roadSpot),900),roughness:.92}),edgeM=stdMat({color:theme.line?new T.Color(theme.line):0xffffff,roughness:.7,...(glow?{emissive:0xffffff,emissiveIntensity:.8}:{})});
   for(const side of [-1,1]){const A=side<0?SHT.L:SHT.R;let a=-1;for(let i=0;i<=SHT.n;i++){const on=i<SHT.n&&A[i];if(on&&a<0)a=i;else if(!on&&a>=0){const d0=a*SHT.ds,d1=i*SHT.ds,st=Math.max(2,Math.ceil((d1-d0)/1.6));addStrip(strip(d0,d1,side*9.9,2.7,.058,6,st),shM);addStrip(strip(d0,d1,side*10.95,.2,.07,6,st),edgeM,false);a=-1;}}}}
@@ -5844,8 +5851,8 @@ function hud(){if(state==='menu'||state==='ceremony'||!racers.length)return;cons
  const lvl=miniTurbo(p.drift)?.[2]||'';const w=(p.driftDir?Math.min(100,p.drift/1.9*100):0).toFixed(0)+'%';if(HC.dw!==w){HC.dw=w;$('driftbar').style.width=w;}const dc=lvl?'#'+MT_COLORS[lvl].toString(16).padStart(6,'0'):'#9fb4c2';if(HC.dc!==dc){HC.dc=dc;$('driftbar').style.background=dc;}
  setText('driftlabel',p.boost>0?'TURBO!':p.air?(p.trick?'TRICK!':oh.on?'IN DER LUFT · TIPPEN = TRICK':p.gliding?'PILZGLEITER · DRIFT = TRICK':'IN DER LUFT · DRIFT = TRICK'):p.driftDir?(lvl?MT_LABEL[lvl]+' BEREIT':oh.on?'FINGER HALTEN …':'DRIFT HALTEN …'):p.hopT>0?'HOPS! JETZT LENKEN':(p.draft||0)>.25?'WINDSCHATTEN …':oh.on?'WEIT WISCHEN = DRIFT':padHints?'LB/RB + LENKEN = DRIFT':coarseInput?'DRIFT + LENKEN':'SHIFT + LENKEN = DRIFT');}
 function refreshBest(){document.querySelectorAll('#tracks .track').forEach((b,i)=>{let span=b.querySelector('.best');if(!span){span=document.createElement('span');span.className='best';b.append(span);}
- if(mode==='tt'){const t=store.get(`tt-${i}`,null),md=store.get(`medal-${i}`,3);span.textContent=(md<3?['🥇','🥈','🥉'][md]+' ':'')+(t?format(t):'—');return;}
- const t=store.get(`best-${i}-${cc}`,null),stars=store.get(`stars-${i}-${cc}`,0);span.textContent=(stars?'★'.repeat(stars)+' ':'')+(t?format(t):'—');});}
+ if(mode==='tt'){const t=store.get(`tt-${i}`,null),md=store.get(`medal-${i}`,3);span.textContent=(md<3?['🥇','🥈','🥉'][md]+' ':'')+(t?format(t):'');return;}
+ const t=store.get(`best-${i}-${cc}`,null),stars=store.get(`stars-${i}-${cc}`,0);span.textContent=(stars?'★'.repeat(stars)+' ':'')+(t?format(t):'');});}
 function drawMap(){const {cx,cz,k}=mapInfo,X=x=>100+(x-cx)*k,Y=z=>80+(z-cz)*k,out=$('map').getContext('2d');
  if(!mapBase){mapBase=document.createElement('canvas');mapBase.width=200;mapBase.height=160;const q=mapBase.getContext('2d');q.lineWidth=9;q.lineJoin='round';q.strokeStyle='#0b1a2288';q.beginPath();for(let i=0;i<=PS;i+=16){const j=i%PS;i?q.lineTo(X(TP.x[j]),Y(TP.z[j])):q.moveTo(X(TP.x[j]),Y(TP.z[j]));}q.stroke();q.lineWidth=3;q.strokeStyle='#fff6dd';q.stroke();
  q.fillStyle='#ffd23f';for(const r of ramps){const p=sample(r.d,r.off).p;q.fillRect(X(p.x)-2.5,Y(p.z)-2.5,5,5);}q.fillStyle='#b48cff';if(owHg){q.fillStyle='#8fd06a';for(const h of owHg.H){q.beginPath();q.arc(X(h.x),Y(h.z),h.r*k*.8,0,TAU);q.fill();}q.lineWidth=1.6;q.strokeStyle='#e8c98a';q.beginPath();owHg.W.forEach((p,i)=>i?q.lineTo(X(p.x),Y(p.z)):q.moveTo(X(p.x),Y(p.z)));q.closePath();q.stroke();q.fillStyle='#b48cff';}for(const z of zones)if(!z.hp&&!z.weg)q.fillRect(X(z.x)-4,Y(z.z)-4,8,8);
@@ -6244,7 +6251,7 @@ courses.forEach((c,i)=>{const b=document.createElement('button'),th=THEMES[c.the
  b.innerHTML=`<canvas width="${wide?520:240}" height="${wide?150:126}"></canvas><i>${c.icon}</i><em class="medal"></em><em class="taler"></em><b>${c.name}</b><u class="kind">${c.kind}</u><span class="best"></span>`;
  b.style.setProperty('--c1',hex(th.skyBottom));b.style.setProperty('--c2',hex(th.road));b.style.setProperty('--acc',th.curbA);
  b.title=c.kind;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{if(mode==='gp'){if(cupOf(i)!==gpCup||!(cupById(gpCup).tracks||[]).length)setCup(cupOf(i),i);else{selected=i;syncTrackButtons();buildCourse();}return;}selected=i;syncTrackButtons();buildCourse();};
- $('tracks').append(b);try{trackThumb(b.querySelector('canvas'),c);}catch(e){}});
+ if(i<12){const f=document.createElement('img');f.className='foto';f.alt='';f.loading='lazy';f.decoding='async';f.width=480;f.height=264;f.onload=()=>b.classList.add('mit-foto');f.src='assets/strecken/'+i+'.webp';b.prepend(f);}$('tracks').append(b);try{trackThumb(b.querySelector('canvas'),c);}catch(e){}});
 $('tracks').classList.toggle('many',courses.length>8);
 // R61 Cup-Auswahl (nur im Grand Prix sichtbar): vier Strecken je Cup, der Marathon faehrt alle
 // R97 Cups als Reihen: links das Cup-Schild, daneben seine vier Strecken - die staerksten zuerst (TRACK_ORDER). Die Karten bleiben im
