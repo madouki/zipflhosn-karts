@@ -2600,3 +2600,7 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
   im Sekundentakt weiterrückende Zahnräder, Uhrenhäusl, Querbalken mit Tannenzapfen-Gewichten und schwingendem Pendel, Geschütze in Holz und Messing (`buildUhr`, `updateUhr`).
 - Hindernisse umgekleidet: Holzwand, Uhrtürl, heißer Dampf; am Kuckuckstürl ruft beim Volltreffer der Kuckuck. Flugplan, Ringe und Hindernis-Positionen sind unverändert.
 - Fehler behoben: Schild und Rückwand am Schacht zeigten in die falsche Richtung.
+
+## Runde 123: Kuckucks-Galopp (1.0.24)
+- Eigene Musik für den Kuckucksuhr-Flug (`songs.json` „uhr", `art/r97/band.py`): Blaskapelle mit Klarinette und Xylophon, Tick-Tack-Holzblock und Kuckucksrufen auf der Okarina, 150 Schläge. Zahnräder und Pendel laufen im Takt der Musik.
+- Die Angreifer sind jetzt mechanische Kuckucke statt der Jäger. Fehler behoben: Wartende Angreifer standen sichtbar unter der Strecke.

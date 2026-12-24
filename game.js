@@ -183,7 +183,7 @@ const courses=[
  // R56 Graben-Flug (Nutzerwunsch: reine Flugstrecke durch einen Graben einer Weltraum-Festung): fast die ganze Runde
  // ist Flugschneise in 9 m Hoehe zwischen 24 m hohen Stahlwaenden; oben die Stationsoberflaeche mit Tuermen
  {name:'Kuckucksuhr-Flug',icon:'🕰️',kind:'Riesen-Uhrwerk \u00b7 Zahnrad-Schlucht \u00b7 Ringflug',uhr:true,
-  look:{skyTop:0x2b4fae,skyBottom:0xffc58a,fog:0xd9a27c,fogNear:190,fogFar:640,exposure:1.12,hemiSky:0xfff0dc,hemiGround:0x8a5a38,hemiInt:1.75,sunCol:0xffdca8,sunInt:3.1,sunPos:[-80,150,40],fillCol:0x9ab4ff,fillInt:.6,head:22,grass:0x9a6638,grassSpot:0xb07a46,skirt:0x6a4020,road:0x6d4c36,roadSpot:0x83603f,edge:0xf0c050,curbA:'#e0a030',curbB:'#7a2a1c',line:'#ffe2a0',glow:0,sea:0x8a5a34,foam:0xd8a868,caps:[0xe0a030,0xd23a2a],leaves:[0x3a7a34],hills:[0x8a5a34,0x9a6a3e],pennants:[0xd23a2a,0xffe2a0],chev:'#ffe2a0',space:false,stars:false,clouds:true,cloudCols:[0xfff0dc,0xffcf9a],magnetCol:0xf0b030},medals:[90,96,105],music:'space',bgmRate:1.08,theme:'fortress',seed:202,
+  look:{skyTop:0x2b4fae,skyBottom:0xffc58a,fog:0xd9a27c,fogNear:190,fogFar:640,exposure:1.12,hemiSky:0xfff0dc,hemiGround:0x8a5a38,hemiInt:1.75,sunCol:0xffdca8,sunInt:3.1,sunPos:[-80,150,40],fillCol:0x9ab4ff,fillInt:.6,head:22,grass:0x9a6638,grassSpot:0xb07a46,skirt:0x6a4020,road:0x6d4c36,roadSpot:0x83603f,edge:0xf0c050,curbA:'#e0a030',curbB:'#7a2a1c',line:'#ffe2a0',glow:0,sea:0x8a5a34,foam:0xd8a868,caps:[0xe0a030,0xd23a2a],leaves:[0x3a7a34],hills:[0x8a5a34,0x9a6a3e],pennants:[0xd23a2a,0xffe2a0],chev:'#ffe2a0',space:false,stars:false,clouds:true,cloudCols:[0xfff0dc,0xffcf9a],magnetCol:0xf0b030},medals:[90,96,105],music:'uhr',theme:'fortress',seed:202,
   points:[[-70,-75],[-70,75],[-50,112],[0,128],[50,112],[70,75],[70,-75],[50,-112],[0,-128],[-50,-112]],
   elem:[[.55,9.45,'flug',{fly:9,hi:42,hiLen:200}]],trench:[[0,9.98]],lasers:[[1.7],[2.9],[4.1],[5.6],[6.8],[8.1]],fighters:[[3.5],[7.5]],
   // R59 ("spielerisch zu monoton"): Sperrwaende mit Luecke (Slalom), wandernde Schleusentore, Laservorhaenge im Takt und
@@ -2767,11 +2767,11 @@ function turretAim(c,dt){const tu=c.tur,pl=racers[0];if(!pl?.mesh)return;tu.head
  tu.kick=Math.max(0,tu.kick-dt*5);tu.head.position.copy(tu.pivot).addScaledVector(_ta2.set(Math.sin(tu.head.rotation.y),0,Math.cos(tu.head.rotation.y)),-tu.kick*.35);}
 let fzFallback=null;
 // kommt fortress.glb erst waehrend des Rennens an, werden Tuerme und Jaeger nachgeruestet (kein Neuaufbau im Rennen)
-function fzShip(){let g=fzClone('FZ_Jaeger');if(!g){fzFallback??=new T.Mesh(new T.SphereGeometry(1,12,8),stdMat({color:0x2a2e38,metalness:.6,roughness:.4}));g=fzFallback.clone();g.userData.fb=true;}
+function fzShip(){let g=course.uhr?null:fzClone('FZ_Jaeger');if(course.uhr&&P.uhr){g=new T.Group();const v=uhPart('UH_Kuckuck');v.scale.setScalar(1.15);v.position.y=-1.4;v.traverse(q=>{if(q.isMesh)q.castShadow=false;});g.add(v);}if(!g){fzFallback??=new T.Mesh(new T.SphereGeometry(1,12,8),stdMat({color:0x2a2e38,metalness:.6,roughness:.4}));g=fzFallback.clone();g.userData.fb=true;}
  g.visible=false;g.scale.setScalar(1.55);g.rotation.order='YXZ';world.add(g);return g;}
 function waveTick(w,t){const pl=racers[0];if(!pl)return;const ahead=wrapDiff(w.d,pl.distance);
- if(!w.on){if(state==='race'&&t>w.cd&&ahead>FORT.warn-40&&ahead<FORT.warn&&elemAt(pl.distance)?.kind==='flug'){w.on=true;w.t0=t;w.cd=t+9;for(const q of w.ships){if(q.g.userData.fb&&P.fortress){world.remove(q.g);q.g=fzShip();}q.g.visible=true;q.fired=0;q.pullT=undefined;}
-   sfxNoise(1.1,300,2600,.07,1.2);sfxTone(240,90,1,'sawtooth',.018);}return;}
+ if(!w.on){if(state==='race'&&t>w.cd&&ahead>FORT.warn-40&&ahead<FORT.warn&&elemAt(pl.distance)?.kind==='flug'){w.on=true;w.t0=t;w.cd=t+9;for(const q of w.ships){if(q.g.userData.fb&&(course.uhr?P.uhr:P.fortress)){world.remove(q.g);q.g=fzShip();}q.g.visible=true;q.fired=0;q.pullT=undefined;}
+   sfxNoise(1.1,300,2600,.07,1.2);sfxTone(240,90,1,'sawtooth',.018);}else for(const q of w.ships)q.g.visible=false;return;}
  const s=t-w.t0;let alive=false;
  w.ships.forEach((q,i)=>{const d=lapDist(w.d-FORT.speed*s+i*7),rel=wrapDiff(d,pl.distance);if(q.pullT===undefined&&rel<FORT.pull){q.pullT=s;if(nearPlayer(pl,60)){sfxNoise(.7,500,3400,.06,1.5);}}
   const dv=Math.min(1,s/1.4),e=dv*dv*(3-2*dv),pu=q.pullT===undefined?0:Math.min(1,(s-q.pullT)/1.2),weave=Math.sin(s*2.1+i*2)*1.3;
@@ -2794,6 +2794,7 @@ function laserFire(c,t,o){if(!o&&(t<c.next||state!=='race'))return;const pl=race
  // frontal anfliegend liest sich eine leuchtende Kugel besser als ein Stab; der Schweif zeigt nach hinten (+z = Fahrtrichtung)
  if(!laserGeo){laserGeo=new T.CylinderGeometry(.05,.22,7.5,8).rotateX(Math.PI/2).translate(0,0,3.2);laserBall=new T.SphereGeometry(1,14,10);laserMat=new T.MeshBasicMaterial({color:0xffb3a0,toneMapped:false});
   laserGlow=new T.MeshBasicMaterial({color:0xff2a1a,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});}
+ laserMat.color.setHex(course.uhr?0xfff3c8:0xffb3a0);laserGlow.color.setHex(course.uhr?0xffa020:0xff2a1a);
  let m=c.pool.find(q=>!q.live);if(!m){const g=new T.Group(),core=new T.Mesh(laserBall,laserMat),halo=new T.Mesh(laserBall,laserGlow),tail=new T.Mesh(laserGeo,laserGlow);core.scale.setScalar(.5);halo.scale.setScalar(1.25);tail.scale.set(3,3,1);g.add(core,halo,tail);g.traverse(o=>{o.castShadow=false;o.frustumCulled=false;});world.add(g);m={g,live:false,laser:true};c.pool.push(m);}
  // jede dritte Salve zielt auf die aktuelle Spur des naechsten Karts, sonst feste Spuren (lesbar, ausweichbar)
  if(o)Object.assign(m,{live:true,t0:t,c,d:undefined},o);else{
@@ -3110,7 +3111,7 @@ function desertHits(r,me,dt){if(!desert)return;
 // "Schwerelos": Mondschwerkraft-Zone (weite, lenkbare Spruenge) und Sternschnuppen mit Warnkreis.
 const BEAT=60/140; // Leuchtpilz-Beat: 140 Schlaege pro Minute, erster Schlag bei 0
 // Zeit der laufenden Musik, damit Licht und Grillen wirklich auf dem Schlag sitzen; ohne Ton laeuft die Rennzeit
-function beatTime(t){const nm=bgm.current;if(nm!=='neon'&&nm!=='lava'&&nm!=='polka'&&nm!=='kirmes'&&nm!=='beach'&&nm!=='choco'&&nm!=='dome'||TEST&&dbg.manual)return t;const tr=bgm.tracks[nm],l=tr?.loop;if(l){l.pos+=(ctx.currentTime-l.last)*(bgm.rate||1);l.last=ctx.currentTime;return l.pos;}const a=tr?.els[tr.active||0];return a&&!a.paused&&a.currentTime>0?a.currentTime:t;}
+function beatTime(t){const nm=bgm.current;if(nm!=='neon'&&nm!=='lava'&&nm!=='polka'&&nm!=='kirmes'&&nm!=='beach'&&nm!=='choco'&&nm!=='dome'&&nm!=='uhr'||TEST&&dbg.manual)return t;const tr=bgm.tracks[nm],l=tr?.loop;if(l){l.pos+=(ctx.currentTime-l.last)*(bgm.rate||1);l.last=ctx.currentTime;return l.pos;}const a=tr?.els[tr.active||0];return a&&!a.paused&&a.currentTime>0?a.currentTime:t;}
 // R59: huebschere Almkuh aus cow.glb (art/r59/create_cow.py), sonst die alte aus critters.glb
 function cowPart(n){const o=P.cow?.getObjectByName(n.replace('CR_Cow','CW_'));if(!o)return crPart(n);const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});return c;}
 function crPart(n){const o=P.critters?.getObjectByName(n);if(!o)return null;const c=o.clone(true);c.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});return c;}
@@ -4833,7 +4834,7 @@ const SCAPES={
  lava:{bed:[[95,'lowpass',.7,.12,.2]],ev:[['crackle',.6]]},
  rainbow:{bed:[[850,'bandpass',.6,.05,.23]],ev:[['crowd',11],['bell',14]]},
  fair:{bed:[[850,'bandpass',.6,.045,.21]],ev:[['crowd',12],['bell',7]]},
- uhr:{bed:[[300,'lowpass',.7,.012,.03]],ev:[['tick',.5]]},
+ uhr:{bed:[[300,'lowpass',.7,.012,.03]],ev:[]},
  fortress:{bed:[[2400,'highpass',.7,.01,0]],drone:[60,120.4],ev:[['beep',2.6]]},
  beach:{bed:[[520,'lowpass',.7,.1,.11]],ev:[['gull',6]]},
  ice:{bed:[[1900,'highpass',.7,.028,.09]],ev:[['chime',2.8]]},
@@ -4862,11 +4863,10 @@ const SCAPE_EV={
  bell:()=>{const f=[1046,1318,1568][Math.floor(Math.random()*3)];scapeTone(f,f*.995,1.3,'sine',.014);scapeTone(f*2.01,f*2,.8,'sine',.005);},
  beep:()=>{scapeTone(1760,1760,.07,'square',.006);scapeTone(1320,1320,.07,'square',.006,.12);},
  gull:()=>{scapeTone(1500,1200,.32,'sine',.018,0,1750);scapeTone(1450,1150,.28,'sine',.016,.4,1700);},
- tick:(()=>{let n=0;return ()=>{n++;const f=n%2?1900:1450;scapeTone(f,f*.7,.05,'triangle',.022);scapeTone(f*.31,f*.2,.07,'sine',.03);};})(),
  chime:()=>{const f=[2093,2349,2637,3136,3520][Math.floor(Math.random()*5)];scapeTone(f,f,1.6,'sine',.009);},
  blub:()=>scapeTone(170+Math.random()*80,420+Math.random()*120,.13,'sine',.025)};
 function scapeTick(dt){if(!scape||!ctx)return;const run=state==='race'||state==='countdown';scape.out.gain.setTargetAtTime(run?1:state==='paused'?.35:0,ctx.currentTime,.3);if(!run)return;
- for(const e of scape.ev){e.t-=dt;if(e.t<=0){e.t=e.k==='tick'?e.m:e.m*(.5+Math.random());SCAPE_EV[e.k]?.();}}}
+ for(const e of scape.ev){e.t-=dt;if(e.t<=0){e.t=e.m*(.5+Math.random());SCAPE_EV[e.k]?.();}}}
 // R71: 16-Bit-Titelkarte zum Rennstart ("STAGE") - Cup und Rennnummer bzw. Modus, Streckenname, Art, Klasse; schiebt sich in
 // Stufen herein (Konsolen-Hommage) und verschwindet vor dem Start
 let stageT=0;
@@ -4999,10 +4999,10 @@ for(const [name,ms] of Object.entries(FX_INTERVAL)){const play=SFX[name];SFX[nam
 // R61: eigene Chiptune-Stuecke je Strecke (art/r61/chiptune.mjs -> Blender-Mixdown), die alten drei bleiben fuer Pilz, Canyon, Neon
 // R65: eigene Chiptune-Stuecke auch fuer Menue, Pilz-Promenade, Sonnen-Canyon, Neon-Pilzwald und Lobby-Welt (art/r61/chiptune.mjs, ffmpeg-MP3)
 // R72: dreizehn Stuecke (alle Strecken und die Lobby) laufen als lokal erzeugte, gemasterte Mixe (assets/audio/drive/, art/audio-20261002/music-v3.mjs) mit exakt kopiertem Loop-Anfang
-const BGM_SRC={menu:typeof XMAS!=='undefined'&&XMAS?'drive/bgm_menu8_xmas.mp3':'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
-const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":126.315789,"polka":78.90411,"canyon":129.72973,"neon":82.285714,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":60.952381,"ice":70.243902,"dome":71.111111,"choco":82.285714,"lava":64.719101,"kirmes":64.0});
+const BGM_SRC={menu:typeof XMAS!=='undefined'&&XMAS?'drive/bgm_menu8_xmas.mp3':'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3',uhr:'drive/bgm_uhr.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
+const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":126.315789,"polka":78.90411,"canyon":129.72973,"neon":82.285714,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":60.952381,"ice":70.243902,"dome":71.111111,"choco":82.285714,"lava":64.719101,"kirmes":64.0,"uhr":76.8});
 // R97: alle vierzehn Stuecke neu mit echten Instrumenten arrangiert (art/r97/band.py: FluidSynth, seit R100 MuseScore General, MIT). Die Pegel gleichen die gemessene Lautheit auf -14,3 LUFS an (Menue -15,5)
-const TRACK_GAIN={alm:0.989,beach:0.989,canyon:0.989,choco:0.989,dome:0.989,gothic8:0.989,ice:1.0,kirmes:0.989,lava:0.989,lobby:0.989,menu:0.861,neon:0.989,polka:1.0,space:0.989,race:1};
+const TRACK_GAIN={alm:0.989,beach:0.989,canyon:0.989,choco:0.989,dome:0.989,gothic8:0.989,ice:1.0,kirmes:0.989,uhr:0.989,lava:0.989,lobby:0.989,menu:0.861,neon:0.989,polka:1.0,space:0.989,race:1};
 const bgm={current:null,ready:{},failed:{},tracks:{},rate:1};
 for(const [name,src] of Object.entries(BGM_SRC)){const els=[0,1].map(()=>{const a=new Audio('assets/audio/'+src);a.preload=name==='menu'?'auto':'metadata';a.volume=0;return a;});els[0].addEventListener('canplaythrough',()=>bgm.ready[name]=true);els[0].addEventListener('error',()=>bgm.failed[name]=true);bgm.tracks[name]={els,gains:null,active:0,xf:-1,xfReady:false,xfToken:0,t0:0};}
 const raceTrack=()=>{const m=courseAt(selected).music;return bgm.failed[m]?'race':m;};
@@ -6353,7 +6353,7 @@ function quickRefresh(){menuToppers();luckyRefresh();weeklyRefresh();seasonRefre
  setText('qHint',nx?`🌐 Noch ${nx.n-onl} Online-Rennen bis zur ${nx.what}`:hasCrown()?'👑 Du trägst die Pixel-Krone – verteidige sie online!':'👑 Gewinne online gegen einen Menschen und hol dir die Pixel-Krone');}
 $('menu').addEventListener('pointerdown',e=>{const b=e.target.closest?.('button');if(b&&!b.matches('.q-btn,.m-tab,.m-icon,.m-lock,.m-tile,.m-hero,.lucky,#weekly,#qBack,#start'))SFX.tick();});
 // R70: Easter Egg - fuenfmal schnell auf den Titel tippen oeffnet den SOUND TEST (alle Chiptune-Stuecke und Klaenge)
-const SONG_TITLES={menu8:'Zipflhosn-Marsch',alm:'Almdorf-Galopp',canyon:'Goldrausch-Ritt',neon:'Leuchtpilz-Beat',lobby:'Festzelt-Boogie',polka:'Maßkrug-Polka',gothic8:'Kerzen im Nordturm',space:'Sturzflug',beach:'Lagunen-Calypso',ice:'Walzer auf dem Eis',dome:'Choral der Wächter',choco:'Schokoladen-Swing',lava:'Magma-Galopp',kirmes:'Rummelwalzer'};
+const SONG_TITLES={menu8:'Zipflhosn-Marsch',alm:'Almdorf-Galopp',canyon:'Goldrausch-Ritt',neon:'Leuchtpilz-Beat',lobby:'Festzelt-Boogie',polka:'Maßkrug-Polka',gothic8:'Kerzen im Nordturm',space:'Sturzflug',uhr:'Kuckucks-Galopp',beach:'Lagunen-Calypso',ice:'Walzer auf dem Eis',dome:'Choral der Wächter',choco:'Schokoladen-Swing',lava:'Magma-Galopp',kirmes:'Rummelwalzer'};
 let titleTaps=[];
 function soundTest(){let box=$('soundTest');if(!box){box=document.createElement('section');box.id='soundTest';box.className='modal';box.hidden=true;document.body.append(box);}
  const bgms=Object.keys(SONG_TITLES).filter(k=>k==='menu8'||BGM_SRC[k]),sfx=['cheer','hurra','ohh','coin','item','lap','mt1','mt2','mt3','boost','trick','ring','levelup','unlock','star','crown','bonus','throw','fake','fakepop','spiky','crush','spin','flat','unflat','win','lose','moo','whistle','bell','glock','horn0','horn1','horn2','horn3','horn4'];
@@ -7049,8 +7049,8 @@ function buildUhr(){const TR=course.trench;uhFx={rad:[],pen:[],n:0};if(!P.uhr)re
    const g=uhPart('UH_Bogen');samplePos(d,0,g.position,H+.2);g.rotation.y=sample(d).angle;world.add(g);const pe=uhPart('UH_Pendel');pe.position.y=0;g.add(pe);uhFx.pen.push({pe,ph:uhFx.pen.length*.9});}}
  const c=new Map();for(const t of haus){const k=(t.x>0)+','+(t.z>0);(c.get(k)||c.set(k,[]).get(k)).push(t);}for(const l of c.values())r60Inst(uhPart('UH_Haus'),l);
  uhRaeder('UH_RadA',A);uhRaeder('UH_RadB',B);uhFx.n=haus.length;updateUhr(0);}
-function updateUhr(t){const S=uhFx;if(!S)return;const tick=Math.floor(t*2)+Math.min(1,(t*2%1)*3.2);
- for(const p of S.pen)p.pe.rotation.z=Math.sin(t*Math.PI+p.ph)*.34;
+function updateUhr(t){const S=uhFx;if(!S)return;const b=beatTime(t)*2.5,tick=Math.floor(b)+Math.min(1,(b%1)*3); // Kuckucks-Galopp, 150 Schlaege: Raeder ruecken im Takt weiter, Pendel schwingt ueber zwei Schlaege
+ for(const p of S.pen)p.pe.rotation.z=Math.sin(b*Math.PI+(p.ph>1?Math.PI:0)*(Math.round(p.ph/.9)%2))*.34;
  if(LITE&&frame%3)return;for(const {L,im} of S.rad){L.forEach((g,i)=>{_uq.setFromAxisAngle(_uy,g.ph+tick*g.v*.5);_q.copy(g.q).multiply(_uq);_m.compose(g.p,_q,_s.setScalar(g.s));for(const m of im)m.setMatrixAt(i,_m);});for(const m of im)m.instanceMatrix.needsUpdate=true;}}
 function buildTrench(){if(!course.trench)return;posFix=elems.some(z=>z.plain)?trenchLift:null;try{buildTrenchInner();if(course.uhr)buildUhr();}finally{posFix=null;}}
 function buildTrenchInner(){const TR=course.trench;const H=TRENCH_H,Wd=TRENCH_W;

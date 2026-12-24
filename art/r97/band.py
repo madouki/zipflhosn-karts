@@ -27,6 +27,7 @@ ARR = {
  'dome': dict(lead1=[ORGAN], lead2=[HORN, STR], harm=STR, ctr=CHOIR, comp=[(STR, 'arp'), (CHOIR, 'pad')], bass=(TUBA, 'long'), drums='epic', spark=TUBULAR),
  'choco': dict(lead1=[CLAR], lead2=[VIBES, CLAR], harm=TPT, ctr=TBN, comp=[(PIANO, 'swingpah'), (NYL, 'swingpah')], bass=(UPR, 'walk'), drums='swing', spark=VIBES),
  'lava': dict(lead1=[OVER], lead2=[BRASS, OVER], harm=OVER, ctr=STR, comp=[(DIST, 'power'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), drums='metal', spark=TIMP),
+ 'uhr': dict(lead1=[CLAR, XYLO], lead2=[TPT, ACC], harm=TPT, ctr=HORN, comp=[(ACC, 'pah'), (PIZZ, 'pah')], bass=(TUBA, 'polka'), drums='polka', spark=GLOCK),   # R123 Kuckucks-Galopp
  'kirmes': dict(lead1=[REED], lead2=[PICC, REED], harm=REED, ctr=TBN, comp=[(ACC, 'pah'), (DRAWB, 'pah')], bass=(TUBA, 'waltz'), drums='waltz', spark=GLOCK),
 }
 
@@ -179,6 +180,11 @@ def build(key, S):
                 f = [38, 38, 48, 47, 45, 43] if per == 8 else [38, 47, 45, 43]; s0 = per - len(f) * .5
                 for i, n in enumerate(f): D(at(tb, s0 + i * .5) if not sw else tb + (s0 + i * .5) * e8, n, 78 + i * 7)
             elif mid and big: D(at(tb, per - 1), 38, 88); D(at(tb, per - .5), 38, 96)
+    if key == 'uhr':                                                             # Tick-Tack durchgehend, Kuckuck auf der Okarina an den Rufstellen
+        for q in range(int(round(total / (2 * e8)))): D(q * 2 * e8, 76 if q % 2 == 0 else 77, 104 if q % 4 == 0 else 88, 0); q % 4 == 0 and D(q * 2 * e8, 75, 60, 0)
+        for si, (s, rep) in enumerate(order):
+            for b, a1, a2 in ((0, 86, 83), (2, 86, 84)) if s == 'A' else ((4, 83, 79), (5, 83, 80)):
+                for e in (0, 4): N('spark', si * sec + b * bar + e * e8, .8 * e8, a1, 118, 79, 0); N('spark', si * sec + b * bar + (e + 1) * e8, 1.7 * e8, a2, 110, 79, 0)
     if key in LIFT:
         t1 = (reps - 1) * 2 * sec
         for g in st:

@@ -30,7 +30,7 @@ test('sampled and synthetic cues share the effects compressor; music stays outsi
  const {api,nodes}=harness(),{ctx,sfxGain,masterGain}=api.get();
  api.clipBuf.s_boost=ctx.createBuffer(1,100,1000);api.playClip('s_boost',sfxGain);api.sfxTone(500,700,.2);api.sfxNoise(.2,1000,200);
  const comp=nodes.find(n=>n.kind==='compressor');for(const src of api.effectSources){assert.ok(reaches(src,sfxGain));assert.ok(reaches(src,comp));assert.ok(reaches(src,masterGain));}
- const music=nodes.filter(n=>n.kind==='media');assert.equal(music.length,30);   // R65: 15 Musikstuecke (1 altes als Rueckfall + 14 Chiptune) mit je 2 Elementen fuer die Ueberblendung
+ const music=nodes.filter(n=>n.kind==='media');assert.equal(music.length,32);   // R65: 15 Musikstuecke (1 altes als Rueckfall + 14 Chiptune) mit je 2 Elementen fuer die Ueberblendung
  for(const src of music){assert.ok(reaches(src,masterGain));assert.equal(reaches(src,comp),false);}
 });
 
@@ -112,10 +112,10 @@ test('slipstream chiptune cues have distinct phrases, cooldowns and pause protec
 
 const settlePlayback=async()=>{for(let i=0;i<4;i++)await Promise.resolve();};
 
-test('every music track points at a real local MP3, the fourteen scored themes use the mastered driving mixes',()=>{
+test('every music track points at a real local MP3, the fifteen scored themes use the mastered driving mixes',()=>{
  const {api}=harness();
  const mixed=Object.keys(api.BGM_LOOP);
- assert.equal(mixed.length,14);
+ assert.equal(mixed.length,15);
  for(const [key,src] of Object.entries(api.BGM_SRC)){
   assert.equal(src.startsWith('drive/'),mixed.includes(key),key+' uses the driving mix only for scored themes');
   const bytes=fs.readFileSync(new URL('./assets/audio/'+src,import.meta.url));
