@@ -2628,6 +2628,12 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 135: Kirmes bei Nacht und echtes Eis (1.0.36)
+
+- **Magnet-Kirmes**: Festplatz mit Schachbrett-Pflaster und warmen Lichtkreisen statt leerer Wiese (`festBoden`), am Horizont blinkende Riesenraeder, Tuerme und Zeltdaecher (`lichterFerne`, ein Zeichenaufruf).
+- **Eisstock-See**: Glatteis in tiefem Blau mit Platten und Rissen (`eisPlatten`), Schneewehen mit blauen Schatten, gefrorene Tuempel und Glitzer in der Naehe (`eisBoden`).
+- QA: 342 Tests, Bilder beider Strecken in Desktop- und Handyfassung. Nicht geprueft: echtes Handy, echter N5100.
+
 ## Runde 134: Der Vulkan erwacht (1.0.35)
 
 - **Lava-Feste**: Die Vulkane speien Lava und Rauch (`vulkanLeben`), der Boden wird fleckweise zu dunkler Asche mit gluehenden Rissen im Takt der Musik (`ascheBoden`).

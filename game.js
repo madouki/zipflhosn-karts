@@ -1287,7 +1287,7 @@ function buildWorld(){mapBase=null;bprof.length=0;bprofT=performance.now();world
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}')
    .replace('#include <map_fragment>',`#include <map_fragment>
 {float gd=length(vGw-cameraPosition),gf=1.-smoothstep(120.,420.,gd);float a=gN(vGw.xz*.021),b=gN(vGw.xz*.09+7.),c=gN(vGw.xz*.55);float st=smoothstep(-.12,.12,sin(vGw.x*.32+vGw.z*.21));
-diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,1.07,.72),smoothstep(.55,.85,b)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.95,.92),smoothstep(.6,.9,a)*.5);}`);if(course.schmiede)ascheBoden(sh);if(course.openWorld)regTint(sh);};{const ck=course.schmiede?'asche134':course.openWorld?'wiese128':'wiese99';grassMat.customProgramCacheKey=()=>ck;}if(owHg)buildHuegel(grassMat);
+diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,1.07,.72),smoothstep(.55,.85,b)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.95,.92),smoothstep(.6,.9,a)*.5);}`);if(course.schmiede)ascheBoden(sh);else if(course.kirmes)festBoden(sh);else if(course.eisig)eisBoden(sh);if(course.openWorld)regTint(sh);};{const ck=course.schmiede?'asche134':course.kirmes?'fest135':course.eisig?'eis135':course.openWorld?'wiese128':'wiese99';grassMat.customProgramCacheKey=()=>ck;}if(owHg)buildHuegel(grassMat);
  if(!theme.space&&elems.some(z=>z.lake))buildLakeGround(grassMat);else if(!theme.space){
   // R60 Riesendom: die Stadt steht auf einem Felsplateau hoch ueber einem Wolkenmeer - Insel tiefer, Seiten aus Fels
   const isH=theme.cloudSea?74:12,cliff=theme.cloudSea?stdMat({map:speckleTexture(hex(theme.skirt),hex(0x5a4a44),2400),roughness:1}):grassMat;
@@ -4075,7 +4075,7 @@ let kmWatte=[];
 function kmPart(n){const o=P.kirmes?.getObjectByName(n);if(!o)return null;const c=o.clone(true);c.position.set(0,0,0);c.traverse(q=>{if(q.isMesh){const g=q.material.name?.startsWith('Glut');q.castShadow=!g;q.receiveShadow=!g;}});return c;}
 // Deko nach Metern: weicht bis 24 m aus, wenn der Platz belegt ist
 function kmPut(name,list,rad,sc=1,obst=rad*.8){const out=[];for(const [d0,side,off] of list){for(const o of [0,6,-6,12,-12,18,-18,24,-24]){const d=lapDist(d0+o);if(!decoSpot(d,side*off,rad))continue;const g=kmPart(name);if(!g)return out;const p=lmAt(g,d,side*off,sc);addObstacle(p.x,p.z,obst);zones.push({d:NaN,half:0,x:p.x,z:p.z,r:rad+1});out.push({g,d,x:p.x,z:p.z});break;}}return out;}
-function buildKirmes(){const S=kmFx||(kmFx={luk:[],mag:[],kar:[],turm:[],glut:[],n:{},b:0,tr:0});if(!P.kirmes)return;
+function buildKirmes(){const S=kmFx||(kmFx={luk:[],mag:[],kar:[],turm:[],glut:[],n:{},b:0,tr:0});if(!P.kirmes)return;lichterFerne();
  // Freie Plaetze in der Welt: Blickfaenge genau in Fahrtrichtung der langen Geraden
  const setz=(n,x,z,sc,r)=>{const q=sample(projectGlobal(x,z)).p;if(Math.hypot(q.x-x,q.z-z)<r+10)return null;const g=kmPart(n);g.position.set(x,-.15,z);g.rotation.y=Math.atan2(q.x-x,q.z-z);g.scale.setScalar(sc);world.add(g);addObstacle(x,z,r);zones.push({d:NaN,half:0,x,z,r:r+2});S.n[n]=(S.n[n]||0)+1;return g;};
  {const g=setz('KM_Turm',160,142,1.05,6);if(g){const k=kmPart('KM_Gondel');g.add(k);S.turm.push({k,w:0});}}
@@ -4101,7 +4101,7 @@ function buildKirmesSpiel(){const S=kmFx=kmFx||{luk:[],mag:[],kar:[],turm:[],glu
  const L=[];for(const c of coasters)for(let d=c.s+2;d<c.s+c.span-2;d+=LITE?4.4:2.8)for(const sd of [-1,1])L.push(samplePos(lapDist(d),sd*RAIL_OFF,new T.Vector3(),1.12).clone());
  if(L.length){const im=new T.InstancedMesh(new T.SphereGeometry(.23,LITE?6:8,LITE?4:6),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),L.length);L.forEach((p,i)=>{im.setMatrixAt(i,_m.makeTranslation(p.x,p.y,p.z));im.setColorAt(i,_col.setHex(0xffd070));});im.castShadow=false;im.frustumCulled=false;world.add(im);S.kette=im;}}
 const KM_AN=new T.Color(0xfff0b0),KM_AUS=new T.Color(0xc07a48),KM_BL=[new T.Color(0xff4a78),new T.Color(0x4fd0ff)];
-function updateKirmes(dt,t,live=true){const S=kmFx,b=S.b=beatTime(t)*KM.bpm/60,pl=racers[0];
+function updateKirmes(dt,t,live=true){const S=kmFx,b=S.b=beatTime(t)*KM.bpm/60,pl=racers[0];{const q=1-(((b/2)%1)+1)%1;glutPuls.value=q*q;}
  for(const k of S.kar)k.k.rotation.y+=dt*.75;
  // Freifall: 8 Takte - langsam hoch, kurz halten, fallen, abfedern
  for(const q of S.turm){const u=((b%24)+24)%24;const h=u<14?3+35*sstep(u/14):u<17?38:u<19?38-34*Math.pow((u-17)/2,2):4-1*sstep((u-19)/3);q.k.position.y=h;q.k.rotation.y=u<17?u*.25:4.25;}
@@ -4140,6 +4140,33 @@ float am=max(1.-smoothstep(58.,92.,rb+(n1-.5)*46.),smoothstep(.4,.54,n1+(n2-.5)*
 vec3 asche=mix(vec3(.052,.042,.064),vec3(.105,.082,.108),rs.b)*(.8+n2*.5);diffuseColor.rgb=mix(diffuseColor.rgb,asche*(1.-rs.r*.6),am);
 float gl=am*smoothstep(.42,.75,gN(vGw.xz*.045+11.))*(.55+.45*fern);totalEmissiveRadiance+=gl*uGlut*(vec3(1.5,.46,.07)*rs.r+vec3(.34,.05,.01)*rs.g*rs.g);}
 #include <normal_fragment_begin>`);}
+// R135 Kirmes: Festplatz statt leerer Wiese - daemmriges Gras, Schachbrett-Plaetze, warme Lichtkreise im Takt. Muster loesen sich in der Ferne auf (kein Flimmern)
+function festBoden(sh){sh.uniforms.uGlut=glutPuls;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uGlut;')
+ .replace('#include <normal_fragment_begin>',`{float n1=gN(vGw.xz*.026+5.),n2=gN(vGw.xz*.13);float e=n1+(n2-.5)*.05,aa=clamp(fwidth(e)*1.5,.004,.05),pm=smoothstep(.53-aa,.53+aa,e),rd=pm*(1.-smoothstep(.56-aa,.56+aa,e));
+vec2 t=vGw.xz/3.1;vec2 fw=fwidth(t);float nah=1.-smoothstep(.18,.5,max(fw.x,fw.y));vec2 q=fract(t);float ch=mod(floor(t.x)+floor(t.y),2.),fu=1.-smoothstep(.0,.045,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));
+diffuseColor.rgb*=vec3(.5,.62,.74);vec3 pl=mix(vec3(.17,.1,.13),mix(vec3(.27,.17,.13),vec3(.095,.035,.085),ch)*(1.-fu*.5),nah)*(.8+n2*.4);diffuseColor.rgb=mix(diffuseColor.rgb,pl,pm);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.27,.12),rd*.85);
+vec2 z=vGw.xz/19.,c=floor(z);float h=gH(c);vec2 m=vec2(.5+(h-.5)*.4,.5+(gH(c+9.)-.5)*.4);float d=length(z-c-m)*19.,li=step(.3,h)*exp(-d*d/34.);vec3 lf=h<.55?vec3(1.,.62,.26):h<.8?vec3(1.,.36,.5):vec3(.42,.62,1.);
+totalEmissiveRadiance+=diffuseColor.rgb*lf*li*(2.4+2.6*uGlut*step(.5,fract(h*7.)));}
+#include <normal_fragment_begin>`);}
+// Kirmes in der Ferne: Riesenraeder, Tuerme und Zeltdaecher aus Lichtpunkten vor den Huegeln, ein Zeichenaufruf
+function lichterFerne(){const pos=[],col=[],ph=[],C=[0xffd070,0xff6a9a,0x70d8ff,0xfff0c0,0xb08aff].map(c=>new T.Color(c)),rnd=rng(77),R=213*WK,put=(a,x,y,k,f)=>{const X=Math.cos(a)*R,Z=Math.sin(a)*R;pos.push(X-Math.sin(a)*x,y,Z+Math.cos(a)*x);col.push(C[k].r,C[k].g,C[k].b);ph.push(f);};
+ for(let i=0;i<17;i++){const a=(i+.15+rnd()*.6)/17*TAU,art=i%4,k=i%5;
+  if(art===0){const r=11+rnd()*6,y=r+4;for(let j=0;j<30;j++){const w=j/30*TAU;put(a,Math.cos(w)*r,y+Math.sin(w)*r,j%2?k:3,j/30);}for(let s=0;s<6;s++)for(let j=1;j<5;j++){const w=s/6*Math.PI;put(a,Math.cos(w)*r*(j/2.5-1),y+Math.sin(w)*r*(j/2.5-1),k,j/5);}for(let j=0;j<6;j++)for(const sd of [-1,1])put(a,sd*(6-j),1+j*(y-1)/6,3,.5);}
+  else if(art===1){const h=26+rnd()*16;for(let j=0;j<16;j++)for(const x of [-1.6,1.6])put(a,x,1+j*h/16,k,j/16);for(let j=0;j<8;j++)put(a,(j-3.5)*1.3,h+1,(k+1)%5,j/8);}
+  else for(let z=0;z<3;z++){const cx=(z-1)*15,h=9+((z*7+i)%3)*3;for(let j=0;j<=8;j++){const u=j/8*2-1;put(a,cx+u*6.5,3+(1-Math.abs(u))*h,(k+z)%5,j/9);}for(let j=0;j<7;j++)put(a,cx+(j-3)*2,3,3,j/7);}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('ph',new T.Float32BufferAttribute(ph,1));
+ const p=new T.Points(g,new T.ShaderMaterial({uniforms:{uTime:shaderTime},vertexColors:true,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,vertexShader:'uniform float uTime;attribute float ph;varying vec3 vC;void main(){float l=.45+.55*smoothstep(.2,.8,.5+.5*sin(uTime*4.2-ph*12.566));vC=color*l;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(620./-mv.z,2.,8.);gl_Position=projectionMatrix*mv;}',fragmentShader:'varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC*1.25,1.-smoothstep(.15,.5,d));}'}));p.frustumCulled=false;world.add(p);}
+// R135 Eisstock-See: blaue Schneewehen, zugefrorene Tuempel mit Rissen, Glitzer in der Naehe
+function eisBoden(sh){sh.uniforms.uRiss={value:rissTex()};sh.uniforms.uTime=shaderTime;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uRiss;uniform float uTime;')
+ .replace('#include <normal_fragment_begin>',`{float n1=gN(vGw.xz*.024+2.),n2=gN(vGw.xz*.075+4.),n3=gN(vec2(vGw.x*.05+vGw.z*.11,vGw.z*.3-vGw.x*.12));
+diffuseColor.rgb=mix(vec3(.2,.36,.68),vec3(.8,.86,.94),smoothstep(.2,.68,n2*.55+n3*.45));float e=n1+(n2-.5)*.08,em=smoothstep(.6,.62,e),ra=smoothstep(.57,.6,e)*(1.-em);vec3 rs=texture2D(uRiss,vGw.xz*.034).rgb;
+vec3 ei=mix(vec3(.07,.36,.56),vec3(.2,.6,.76),rs.b*.6+n2*.4);ei=mix(ei,vec3(.8,.95,1.),rs.r*.75+rs.g*.12);diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.92),ra*.8),ei,em);roughnessFactor=mix(roughnessFactor,.12,em);
+vec2 z=vGw.xz*2.6,c=floor(z);float h=gH(c),dn=length(vGw-cameraPosition);totalEmissiveRadiance+=(1.-em)*step(.955,h)*(1.-smoothstep(.0,.2,length(z-c-.5)))*pow(max(0.,sin(uTime*1.6+h*900.+dn*.25)),6.)*(1.-smoothstep(16.,42.,dn))*vec3(1.1,1.25,1.5);}
+#include <normal_fragment_begin>`);}
+// Glatteis auf der Fahrbahn: grosse Platten in tieferem Blau mit feinen Rissen
+function eisPlatten(m){m.onBeforeCompile=sh=>{sh.uniforms.uRiss={value:rissTex()};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGw=(modelMatrix*vec4(position,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;uniform sampler2D uRiss;').replace('#include <map_fragment>',`#include <map_fragment>
+{vec3 rs=texture2D(uRiss,vGw.xz*.03).rgb;diffuseColor.rgb*=mix(vec3(.1,.4,.62),vec3(.26,.62,.8),rs.b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.95,1.),rs.r*.6+rs.g*.14);}`);};m.customProgramCacheKey=()=>'platten135';return m;}
 // Fontaene und Rauch: je ein Zeichenaufruf, Schilder werden im Shader zur Kamera gedreht
 function vulkanLeben(S){const quad=new T.PlaneGeometry(1,1),mk=(n,vs,fs,extra)=>{const g=new T.InstancedBufferGeometry();g.index=quad.index;g.setAttribute('position',quad.attributes.position);g.setAttribute('uv',quad.attributes.uv);const a=new Float32Array(n*4),rnd=rng(n+9);for(let i=0;i<n*4;i++)a[i]=rnd();g.setAttribute('zu',new T.InstancedBufferAttribute(a,4));g.instanceCount=n;
   const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{uTime:shaderTime,uSchub:S.schub},transparent:true,depthWrite:false,fog:false,vertexShader:'uniform float uTime,uSchub;attribute vec4 zu;varying vec2 vU;varying float vA,vK;void main(){vU=uv-.5;'+vs+'vec4 mv=modelViewMatrix*vec4(p,1.);mv.xy+=position.xy*sz*length(modelMatrix[1].xyz);gl_Position=projectionMatrix*mv;}',fragmentShader:'varying vec2 vU;varying float vA,vK;void main(){float d=length(vU)*2.;'+fs+'}',...extra}));m.frustumCulled=false;for(const [x,y,z,k] of [[AUS_BERG.x,AUS_BERG.y,AUS_BERG.z,1],...ausFern]){const q=m.clone();q.position.set(x,y,z);q.scale.setScalar(k);q.renderOrder=n<30&&!extra.blending?2:3;world.add(q);}};
@@ -4321,7 +4348,7 @@ function r60IceTex(){return r60Proto('eistex',()=>{const t=canvasTex(128,256,(q,
 function r60OnIce(d){if(!r60||!r60.ice.length)return false;const dl=lapDist(d);for(const z of r60.ice)if(lapDist(dl-z.s)<=z.span)return true;return false;}
 function buildR60Late(){if(!r60)return;const C=course;
  // Glatteis: glaenzender Eisbelag ueber der Fahrbahn und ein zugefrorener See darunter
- if(r60.ice.length){const it=r60IceTex(),iceM=stdMat({map:it,color:0xffffff,roughness:.06,metalness:.18,emissive:0x2a6a9a,emissiveIntensity:.12,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ if(r60.ice.length){const it=r60IceTex(),iceM=stdMat({map:it,color:0xffffff,roughness:.06,metalness:.18,emissive:0x2a6a9a,emissiveIntensity:.12,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});if(course.eisig)eisPlatten(iceM);
   for(const z of r60.ice){const m=addStrip(strip(z.s,z.s+z.span,0,15.6,.086,16,Math.ceil(z.span/1.2)),iceM);m.castShadow=false;
    // Warnschild am Eisanfang
    const s0=sample(z.s-8,0);for(const sd of [-1,1]){const q=sample(z.s-8,sd*12.4),g=new T.Group();g.position.copy(q.p);g.position.y=Math.max(0,q.p.y);g.rotation.y=s0.angle+Math.PI;world.add(g);box(g,dark,0,1.2,0,.12,2.4,.12);
