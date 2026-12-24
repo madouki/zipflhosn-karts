@@ -2628,6 +2628,16 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 138: Sparmodus fuer die Xbox (1.0.41)
+
+- Nutzermeldung: laeuft auf der Xbox, aber instabil, vor allem die offene Welt.
+- `SPAR` (Xbox, Handys, Rechner bis 4 GB, `?spar=1/0`): keine Strecken auf Vorrat (vorher baute das Menue alle 13), hoechstens zwei im Speicher, Konsole eine. Musik nur ein Stueck und mit 32 kHz entpackt, Player laden erst beim Abspielen.
+- Konsole: hoechstens 900 Bildzeilen, ferne Kleinteile der offenen Welt frueher aus.
+- Leck behoben: `clearGroup` gibt jetzt alle Texturen eines Materials frei (Bodenmasken der offenen Welt, rund 25 MB je Besuch).
+- Shader-Schluessel des Seebodens je Strecke: Eisstock-See bekam nach der Schildkroeten-Bucht deren Boden.
+- Gemessen (Testrechner, Seitenprozess): Menue 480 -> 330 MB, offene Welt 565 -> 465 MB, nach 20 Wechseln 760 -> 615 MB. Texturen 113 -> 37 MB nach drei Weltbesuchen.
+- Nicht geprueft: echte Xbox.
+
 ## Runde 137: Kein WebGL auf der Xbox (1.0.40)
 
 - Nutzermeldung: Edge auf der Xbox meldet "kein WebGL", obwohl die Hardwarebeschleunigung an ist.
