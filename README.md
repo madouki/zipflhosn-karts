@@ -2628,6 +2628,13 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 134: Der Vulkan erwacht (1.0.35)
+
+- **Lava-Feste**: Die Vulkane speien Lava und Rauch (`vulkanLeben`), der Boden wird fleckweise zu dunkler Asche mit gluehenden Rissen im Takt der Musik (`ascheBoden`).
+- **Ausbruch** (`ausbruch.mjs`, `buildAusbruch`, `updateAusbruch`): An sechs Stellen faellt mit Ansage ein Lavabrocken auf die Strecke. Danach glueht dort ein Krater und gibt Schub. Schwaechere Gegner uebersehen den Schatten manchmal.
+- **Gras** waechst nicht mehr an gekippten Abschnitten (schwebte am Riesendom in der Luft).
+- QA: 342 Tests, durchgerechnetes Rennen, Treffer und Schub am Spieler, Bilder in Desktop- und Handyfassung, Ablauf Welt/Tor/Rennen/Fight. Nicht geprueft: echtes Handy, echter N5100, Klang.
+
 ## Runde 133: Feinschliff in der freien Welt (1.0.34)
 
 - **Kamera** rueckt vor grossen Bauwerken ans Kart heran, statt in der Wand zu stecken (`kamWand`).
