@@ -2628,6 +2628,17 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 141 – Konsole: Speicher bis aufs Messer
+
+Gemessen mit nachgestellter Xbox-Kennung, Seitenprozess (privater Speicher): Menü 200 → 115 MB, Überland 319 → 232 MB. Spitze beim Laden (RSS) 778 → rund 650 MB.
+
+- `dampf.mjs`: gebaute Netze werden verlustarm verkleinert und gleiche Eckpunkte zusammengelegt (Überland 36 → 7 MB, auch auf der Grafikkarte). Nach dem Hochladen entfällt die Kopie im Arbeitsspeicher.
+- Je Strecke werden nur die verbauten Modelle geladen (`KONS_NACH`). Neue Modelle an einer Strecke: Liste mit `art/r141/pnb.py <Strecke> x` prüfen, sonst fehlt das Modell auf der Konsole.
+- Das Menü der Konsole baut keine Welt, dahinter liegt `assets/menue.jpg`.
+- Geräusche im Sparmodus mit 24 kHz und einem Kanal, Musik läuft auf der Konsole als Datenstrom.
+- Vor jedem Seitenwechsel gibt `allesFrei` alles aktiv her, `kehren` meldet dem Browser Speicherdruck.
+- Online wird ohne Neuladen umgebaut, dort bleiben Texturvorlagen erhalten und alle Modelle werden vorher geladen.
+
 ## Runde 140 – Turbo-Ringe, Sand und Geisterboden
 
 - Flug-, Magnet- und Rampenringe teilen sich `zauberRing`: gestreifter Reif mit Goldrand und leichtem Wirbel (Wirbel entfällt im Sparmodus).

@@ -2295,5 +2295,7 @@ body:has(#toast.show) #coach{margin-bottom:58px}
 body #error p,body #error h2,body #error b{color:var(--wk-ink)!important;text-shadow:none}
 body #error p{line-height:1.45}
 body.tv #error,body #error:has(b){width:min(720px,calc(100vw - 32px));max-height:92vh;overflow:auto}
-#flug{position:fixed;left:50%;transform:translateX(-50%);top:64px;width:max-content;max-width:94vw;margin:0;padding:6px 14px;border-radius:10px;background:#14223fe6;text-align:center;font-size:16px;color:#fff;pointer-events:none;z-index:5}
+#flug{position:fixed;left:50%;transform:translateX(-50%);top:118px;width:max-content;max-width:94vw;margin:0;padding:6px 14px;border-radius:10px;background:#14223fe6;text-align:center;font-size:16px;color:#fff;pointer-events:none;z-index:5}
 body.racing #flug{display:none}
+body.standbild #game{visibility:hidden}
+body.standbild{background:#14264a url(assets/menue.jpg) center/cover no-repeat}
