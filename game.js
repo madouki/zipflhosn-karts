@@ -1317,7 +1317,7 @@ function buildWorld(){mapBase=null;bprof.length=0;bprofT=performance.now();world
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}')
    .replace('#include <map_fragment>',`#include <map_fragment>
 {float gd=length(vGw-cameraPosition),gf=1.-smoothstep(120.,420.,gd);float a=gN(vGw.xz*.021),b=gN(vGw.xz*.09+7.),c=gN(vGw.xz*.55);float st=smoothstep(-.12,.12,sin(vGw.x*.32+vGw.z*.21));
-diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,1.07,.72),smoothstep(.55,.85,b)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.95,.92),smoothstep(.6,.9,a)*.5);}`);if(course.schmiede)ascheBoden(sh);else if(course.kirmes)festBoden(sh);else if(course.eisig)eisBoden(sh);else if(course.spuk)laubBoden(sh);else if(course.himmel)marmorBoden(sh);else if(course.konditor)gussBoden(sh);if(LITE)sh.fragmentShader=sh.fragmentShader.replace(/roughnessFactor=[^;]*;/g,'');/* Lambert kennt keinen Glanzwert */if(course.openWorld)regTint(sh);};{const ck=course.schmiede?'asche134':course.kirmes?'fest135':course.eisig?'eis135':course.spuk?'laub136':course.himmel?'marmor136':course.konditor?'guss136':course.openWorld?'wiese128':'wiese99';grassMat.customProgramCacheKey=()=>ck;}if(owHg)buildHuegel(grassMat);
+diffuseColor.rgb*=1.+(a-.5)*.42+(b-.5)*.2+((c-.5)*.16+(st-.5)*.07)*gf;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,1.07,.72),smoothstep(.55,.85,b)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.95,.92),smoothstep(.6,.9,a)*.5);}`);if(course.schmiede)ascheBoden(sh);else if(course.kirmes)festBoden(sh);else if(course.eisig)eisBoden(sh);else if(course.spuk)laubBoden(sh);else if(course.himmel)marmorBoden(sh);else if(course.konditor)gussBoden(sh);else if(course.theme==='canyon'||course.bucht)sandBoden(sh);if(LITE)sh.fragmentShader=sh.fragmentShader.replace(/roughnessFactor=[^;]*;/g,'');/* Lambert kennt keinen Glanzwert */if(course.openWorld)regTint(sh);};{const ck=course.schmiede?'asche134':course.kirmes?'fest135':course.eisig?'eis135':course.spuk?'laub140':course.himmel?'marmor136':course.konditor?'guss136':course.theme==='canyon'||course.bucht?'sand140':course.openWorld?'wiese128':'wiese99';grassMat.customProgramCacheKey=()=>ck;}if(owHg)buildHuegel(grassMat);
  if(!theme.space&&elems.some(z=>z.lake))buildLakeGround(grassMat);else if(!theme.space){
   // R60 Riesendom: die Stadt steht auf einem Felsplateau hoch ueber einem Wolkenmeer - Insel tiefer, Seiten aus Fels
   const isH=theme.cloudSea?74:12,cliff=theme.cloudSea?stdMat({map:speckleTexture(hex(theme.skirt),hex(0x5a4a44),2400),roughness:1}):grassMat;
@@ -1403,9 +1403,9 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
    // Magnet-Ringe: schweben auf der Ideallinie durch die Zone. Im Korkenzieher mitnehmen
    // (roll), in der Wandfahrt einer in der Mitte - durchfahren gibt RING-BOOST.
    for(const u of agravRings(q.seg)){const d=lapDist(q.s+span*u),p=posAt(d,0,1.7,new T.Vector3());
-    const rg=new T.Mesh(new T.TorusGeometry(4.6,.32,10,30),stdMat({color:col,emissive:col,emissiveIntensity:1.1,roughness:.4}));
+    const rg=zauberRing(4.6,.34,col),glow=rg.userData.glow;
     rg.position.copy(p);rg.rotation.order='YXZ';const s=sample(d,0);rg.rotation.y=s.angle;rg.rotation.z=rollAt(d);
-    rg.castShadow=false;world.add(rg);rings.push({d,off:0,y:p.y,mesh:rg,flash:0,ag:1});}
+    rg.castShadow=false;world.add(rg);rings.push({d,off:0,y:p.y,mesh:rg,glow,flash:0,ag:1});}
    // Pylonen: stehen senkrecht unter der schwebenden Bahn
    // nur dort, wo die Bahn noch kaum gedreht ist - unter einer senkrechten oder kopfueber
    // liegenden Fahrbahn stehen Stuetzen nicht nur falsch, sie verdecken auch die Sicht
@@ -2057,8 +2057,8 @@ function buildElems(){const pal=WATER[course.theme]||WATER.forest,glow=!!theme.g
    const cl=z.plan.pieces.find(q=>q.type==='climb'),de=z.plan.pieces.find(q=>q.type==='descend'),cr=z.plan.pieces.find(q=>q.type==='cruise');
    const ringXs=[];{const a=cl.x0+(cl.x1-cl.x0)*.75,b=de.x0+(de.x1-de.x0)*.3,n=Math.max(3,Math.round((b-a)/34)+1);for(let k=0;k<n;k++)ringXs.push([a+(b-a)*k/(n-1),[-3.5,3.5,-1.5,4,-4,2][k%6]]);}
    const zi=elems.indexOf(z);ringXs.forEach(([x,off],ri)=>{const d=lapDist(z.s+x);if((course.trenchObs||[]).some(o=>Math.abs(wrapDiff(cpDist(o[0]),d))<10))return;const p=posAt(d,off,1.3,new T.Vector3());
-    const rg=new T.Mesh(new T.TorusGeometry(4.3,.36,10,32),stdMat({color:ringCol,emissive:ringCol,emissiveIntensity:1.1,roughness:.35}));
-    rg.position.copy(p);rg.rotation.order='YXZ';rg.rotation.y=sample(d,0).angle;rg.castShadow=false;world.add(rg);rings.push({d,off,y:p.y,mesh:rg,flash:0,fly:1,zone:zi,ri,rn:ringXs.length});});}}
+    const rg=zauberRing(4.3,.38,ringCol),glow=rg.userData.glow;
+    rg.position.copy(p);rg.rotation.order='YXZ';rg.rotation.y=sample(d,0).angle;rg.castShadow=false;world.add(rg);rings.push({d,off,y:p.y,mesh:rg,glow,flash:0,fly:1,zone:zi,ri,rn:ringXs.length});});}}
  elemFx=fx;}
 // Bojen: ein InstancedMesh je Material fuer alle Bojen (vorher einzelne Klone - an langen Fluessen
 // ueber 250 Draw-Calls), Wippen per Matrix in updateElems
@@ -2965,11 +2965,15 @@ function buildChevrons(){const texL=chevronTex(-1),texR=chevronTex(1),mk=t=>stdM
  const bl=[],br=[],posts=[];let last=-99;for(let d=0;d<length;d+=3){const k=trackAt(d).kap;if(Math.abs(k)<1/30||inGap(d)||inZone(d,10)||d-last<45)continue;let apex=d,km=Math.abs(k);for(let s=d;s<d+40;s+=2){const kk=Math.abs(trackAt(s).kap);if(kk>km){km=kk;apex=s;}}last=apex;const left=trackAt(apex).kap>0,side=left?-1:1;
   for(const o of [-9,0,9]){if(forkBlocks(apex+o,side*12.8)||inTunnel(apex+o))continue;const s=sample(apex+o,side*12.8),M4=new T.Matrix4().makeRotationY(s.angle+Math.PI).setPosition(s.p.x,groundAt(apex+o,side*12.8).y-.1,s.p.z);(left?bl:br).push(geo.clone().translate(0,2,0).applyMatrix4(M4));posts.push(post.clone().translate(0,.8,0).applyMatrix4(M4));addObstacle(s.p.x,s.p.z,.5);}}
  if(bl.length)world.add(new T.Mesh(mergeGeometries(bl),mL));if(br.length)world.add(new T.Mesh(mergeGeometries(br),mR));if(posts.length)world.add(new T.Mesh(mergeGeometries(posts),dark));}
-function windRingModel(){
- const root=P.windring?cloneProto(P.windring):new T.Mesh(new T.TorusGeometry(3.2,.13,8,48),mat(0x8aead6,{name:'WindGlow',emissive:0x42d8be,emissiveIntensity:.55,roughness:.5}));
- const glow=[];root.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;
-  if(o.material.name==='WindGlow'){o.material=o.material.clone();o.material.emissive.setHex(0x42d8be);o.material.emissiveIntensity=.55;glow.push(o.material);}});
- return {root,glow};}
+// R140: Flug- und Magnetringe - gedrehte Zuckerstange in zwei Farben, Goldreif aussen und innen, darin ein feiner Wirbel
+let ringTex=null;
+function zauberRing(R,dick,farbe){const g=new T.Group();ringTex??=canvasTex(64,64,(q,w,h)=>{q.fillStyle='#fff';q.fillRect(0,0,w,h);q.fillStyle='#8a8a8a';for(const x of [-64,0,64]){q.beginPath();q.moveTo(x,0);q.lineTo(x+32,0);q.lineTo(x+96,h);q.lineTo(x+64,h);q.fill();}},true);
+ const tex=ringTex.clone();tex.repeat.set(14,1);tex.needsUpdate=true;const c=new T.Color(farbe),m=stdMat({color:c,map:tex,emissive:c,emissiveMap:tex,emissiveIntensity:.55,roughness:.3});
+ const k=new T.Mesh(new T.TorusGeometry(R,dick,10,48),m),go=new T.Mesh(mergeGeometries([new T.TorusGeometry(R+dick*1.05,dick*.3,6,48),new T.TorusGeometry(R-dick*1.05,dick*.3,6,48)]),stdMat({color:0xffc04a,emissive:0x7a3c00,emissiveIntensity:.5,roughness:.25,metalness:.35}));g.add(k,go);
+ if(!SPAR){const w=new T.Mesh(new T.CircleGeometry(R-dick,40),new T.ShaderMaterial({uniforms:{uTime:shaderTime,uC:{value:c}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 vU;uniform float uTime;uniform vec3 uC;void main(){float r=length(vU),a=atan(vU.y,vU.x),s=sin(a*3.+log(r+.08)*5.-uTime*3.)*.5+.5;gl_FragColor=vec4(uC*(smoothstep(.55,1.,s)*.32*smoothstep(.12,.75,r)+smoothstep(.8,1.,r)*.3),1.);}'}));w.renderOrder=3;g.add(w);}
+ for(const o of g.children){o.castShadow=false;o.receiveShadow=false;}g.userData.glow=[m];return g;}
+function windRingModel(){const root=zauberRing(3.2,.27,0x42d8be);return {root,glow:root.userData.glow};}
 // R57: Rampen vor Luecken ueber die ganze befahrbare Breite inkl. Randstreifen (vorher 13 m: wer nach dem Looping am Rand
 // ankam, fuhr an der Rampe vorbei in den Wassergraben)
 function buildRamps(){const list=course.ramps.map(([v,off,w])=>({d:straightSpot(v,35,85),off,w}));for(const g of gaps)list.push({d:lapDist(g.start-RAMP_LEN/2-.4),off:0,w:SHOULDER*2+.6,gap:true});
@@ -4203,9 +4207,14 @@ const KORN='vec2 korn(vec2 p,float lang,float dick,float menge){vec2 c=floor(p);
 const bodenArt=(sh,kopf,koerper)=>{sh.fragmentShader=sh.fragmentShader.replace('void main() {',kopf+'\nvoid main() {').replace('#include <normal_fragment_begin>','{float dn=length(vGw-cameraPosition),n1=gN(vGw.xz*.026+3.),n2=gN(vGw.xz*.12);'+koerper+'}\n#include <normal_fragment_begin>');};
 // Geistervilla: Moos und kahle Erde, Herbstlaub in Haufen, tief ziehender Nebel
 function laubBoden(sh){sh.uniforms.uTime=shaderTime;bodenArt(sh,'uniform float uTime;'+KORN,`diffuseColor.rgb*=mix(vec3(.42,.5,.62),vec3(1.05,1.1,.9),n2);float er=smoothstep(.55,.66,n1+(n2-.5)*.2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.055,.1)*(.7+n2*.7),er*.85);
-float hf=smoothstep(.42,.62,gN(vGw.xz*.055+9.)),na=1.-smoothstep(45.,80.,dn);vec2 k=korn(vGw.xz*1.5,.13,.2,.6*hf),k2=korn(vGw.xz*1.15+31.,.15,.21,.45*hf);if(k2.x>k.x)k=k2;vec3 lf=k.y<.35?vec3(.3,.085,.02):k.y<.7?vec3(.36,.17,.03):vec3(.17,.035,.05);
+diffuseColor.rgb*=.74+.52*smoothstep(.3,.7,gN(vGw.xz*.7+n2*3.));float hf=smoothstep(.3,.56,gN(vGw.xz*.055+9.)),na=1.-smoothstep(45.,80.,dn);vec2 k=korn(vGw.xz*1.5,.13,.2,.6*hf),k2=korn(vGw.xz*1.15+31.,.15,.21,.45*hf);if(k2.x>k.x)k=k2;vec3 lf=k.y<.35?vec3(.3,.085,.02):k.y<.7?vec3(.36,.17,.03):vec3(.17,.035,.05);
 diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.2,.09,.04),hf*.5*(1.-na)),lf,k.x*na);
-float nb=gN(vGw.xz*.035+vec2(uTime*.05,uTime*.03))*.65+gN(vGw.xz*.09-vec2(uTime*.07,0.))*.35;totalEmissiveRadiance+=vec3(.24,.25,.5)*smoothstep(.36,.74,nb)*smoothstep(5.,34.,dn)*.8;`);}
+float nb=gN(vGw.xz*.035+vec2(uTime*.05,uTime*.03))*.65+gN(vGw.xz*.09-vec2(uTime*.07,0.))*.35;float ns=1.-abs(gN(vGw.xz*vec2(.05,.11)+vec2(uTime*.09,n1*3.))*2.-1.);totalEmissiveRadiance+=vec3(.13,.15,.34)*(smoothstep(.45,.75,nb)*.75+smoothstep(.72,1.,ns)*.6*smoothstep(.35,.6,nb))*smoothstep(10.,60.,dn)*.85;`);}
+// R140 Canyon und Bucht: Windrippel, lange Duenenschatten, Kiesel und Sandfahnen, die ueber den Boden ziehen
+function sandBoden(sh){sh.uniforms.uTime=shaderTime;bodenArt(sh,'uniform float uTime;'+KORN,`vec2 fw=fwidth(vGw.xz);float nah=1.-smoothstep(.16,.7,max(fw.x,fw.y)),wb=gN(vGw.xz*.045)*7.+n2*2.2,rp=sin(vGw.x*.85+vGw.z*1.7+wb*2.),fl=smoothstep(.22,.5,gN(vGw.xz*.03+21.));
+float du=sin(vGw.x*.055+vGw.z*.085+n1*5.);diffuseColor.rgb*=mix(vec3(.68,.6,.6),vec3(1.12,1.07,.98),smoothstep(-.6,.7,du))*(.93+n2*.14);diffuseColor.rgb*=1.+(smoothstep(-.3,.95,rp)*.44-.26)*fl*nah;
+vec2 k=korn(vGw.xz*.8,.07,.16,.2*smoothstep(.5,.7,n1));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(.5,.42,.4),vec3(1.25),k.y),k.x*(1.-smoothstep(35.,60.,dn)));
+float sf=gN(vec2(vGw.x*.03+vGw.z*.02-uTime*.55,(vGw.z-vGw.x*.6)*.16));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.3+.03,smoothstep(.62,.88,sf)*smoothstep(6.,26.,dn)*.7);`);}
 // Riesendom: gemaehter Rasen in zwei Toenen, runde Marmorplaetze mit Goldrand, Bluetenblaetter
 function marmorBoden(sh){bodenArt(sh,KORN,`vec2 fw=fwidth(vGw.xz);float nah=1.-smoothstep(.12,.5,max(fw.x,fw.y)),st=smoothstep(-.1,.1,sin((vGw.x+vGw.z)*.42));diffuseColor.rgb*=mix(vec3(.4,.6,.42),vec3(.66,.86,.5),mix(.5,st,nah))*(.86+n2*.24);
 vec2 z=vGw.xz/46.,c=floor(z);float h=gH(c+5.);vec2 m=c+.5+(vec2(h,gH(c+8.))-.5)*.34;float d=length(z-m)*46.,R=h>.42?11.+h*6.:-9.,aa=max(fw.x+fw.y,.05),pl=1.-smoothstep(R-aa,R+aa,d),go=1.-smoothstep(.3,.3+aa,min(abs(d-R+.5),min(abs(d-R*.62),abs(d-R*.24))));
@@ -4450,7 +4459,7 @@ function updateR60(dt,t,live=true){if(!r60)return;const pl=racers[0];
   c.g.rotation.set(0,s.angle+(c.walk?Math.sin(t*16+c.ph)*.08:Math.sin(t*1.3+c.ph)*.25),c.walk?Math.sin(t*16+c.ph)*.06:0);
   c.click=Math.max(0,c.click-dt);if(live&&pl&&!c.click&&c.walk&&Math.hypot(pl.x-p.x,pl.z-p.z)<14){c.click=1.4;sfxTone(2400,1800,.04,'square',.02);sfxTone(2600,2000,.04,'square',.02,.08);}}
  for(const q of r60.turtles){q.a+=q.v*dt;const x=Math.cos(q.a)*q.r,z=Math.sin(q.a)*q.r;q.g.position.set(x,(r60.seaY??-2.7)+.35+Math.sin(t*1.1+q.ph)*.12,z);q.g.rotation.set(Math.sin(t*1.7+q.ph)*.06,Math.atan2(-Math.sin(q.a)*Math.sign(q.v),Math.cos(q.a)*Math.sign(q.v)),Math.sin(t*2.2+q.ph)*.08);}
- if(r60.beam){r60.beam.rotation.y+=dt*.8;const k=nightK();for(const c of r60.beam.children)c.material.opacity=.025+.3*k;}
+ if(r60.beam){r60.beam.rotation.y+=dt*.8;const k=nightK();r60.beam.visible=k>.02;/* bei Tag stand sonst eine harte Kante am Himmel */for(const c of r60.beam.children)c.material.opacity=.3*k;}
  for(const c of r60.curls){const off=curlOff(t,c.amp,c.spd,c.ph),v=c.amp*c.spd*Math.cos(t*c.spd+c.ph);c.off=off;c.v=v;const p=samplePos(c.d,off,_sp);c.x=p.x;c.z=p.z;c.g.position.copy(p);c.rot+=v*dt*.35;c.g.rotation.y=sample(c.d).angle+c.rot;}
  for(const b of r60.blocks){const sc=blockScale(t,b.broke);if(b.broke!==null&&sc>=1)b.broke=null;b.g.visible=sc>.01;b.g.scale.set(Math.max(.001,sc),Math.max(.001,sc),Math.max(.001,sc));}
  for(const s of r60.sents){const st=sentinelState(t,s.ph),was=s.st;s.st=st;s.pv.rotation.z=s.side*st.ang;s.eyeM.emissiveIntensity=st.warn?2.2+Math.sin(t*22)*1.2:.25;s.eyeM.emissive.setHex(st.warn?0xff5a2a:0xffb040);s.wm.opacity=st.phase==='windup'?.18+.22*Math.abs(Math.sin(t*9)):st.hot?.45:st.phase==='slam'?.4:0;

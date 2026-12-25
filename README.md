@@ -2628,6 +2628,13 @@ Standbilder); damit laufen die Autopilot-Rennen und Bildvergleiche. Das ersetzt 
 - Karts bleiben nicht mehr an Laternen hängen. Hopser liegen als Holzbohlen auf dem Feldweg.
 - 30 letzte 8-Bit-Effekte durch volle Klänge ersetzt (`art/r127/make_sfx.py`).
 
+## Runde 140 – Turbo-Ringe, Sand und Geisterboden
+
+- Flug-, Magnet- und Rampenringe teilen sich `zauberRing`: gestreifter Reif mit Goldrand und leichtem Wirbel (Wirbel entfällt im Sparmodus).
+- `sandBoden` für Canyon und Bucht: Windrippel, Dünenschatten, Kiesel, ziehende Sandfahnen.
+- Geisterhaus: mehr Laub, dunkleres Moos, Nebel in Schwaden statt als helle Fläche.
+- Bucht: Der Strahl des Leuchtturms ist nur noch bei Dunkelheit zu sehen.
+
 ## Runde 139 – Konsole: eine Welt pro Seitenaufruf
 
 - Auf der Xbox (und mit `?tv=1`) lädt jeder Streckenwechsel die Seite neu und startet direkt in der gewählten Strecke (`konsUmzug`/`konsAnkunft`). Im Menü wird nichts mehr gebaut. `?kons=0` schaltet das ab, im Test schaltet `&kons=1` es ein.
