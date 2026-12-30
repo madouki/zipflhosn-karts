@@ -6,6 +6,17 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 147: Riesenarchitektur (1.0.50)
+
+Nutzerhinweis: Die gesamte Architektur der Strecken soll im Verhältnis zu den Fahrern riesig sein.
+
+- **Karts, Fahrer und Kamera** auf 78 % verkleinert (`KS`). Damit wächst jede Strecke im Bild um gut ein Viertel, Fahrphysik und Rundenzeiten bleiben gleich.
+- **`riesigBau`**: Nach dem Bauen wachsen Häuser, Bäume, Laternen, Buden und Felsen neben der Bahn auf bis zu das 2,1-Fache und rücken ab, damit die Fahrbahn frei bleibt; ihre Hindernisse wandern mit. Tore und Hallen über der Bahn wachsen auf das 1,55-Fache. Zusammen mit den kleineren Karts wirkt ein Haus bis zu 2,7-mal so groß wie vorher.
+- **Tribünen** 1,5-mal so groß, die Fans bleiben in Fahrergröße. Tunnel höher, Häuser in Kaisersleise 45 % höher.
+- Ausgenommen, damit das Spiel gleich bleibt: Hämmer, Pendel, Plätze mit Karussell, Hindernisse auf der Bahn, Überland.
+
+QA: 362 Tests; Autopilot-Rennen auf allen 13 Strecken ohne hängende Karts; Zeitfahren auf allen Strecken gemessen; Xbox-Profil auf vier Strecken (Grafikspeicher höchstens 25 MB). Nicht geprüft: echte Xbox, echtes Handy, N5100, Online-Rennen.
+
 ## Runde 146: Riesig (1.0.49)
 
 Nutzerhinweis: Kulissen so überdimensional wie in Mario Kart, die Hämmer der Lava-Feste noch größer.
