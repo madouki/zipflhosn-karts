@@ -6,6 +6,16 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 150: Geisterball (1.0.53)
+
+- **Geisterhaus**: Der leere Tanzplatz ist jetzt die Ruine eines riesigen Ballsaals: vier Spitzbögen (28 m hoch) über die ganze Breite, pendelnde Kronleuchter, auf jeder Drehscheibe kreisen zwei Geisterpaare (`kreis` in `swingers`). Auf dem Friedhof stehen drei Riesengrabsteine statt fünf kleiner. Modelle: `assets/ballsaal.glb` aus `art/r150/ballsaal.mjs`.
+- **Weinfässer** zerplatzen kräftiger: mehr Wein, dazu fliegende Dauben (`daubenLos`).
+- Gegner nehmen auf dem Tanzplatz feste Gassen und fahren nicht mehr gegen den Kürbis in der Mitte.
+
+- **Falle entschärft**: In der letzten Kurve des Geisterhauses bildeten Laterne, Schild und Baum eine Tasche, in der Karts stecken blieben. `taschenWeg` nimmt solchen dünnen Hindernissen auf allen Rennstrecken die Kollision. Dazu setzt das Spiel ein Kart zurück, das mit Gas über drei Sekunden auf der Stelle hin und her prallt.
+
+QA: 362 Tests; Geisterhaus acht Rennen, die übrigen zwölf Strecken je ein Rennen in Klasse 150, längster Stillstand rund 4 s; Xbox-Profil Geisterhaus 23 MB Grafikspeicher. Nicht geprüft: echte Xbox, echtes Handy, Online-Rennen.
+
 ## Runde 149: Hinnerpalz mit Weinberg (1.0.52)
 
 - **Vollgas Kaisersleise**: Der Berg zum Stadion führt jetzt durch einen Weinberg. Vier Rebzeilen teilen den Platz in Gassen; außen liegen Taler, in der Mitte rollen Weinfässer entgegen (`stadt.faesser`). Mit Turbo, Schild oder Riesenmaß zerplatzt ein Fass und gibt Turbo plus einen Taler, im Sprung geht es übers Dach, sonst Dreher.
