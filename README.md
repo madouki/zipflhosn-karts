@@ -6,6 +6,13 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 148: Die offene Welt waechst mit (1.0.51)
+
+- Haeuser, Zelte, Torten und Tuerme an den Strassen der offenen Welt stehen bis zu doppelt so gross da (`OW_GR`: 2 / 1,6 / 1,25 / 1 - so gross, wie der Platz es zulaesst).
+- Baeume, Riesenpilze, Felsen und Kakteen sind rund 1,6-mal so gross und halten mehr Abstand zur Strasse.
+- Strassen, 36 Brezn, 12 Aufgaben und Feldwege geprueft: nichts Neues im Weg. Grafikspeicher im Xbox-Profil unveraendert (42,5 MB).
+- `rallyTest.hindernisse()` und `rallyTest.wege()` fuer diese Pruefung.
+
 ## Runde 147: Riesenarchitektur (1.0.50)
 
 Nutzerhinweis: Die gesamte Architektur der Strecken soll im Verhältnis zu den Fahrern riesig sein.
