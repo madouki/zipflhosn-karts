@@ -6,6 +6,13 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 144: Pilzwald flüssiger am Handy, Luft-Loisl besser zu sehen (1.0.47)
+
+- **Pilzwald** (Nutzerhinweis: ruckelt am Handy): Bühne, Pilzhäuser, Bäume, Bögen und Tribünen bestanden aus bis zu 49 Einzelteilen je Modell. Im Leicht-Modus werden sie zusammengebacken (`einBacken`, `lwPart`, `trPart`), das Aussehen bleibt. Zeichenaufrufe im Schnitt 331 auf 242, Spitze 644 auf 376; Dreiecke 496.000 auf 420.000.
+- **Christbäume** auf allen Strecken: im Leicht-Modus einfachere Kugeln und Girlanden, je Kartenviertel gebündelt.
+- **Rettung**: Der Luft-Loisl schwebt groß links neben dem Kart, die Kamera rückt so lange zurück (`resW`). Die Schnur ist dicker, hängt durch und strafft sich, unten sitzt ein goldener Haken (`loislSchnur`); das Kart pendelt daran. Dauer 1,8 statt 1,4 s.
+- QA: 373 Tests; ganze Autopilot-Rennen auf Pilzwald und Almdorf (Handyansicht) und Pilzwald (PC), je mit Rettung. Nicht geprüft: echtes Handy.
+
 ## Runde 143: Aus einem Guss
 
 Nutzerhinweise: Strecken zu flach, Strecke und Thema sollen verschmelzen, Flimmern an der Tribüne, schwarze Kugel an Fahrern, Almdorf langweilig, größeres Feld, Musik auf Kirmes und Eis schneidiger, Strecke aus Vollgas Hinnerpalz.
