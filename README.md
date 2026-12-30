@@ -6,6 +6,17 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 146: Riesig (1.0.49)
+
+Nutzerhinweis: Kulissen so überdimensional wie in Mario Kart, die Hämmer der Lava-Feste noch größer.
+
+- **Riesen** (`RIESEN`, `riesenPlan`, `buildRiesen`): zwei bis vier Wahrzeichen je Strecke in Übergröße, unter anderem Kuh, Heuballen, Schmiedezwerge, Kürbis, Maßkrug, Kuckuck, Elwedritsch. Der Platz wird berechnet: eben, nah an der Fahrbahn, frei von Tribüne, Schlucht und anderem.
+- **Lava-Feste**: Hämmer im Freien 4,2-mal so groß wie in der Halle, Kopf rund 10 m breit; Großglocken 12 m breit. Eine Gasse bleibt immer frei.
+- **Riesendom**: Glasturm, Orgel und Wasserspeier größer.
+- **Wiesensaum** läuft bis ins Gelände aus, die dunkle Naht neben der Straße ist weg.
+
+QA: 362 Tests; Autopilot-Rennen auf allen 13 Strecken ohne hängende Karts; Handyansicht auf Almdorf und Lava-Feste; Xbox-Profil auf drei Strecken gemessen (Grafikspeicher höchstens 27 MB). Nicht geprüft: echte Xbox, echtes Handy, N5100, Online-Rennen.
+
 ## Runde 145: Gäste aus Nachtmahr und Nachtfron
 
 Nutzerwünsche: Musik in Schildkröten-Bucht, Riesendom und Lava-Feste schneidiger; Elemente aus Nachtmahr und Nachtfron in den Riesendom; Barbar, Roboter und Elwedritsch als Fahrer, dazu ein Schorle-Gefährt; Riesenhämmer und Glockenschmiede in die Lava-Feste; Flimmern an der Kirmes-Tribüne; Kuckucksuhr aus einem Guss.
