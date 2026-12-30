@@ -24,7 +24,7 @@ export function hoeheBei(G,x,z){const u=kl((x+G.R)/G.st,0,G.N-1e-4),v=kl((z+G.R)
 export const PLATZ={half:8.6,saum:26};
 export function platzBreite(z,rel,off){if(rel<0||rel>z.span)return 0;const w=off<0?z.w[0]:z.w[1],k=glatt(rel/PLATZ.saum)*glatt((z.span-rel)/PLATZ.saum);return PLATZ.half+Math.max(0,w-PLATZ.half)*k;}
 // Fahrspur eines KI-Fahrers auf dem Platz: jeder hat seine eigene, je Runde eine andere
-export const platzSpur=(z,rel,id,runde)=>{const q=Math.sin(id*12.9898+runde*78.233+z.i*3.7)*43758.5453,u=(q-Math.floor(q))*2-1,b=Math.max(0,platzBreite(z,rel,u)-5);return u*Math.min(b,17);};
+export const platzSpur=(z,rel,id,runde)=>{const q=Math.sin(id*12.9898+runde*78.233+z.i*3.7)*43758.5453,u=(q-Math.floor(q))*2-1,b=Math.max(0,platzBreite(z,rel,u)-5),g=z.o?.gassen;/* Platz mit Zeilen: jeder nimmt eine Gasse */if(g)return Math.max(-b,Math.min(b,g[Math.min(g.length-1,Math.floor((u+1)/2*g.length))]));return u*Math.min(b,17);};
 // ---------- Stroemung. art 'fluss': schnelle Ader, die sich schlaengelt. art 'band': drei Foerderbaender, eins schnell, eins rueckwaerts
 export const STROM={ader:3.1,schnell:10,zurueck:-2.5,bandB:5.05,bandT:5.2,band:[11,3,-6],warn:.9};
 export const aderX=(rel,t,ph=0)=>4.3*Math.sin(rel/27+ph+Math.sin(t*.33)*.55);

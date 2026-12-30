@@ -6,6 +6,16 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 149: Hinnerpalz mit Weinberg (1.0.52)
+
+- **Vollgas Kaisersleise**: Der Berg zum Stadion führt jetzt durch einen Weinberg. Vier Rebzeilen teilen den Platz in Gassen; außen liegen Taler, in der Mitte rollen Weinfässer entgegen (`stadt.faesser`). Mit Turbo, Schild oder Riesenmaß zerplatzt ein Fass und gibt Turbo plus einen Taler, im Sprung geht es übers Dach, sonst Dreher.
+- **Kulisse**: Teufelstisch (34 m), zwei Dubbegläser (30 und 22 m), Weinberge an den Hängen, Buntsandstein statt grauem Fels, Bäume statt Fantasie-Pilzen. Freie Hausseiten zeigen Fachwerk mit Fenstern statt kahler Wände. Modelle: `assets/wingert.glb` aus `art/r149/wingert.mjs`.
+- **Münzen auf Plätzen** (`platz … muenzen`) standen in den Streckendaten, wurden aber nie gebaut; jetzt liegen sie auch auf der Almwiese im Almdorf.
+- **Gegner hängen nicht mehr am Maibaum**: Im Almdorf blieb ein Gegner über 15 s mittig davor stehen. `kiBefreien` zählt Abprallen als Stillstand und setzt das Kart neben das Hindernis.
+- Medaillenzeiten in Kaisersleise um drei Sekunden gelockert.
+
+QA: 362 Tests; Rennen in Klasse 150 auf allen 13 Strecken (Almdorf und Riesendom je sechs), längster Stillstand rund 5 s; Xbox-Profil Kaisersleise 24 MB Grafikspeicher; Handyansicht 275 statt 316 Zeichenaufrufe. Nicht geprüft: echte Xbox, echtes Handy, Online-Rennen.
+
 ## Runde 148: Die offene Welt waechst mit (1.0.51)
 
 - Haeuser, Zelte, Torten und Tuerme an den Strassen der offenen Welt stehen bis zu doppelt so gross da (`OW_GR`: 2 / 1,6 / 1,25 / 1 - so gross, wie der Platz es zulaesst).
