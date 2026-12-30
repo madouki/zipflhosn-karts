@@ -10,11 +10,12 @@ export function bergProfil(knoten,L){const K=[...knoten].map(([d,h])=>[mod(d,L),
 // ---------- Gelaende: Hoehennetz aus Stuetzpunkten der Strecke. pts = [x,z,h,...], R = Inselradius, N = Zellen je Achse.
 // Nah an der Strasse knapp unter ihr, dazwischen abstandsgewichtet, am Inselrand wieder null.
 export const GEL={nah:15,fern:30,tief:.75};
-export function gelaende(pts,R,N,saum=0){const H=new Float32Array((N+1)*(N+1)),st=2*R/N,rand=[];for(let i=0;i<40;i++)rand.push(Math.cos(i/40*TAU)*R*.985,Math.sin(i/40*TAU)*R*.985);
+// huegel: Hoehe der freien Kuppen weitab der Strasse, saat: Lage der Kuppen
+export function gelaende(pts,R,N,saum=0,huegel=0,saat=0){const kup=(x,z)=>huegel*Math.max(0,.55+.5*Math.sin(x*.041+saat)*Math.cos(z*.037+saat*1.7)+.38*Math.sin(x*.083+z*.061+saat*.6)+.2*Math.sin(z*.13-x*.09));const H=new Float32Array((N+1)*(N+1)),st=2*R/N,rand=[];for(let i=0;i<40;i++)rand.push(Math.cos(i/40*TAU)*R*.985,Math.sin(i/40*TAU)*R*.985);
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-R+i*st,z=-R+j*st,r=Math.hypot(x,z);if(r>=R*.985)continue;let sw=0,sh=0,bd=1e9,bh=0,nl=1e9;
   for(let k=0;k<pts.length;k+=3){const dx=x-pts[k],dz=z-pts[k+1],q=dx*dx+dz*dz,w=1/((q+16)*(q+16));sw+=w;sh+=w*pts[k+2];if(q<bd){bd=q;bh=pts[k+2];}if(q<GEL.nah*GEL.nah&&pts[k+2]<nl)nl=pts[k+2];}
   for(let k=0;k<rand.length;k+=2){const dx=x-rand[k],dz=z-rand[k+1],q=dx*dx+dz*dz,w=2.2/((q+16)*(q+16));sw+=w;}
-  const frei=sh/sw,d=Math.sqrt(bd),n=(nl<1e8?Math.min(nl,bh):bh)-GEL.tief;H[j*(N+1)+i]=Math.max(0,n+(frei-n)*glatt((d-GEL.nah)/(GEL.fern-GEL.nah)))*glatt((R*.985-r)/(R*.05));}
+  const frei=sh/sw,d=Math.sqrt(bd),n=(nl<1e8?Math.min(nl,bh):bh)-GEL.tief;H[j*(N+1)+i]=Math.max(0,n+(frei-n)*glatt((d-GEL.nah)/(GEL.fern-GEL.nah))+(huegel?kup(x,z)*glatt((d-21)/30):0))*glatt((R*.985-r)/(R*.05));}
  return {H,R,N,st};}
 export function hoeheBei(G,x,z){const u=kl((x+G.R)/G.st,0,G.N-1e-4),v=kl((z+G.R)/G.st,0,G.N-1e-4),i=u|0,j=v|0,a=u-i,b=v-j,W=G.N+1,p=j*W+i,H=G.H;
  // wie die beiden Dreiecke im Netz (Diagonale von rechts oben nach links unten)

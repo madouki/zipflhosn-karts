@@ -4,12 +4,14 @@ export const CUPS = Object.freeze([
   {id: 'brezn', name: 'Brezn-Cup', icon: '🥨', tracks: [0, 6, 8, 5]},
   {id: 'mass', name: 'Maßkrug-Cup', icon: '🍺', tracks: [9, 3, 11, 2]},
   {id: 'herz', name: 'Lebkuchen-Cup', icon: '💝', tracks: [10, 4, 1, 7]},
+  // R143: Kaisersleise mit drei Gaesten aus den anderen Cups; zaehlt nicht fuer den Wochen-Cup (dessen Auslosung bliebe sonst nicht gleich)
+  {id: 'stadt', name: 'Hinnerpalz-Cup', icon: '⚽', tracks: [12, 1, 6, 4], gast: true},
   // tracks null = alle Strecken der Reihe nach (der alte Grand Prix; behaelt seine Pokal-Schluessel)
   {id: 'alle', name: 'Wiesn-Marathon', icon: '🎡', tracks: null},
 ]);
 /** R97: Reihenfolge in Menue und Marathon - Cup fuer Cup, die staerksten Strecken zuerst (Nutzerwunsch).
  *  Die Strecken-Nummern selbst bleiben, damit Bestzeiten, Geister und Bestenlisten gueltig sind. */
-export const TRACK_ORDER = Object.freeze(CUPS.flatMap(c => c.tracks || []));
+export const TRACK_ORDER = Object.freeze([...new Set(CUPS.flatMap(c => c.tracks || []))]);
 const byId = id => CUPS.find(c => c.id === id) || CUPS[0];
 export const cupById = byId;
 /** Strecken eines Cups (nur vorhandene Indizes < n). */
@@ -34,6 +36,6 @@ const hash = (str => {let h = 2166136261; for (const c of str) {h ^= c.charCodeA
 export const WEEK_CC = [50, 100, 150];
 /** Wochen-Cup einer Kalenderwoche ("2026-W40") -> {week, cup, cc}. Nur die drei Vierer-Cups, nie der Marathon. */
 export function weekCup(week) {
-  const h = hash('wcup-' + String(week || '')), four = CUPS.filter(c => c.tracks);
+  const h = hash('wcup-' + String(week || '')), four = CUPS.filter(c => c.tracks && !c.gast);
   return {week: String(week || ''), cup: four[h % four.length].id, cc: WEEK_CC[(h >>> 8) % WEEK_CC.length]};
 }

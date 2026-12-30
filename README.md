@@ -6,6 +6,22 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 143: Aus einem Guss
+
+Nutzerhinweise: Strecken zu flach, Strecke und Thema sollen verschmelzen, Flimmern an der Tribüne, schwarze Kugel an Fahrern, Almdorf langweilig, größeres Feld, Musik auf Kirmes und Eis schneidiger, Strecke aus Vollgas Hinnerpalz.
+
+- **Neue Strecke „Vollgas Kaisersleise"** (Nr. 12, neuer Hinnerpalz-Cup mit drei Gaststrecken; zählt nicht für den Wochen-Cup): Kolbenplatz, Kronenstraße mit Verkehr in beiden Richtungen (Sprung aufs Dach = Turbo), Bimmelbahn, Serpentine zum Stadion auf dem Berg, Fußbälle ins Tor schieben, Elwedritsche fangen. Modelle aus Vollgas Hinnerpalz, verkleinert mit `art/r143/bau.mjs` nach `assets/leise.glb`; Musik von dort.
+- **Saum statt Randstein** (`saumBau`): Wiese, Sand, Schnee, Asche und Zuckerguss wachsen ausgefranst auf die Fahrbahn, dazu Büschel und Steine. Randsteine nur noch in Kurven. Ausnahmen: Bierstraße, Riesendom, offene Welt.
+- **Höhe**: Höhenprofile auf allen Strecken, stärkere Querneigung, freie Hügel abseits der Straße (`gelaende(..., huegel, saat)`), Wellen auf sieben Strecken.
+- **Almdorf**: Tanzboden als Drehscheibe, Klamm zum Drüberspringen, 33 m hoch.
+- **Feld**: 16 Karts am Rechner, 12 auf Konsole und online, 10 im Leicht-Modus. KI-Karts, die feststecken, kommen auf die Linie zurück.
+- **Schwarze Kugel**: war die dunkle Auspuffwolke beim Hochschalten, sie wuchs auf über drei Meter. Jetzt hell und kurz.
+- **Tribüne**: kein Schattenwurf mehr auf sich selbst; der mitfahrende Schattenbereich läuft weich aus. Flächen ohne Überschneidung gemessen.
+- **Musik**: Magnet-Kirmes als Galopp (180), Eisstock-See als Schnellpolka (168), beide neu komponiert (`art/r97`).
+- Riesendom etwas dunkler, Flussbett im Canyon ohne harte Risse, Türwände im Geisterhaus leiten ins Tor.
+
+QA: 361 Tests; Autopilot-Rennen auf allen 13 Strecken ohne hängende Karts; Leicht-Modus und Konsolenprofil auf Kaisersleise gestartet. Nicht geprüft: echte Xbox, echtes Handy, N5100, Online-Rennen; Flimmern nur mit Software-Grafik untersucht; Musik gemessen, nicht gehört.
+
 ## Runde 142: Die Umgebung fährt mit
 
 Nutzerhinweis: Jede Strecke fühlte sich noch wie ein Rundkurs mit anderer Tapete an. Alle zwölf sind neu gedacht, jede mit einer Spielregel, die aus ihrer Umgebung kommt. Rechnung in `umwelt.mjs` (12 Tests), Bild und Fahren im Block „R142 Umwelt als Mitspieler" in `game.js`.

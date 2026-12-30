@@ -3,15 +3,24 @@ import assert from 'node:assert/strict';
 import {CUPS, TRACK_ORDER, cupTracks, cupOf, trophyKey, trophyIcon, cupById, weekCup, WEEK_CC} from './cups.mjs';
 
 test('drei Vierer-Cups decken die zwoelf Strecken genau einmal ab', () => {
-  const four = CUPS.filter(c => c.tracks);
+  const four = CUPS.filter(c => c.tracks && !c.gast);
   assert.equal(four.length, 3);
   const all = four.flatMap(c => c.tracks).sort((a, b) => a - b);
   assert.deepEqual(all, Array.from({length: 12}, (_, i) => i));
   for (const c of four) assert.equal(c.tracks.length, 4);
 });
 
+test('R143 Hinnerpalz-Cup: Kaisersleise mit drei Gaesten, jede Strecke bleibt einmal in der Reihenfolge', () => {
+  assert.deepEqual(cupTracks('stadt', 13), [12, 1, 6, 4]);
+  assert.equal(cupOf(12), 'stadt');
+  assert.equal(cupOf(6), 'brezn');
+  assert.equal(TRACK_ORDER.length, 13);
+  assert.equal(new Set(TRACK_ORDER).size, 13);
+  for (let w = 1; w <= 53; w++) assert.notEqual(weekCup(`2027-W${w}`).cup, 'stadt');
+});
+
 test('Marathon faehrt alle vorhandenen Strecken, Cups kappen fehlende Strecken', () => {
-  assert.deepEqual(cupTracks('alle', 13), [...TRACK_ORDER, 12]);
+  assert.deepEqual(cupTracks('alle', 13), [...TRACK_ORDER]);
   assert.deepEqual(cupTracks('herz', 7), [4, 1]);
   assert.deepEqual(cupTracks('brezn', 12), [0, 6, 8, 5]);
   assert.deepEqual(cupTracks('gibtsnicht', 12), [0, 6, 8, 5]);

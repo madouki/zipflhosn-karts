@@ -1936,7 +1936,7 @@ html body #menu #modes .mode{min-width:0;padding:10px 4px}
 html body #menu .seg button b{font-size:15px;white-space:nowrap}
 /* Cup-Reihen: Schild links, vier Strecken rechts, Marathon als Band darunter (nur im Grand Prix) */
 html body #menu #tracks .cup{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;margin:0;padding:4px;border-radius:16px;border:3px solid #fff;background:linear-gradient(180deg,var(--cu1),var(--cu2));color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--wk-ink);transition:transform .12s}
-html body #menu #tracks .cup[data-cup=brezn]{--cu1:#ffb52e;--cu2:#e26a08}html body #menu #tracks .cup[data-cup=mass]{--cu1:#37b7f2;--cu2:#0c62b8}html body #menu #tracks .cup[data-cup=herz]{--cu1:#ff6d9d;--cu2:#c71f58}html body #menu #tracks .cup[data-cup=alle]{--cu1:#8a62e8;--cu2:#4b2ba8}
+html body #menu #tracks .cup[data-cup=brezn]{--cu1:#ffb52e;--cu2:#e26a08}html body #menu #tracks .cup[data-cup=mass]{--cu1:#37b7f2;--cu2:#0c62b8}html body #menu #tracks .cup[data-cup=herz]{--cu1:#ff6d9d;--cu2:#c71f58}html body #menu #tracks .cup[data-cup=stadt]{--cu1:#e8474c;--cu2:#8c1a20}html body #menu #tracks .cup[data-cup=alle]{--cu1:#8a62e8;--cu2:#4b2ba8}
 html body #menu #tracks .cup i{font-style:normal;font-size:32px;line-height:1;filter:drop-shadow(0 3px 0 #0004)}
 html body #menu #tracks .cup b{font:italic 900 13px/1.05 var(--wk-font);-webkit-text-stroke:3.5px var(--wk-ink);paint-order:stroke fill;text-align:center}
 html body #menu #tracks .cup small{font:800 10.5px/1.1 var(--wk-font);opacity:.95}
@@ -2041,12 +2041,12 @@ body.rookie #menu :is(#wcup,#weekly,#season,.m-foot){display:none!important}
 html body #menu #mHead .q-back{height:46px;min-height:46px}
 /* Cup waehlen, dann nur dessen vier Strecken */
 html body #menu #tracks{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:12px}
-html body #menu #tracks .cup{grid-column:span 4;flex-direction:row;gap:10px;height:62px;align-self:auto}html body #menu #tracks .cup b{font-size:17px}html body #menu #tracks .cup i{font-size:32px}html body #menu #tracks .cup small:empty{display:none}
+html body #menu #tracks .cup{grid-column:span 3;flex-direction:row;gap:7px;height:62px;align-self:auto}html body #menu #tracks .cup b{font-size:15.5px}html body #menu #tracks .cup i{font-size:32px}html body #menu #tracks .cup small:empty{display:none}
 html body #menu #tracks .cup:not(.selected):not([data-cup=alle]){filter:saturate(.55) brightness(.86)}
 html body #menu #tracks.many .track{grid-column:span 3!important;height:clamp(120px,24vh,190px)}
 html body #menu #tracks .track.outcup{display:none!important}
 html body #menu #tracks.many .track b{font-size:17px}
-@media (max-width:700px) and (orientation:portrait){html body #menu #tracks{gap:10px}html body #menu #tracks .cup{flex-direction:column;gap:2px;height:66px}html body #menu #tracks .cup b{font-size:12.5px}html body #menu #tracks .cup i{font-size:26px}html body #menu #tracks.many .track{grid-column:span 6!important;height:clamp(96px,15vh,130px)}html body #menu #tracks .cup[data-cup=alle]{flex-direction:row}}
+@media (max-width:700px) and (orientation:portrait){html body #menu #tracks{gap:10px}html body #menu #tracks .cup{flex-direction:column;gap:2px;height:66px}html body #menu #tracks .cup b{font-size:11px}html body #menu #tracks .cup i{font-size:24px}html body #menu #tracks.many .track{grid-column:span 6!important;height:clamp(96px,15vh,130px)}html body #menu #tracks .cup[data-cup=alle]{flex-direction:row}}
 @media (max-height:560px) and (orientation:landscape){html body #menu #tracks{gap:8px}html body #menu #tracks .cup{height:42px}html body #menu #tracks .cup b{font-size:14px}html body #menu #tracks .cup i{font-size:22px}html body #menu #tracks.many .track{height:clamp(66px,23vh,110px)}html body #menu #tracks.many .track b{font-size:14px}}
 /* Offene Welt gehoert auf den Startbildschirm */
 .m-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.m-tile{gap:7px;padding:4px}

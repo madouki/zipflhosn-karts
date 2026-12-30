@@ -1,0 +1,6 @@
+import {NodeIO} from '@gltf-transform/core';import {MeshoptSimplifier as MS} from 'meshoptimizer';await MS.ready;
+const io=new NodeIO(),d=await io.read('/home/claude/zipflhosn-karts/assets/leise.glb');let a=0,b=0;
+for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){const I=new Uint32Array(p.getIndices().getArray()),P=new Float32Array(p.getAttribute('POSITION').getArray()),haus=/Haus/.test(m.getName());a+=I.length/3;let [r]=MS.simplify(I,P,3,Math.floor(I.length*(haus?.8:.4)/3)*3,haus?.006:.03,[]);
+ const ab=new Map(),neu=new Uint32Array(r.length);r.forEach((v,i)=>{let q=ab.get(v);if(q===undefined)ab.set(v,q=ab.size);neu[i]=q;});const src=[...ab.keys()];for(const s of p.listSemantics()){const A=p.getAttribute(s),n=A.getElementSize(),o=A.getArray(),t=new o.constructor(src.length*n);src.forEach((v,i)=>{for(let k=0;k<n;k++)t[i*n+k]=o[v*n+k];});p.setAttribute(s,A.clone().setArray(t));A.dispose();}p.setIndices(p.getIndices().clone().setArray(src.length<65536?new Uint16Array(neu):neu));b+=r.length/3;if(haus)console.log(m.getName(),I.length/3,'>',r.length/3);}
+const {prune}=await import('@gltf-transform/functions').catch(()=>({}));if(prune)await d.transform(prune());
+await io.write('/home/claude/zipflhosn-karts/assets/lo/leise.glb',d);console.log(a,b);

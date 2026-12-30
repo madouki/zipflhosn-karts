@@ -12,3 +12,17 @@ test('Kappen: Sprungweite passt zum Abstand',()=>{for(const v of [20,28,36]){con
 test('Aufwind hebt, bleibt gedeckelt',()=>{let v=-20;for(let i=0;i<60;i++)v=aufwindVy(v,1/60);assert.equal(v,9.5);});
 test('Zeiger: nur auf dem Zeiger, nicht dahinter',()=>{assert.ok(Math.abs(zeigerAbstand(0,10,0,15))<1e-9);assert.equal(zeigerAbstand(0,-10,0,15),99);assert.equal(zeigerAbstand(0,16,0,15),99);});
 test('Etappe zaehlt drei Abschnitte',()=>{assert.equal(abschnitt(-20,2400,3),1);assert.equal(abschnitt(801,2400,3),2);assert.equal(abschnitt(2500,2400,3),3);});
+
+test('R143 Huegel: nur abseits der Strasse, an der Strasse bleibt das Gelaende gleich', () => {
+  const pts = [];
+  for (let x = -100; x <= 100; x += 10) pts.push(x, 0, 6);
+  const a = gelaende(pts, 200, 60), b = gelaende(pts, 200, 60, 0, 10, 7);
+  let hoch = 0;
+  for (let j = 0; j <= 60; j++) for (let i = 0; i <= 60; i++) {
+    const x = -200 + i * a.st, z = -200 + j * a.st, d = Math.hypot(Math.max(0, Math.abs(x) - 100), z), q = b.H[j * 61 + i] - a.H[j * 61 + i];
+    if (d < 20) assert.ok(Math.abs(q) < 1e-5);
+    assert.ok(q >= -1e-5);
+    hoch = Math.max(hoch, q);
+  }
+  assert.ok(hoch > 5, 'es gibt spuerbare Kuppen');
+});

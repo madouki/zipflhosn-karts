@@ -1,0 +1,7 @@
+import {createRequire} from 'module';import fs from 'fs';const require=createRequire('/opt/npm-tools/node_modules/');const {chromium}=require('playwright');
+export async function lade(W=960,H=540){const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--mute-audio','--js-flags=--max-old-space-size=6000']});
+const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>console.log('ERR',String(e.stack||e).slice(0,300)));
+await p.route('**/*',r=>{const u=r.request().url();let m;if(m=u.match(/three@0\.170\.0\/(.*)$/))return r.fulfill({path:'node_modules/three/'+m[1].split('?')[0],contentType:'text/javascript'});
+ if(/\/main\.js/.test(u))return r.fulfill({contentType:'text/javascript',body:fs.readFileSync('/home/claude/vollgas-hinnerpalz/main.js','utf8').replace("const scene=new THREE.Scene()","THREE.BufferAttribute.prototype.onUpload=function(){return this};const scene=new THREE.Scene()").replace(/^const cv=/m,'THREE.BufferAttribute.prototype.onUpload=function(){return this};const cv=')+'\n;window.VG={scene,cam,ren,THREE,LM:M?.LM};'});
+ if(/127\.0\.0\.1/.test(u))return r.continue();return r.abort();});
+await p.goto('http://127.0.0.1:4300/');await p.waitForFunction(()=>window.VG&&!document.getElementById('menu').hidden,null,{timeout:240000});return {b,p};}
