@@ -6,6 +6,39 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 142: Die Umgebung fährt mit
+
+Nutzerhinweis: Jede Strecke fühlte sich noch wie ein Rundkurs mit anderer Tapete an. Alle zwölf sind neu gedacht, jede mit einer Spielregel, die aus ihrer Umgebung kommt. Rechnung in `umwelt.mjs` (12 Tests), Bild und Fahren im Block „R142 Umwelt als Mitspieler" in `game.js`.
+
+| Strecke | Umgebung als Spielregel |
+|---|---|
+| Almdorf-Galopp | Serpentinen auf den Berg (24 m), durchs Schloss, querfeldein über die Almwiese ins Tal |
+| Goldrausch-Canyon | Etappe von A nach B (2,4 km): Highway, Goldmine, offenes Flussbett mit Felsen und Geysiren |
+| Neon-Pilzwald | zwei Schluchten, über die man auf federnden Pilzkappen hüpft (`kappen`) |
+| Geisterhaus | dreiteilige Türen, jede Runde anders (`tueren`); Friedhof-Slalom; Ballsaal mit Drehscheiben |
+| Lava-Feste | Fahrt auf den Vulkan, Sprung über den Krater; ab Runde 2 kriecht Lava auf die Bahn (`wandel`) |
+| Bierstraße | Bierfluss mit schneller Ader und Gegenströmung am Rand (`strom`) |
+| Magnet-Kirmes | offener Festplatz mit zwei drehenden Karussells (`scheibe`) vor der Achterbahn |
+| Kuckucksuhr-Flug | Zifferblatt mit umlaufenden Zeigern zum Drüberhopsen (`zeiger`), dann der Flug |
+| Schildkröten-Bucht | breiter Strand, den die Flut verkleinert; Strömung in der Lagune |
+| Eisstock-See | Etappe bergab: 62 m Höhenunterschied, Waldpiste, Eishöhle, offener See |
+| Riesendom | zwei weite Lücken, getragen vom Aufwind (`aufwind`), offener Domplatz |
+| Schoko-Matsch | Förderbänder, die die Richtung wechseln, und ein offenes Matschfeld |
+
+- **Gelände**: `berg:[[cp,Höhe]]` hebt die Strecke, `gelaende()` baut die Landschaft dazu; `umwHeben` setzt vorhandene Deko darauf.
+- **Plätze**: `platz:[[cpVon,cpBis,links,rechts,Belag,{steht,rand,grip}]]`, jeder KI-Fahrer hat dort seine eigene Spur.
+- **Etappen**: `etappe:cpZiel` zählt drei Abschnitte statt drei Runden.
+- Der Looping im Almdorf, die Überkopf-Passage im Dom und das Vulkanmodell sind entfallen. Bestzeiten beginnen neu (`TRACK_VER`), Medaillenzeiten und Menübilder sind neu.
+
+**Konsole (Xbox Edge)**, Meldung: Riesendom und offene Welt stürzen beim Laden ab, nach jedem Rennen ist ein Neustart nötig.
+- Streckenwechsel über die leere Zwischenseite `leer.html`, damit der alte Speicher vorher frei wird.
+- `kehren` fordert Puffer zu 8 MB statt dreimal 128 MB an.
+- Bildschirmfüllende CSS-Ebenen sind im Rennen aus, gemalte Texturen bleiben im Arbeitsspeicher.
+- Riesendom und offene Welt laden immer in der Sparfassung (`GROSS`): 720 Zeilen, halbe Texturen, weniger Deko; die Viertel der offenen Welt teilen sich ihre Modelle.
+- Gemessen mit Xbox-Kennung in Chrome (WebGL-Texturen und -Puffer): offene Welt 60,7 auf 42,6 MB, Riesendom 17,5 auf 11,8 MB. **Nicht geprüft: echte Xbox.**
+
+QA: 359 Tests; Autopilot-Rennen auf allen 12 Strecken; Zeitfahren auf der Etappe; offene Welt gestartet. Nicht geprüft: echtes Handy, N5100, Online-Rennen.
+
 ## Runde 103: Startampel, Rückspiegel, HUD und Handy-Steuerung
 
 - **Startampel** aus drei Maßkrügen am Festportal: füllen sich im Countdown mit Bier, bei LOS leuchten sie grün und schäumen über (`lightTick`). Der Loisl kommt nur noch bei Rettung und Falschfahrt.

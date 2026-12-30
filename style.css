@@ -2299,3 +2299,5 @@ body.tv #error,body #error:has(b){width:min(720px,calc(100vw - 32px));max-height
 body.racing #flug{display:none}
 body.standbild #game{visibility:hidden}
 body.standbild{background:#14264a url(assets/menue.jpg) center/cover no-repeat}
+/* R142 Konsole: jede bildschirmfuellende Ebene kostet Grafikspeicher - im Rennen reicht das Spielbild */
+body.konsole #vignette,body.konsole #speedlines,body.konsole #trapFlash,body.konsole.racing .shade,body.konsole.cer .shade{display:none!important}
