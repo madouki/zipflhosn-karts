@@ -6,6 +6,20 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 145: Gäste aus Nachtmahr und Nachtfron
+
+Nutzerwünsche: Musik in Schildkröten-Bucht, Riesendom und Lava-Feste schneidiger; Elemente aus Nachtmahr und Nachtfron in den Riesendom; Barbar, Roboter und Elwedritsch als Fahrer, dazu ein Schorle-Gefährt; Riesenhämmer und Glockenschmiede in die Lava-Feste; Flimmern an der Kirmes-Tribüne; Kuckucksuhr aus einem Guss.
+
+- **Fahrer**: Barbar (Nachtfron), Dabbes (Roboter aus Vollgas Hinnerpalz), Elwedritsch. **Karosserie „Schorle"**: Dubbeglas als Bug, Weinkiste als Wanne, Flaschen als Auspuff. Modelle aus `art/r145/fahrer.mjs`. Netzversion 5.
+- **Riesendom**: Drehtunnel aus Buntglas (Nachtmahr, schiebt leicht zur Seite), zwei Sichelpendel über der Bahn, Räderwerk als Drehscheiben auf dem Platz, Glasturm, Orgel und Wasserspeier (Nachtfron, `assets/nacht.glb` aus `art/r145/nacht.mjs`).
+- **Lava-Feste**: Hämmer im Freien 2,6-mal so groß, drei Gruppen, eine Gasse bleibt immer frei. Glockenschmiede: Schmelztiegel gießen neben der Bahn, gegossene Glocken im Gestell, zwei Großglocken schwingen über der Straße (Treffer = Turbo).
+- **Kuckucksuhr**: Schwarzwaldtal statt brauner Ebene. Das Gelände steigt bis an die Oberkante der Uhrenschlucht, Tannen, Uhrentore mit laufenden Zeigern an Ein- und Ausfahrt, stehende Räder im Tal.
+- **Magnet-Kirmes**: Ursache des Flimmerns waren die quer liegenden Fahrbahnbretter (jetzt längs), Buden, die in der Tribüne steckten, das hart pulsierende Bodenlicht und zwei deckungsgleiche Bodenflächen. Springende Pixel im Testbild: vorher 50.000 bis 62.000, jetzt 4.000 bis 7.000.
+- **Steile Hänge** zeigen auf allen Strecken Fels statt glattem Gras.
+- **Musik** (`art/r97`): Lagunen-Ska (152), Toccata-Galopp (160), Glockenschmied-Marsch (178). Schildkröten, Domglocken und Hämmer laufen im neuen Takt.
+
+QA: 362 Tests; Autopilot-Rennen auf allen 13 Strecken; keine hängenden Karts. Leicht-Modus auf Riesendom und Kuckucksuhr gestartet, Speicher im Xbox-Profil auf den vier umgebauten Strecken gemessen (Grafikspeicher höchstens 36 MB). Medaillenzeiten der Lava-Feste um drei bis vier Sekunden gelockert. Nicht geprüft: echte Xbox, echtes Handy, N5100, Online-Rennen; Flimmern nur mit Software-Grafik gemessen; Musik gemessen, nicht gehört.
+
 ## Runde 144: Pilzwald flüssiger am Handy, Luft-Loisl besser zu sehen (1.0.47)
 
 - **Pilzwald** (Nutzerhinweis: ruckelt am Handy): Bühne, Pilzhäuser, Bäume, Bögen und Tribünen bestanden aus bis zu 49 Einzelteilen je Modell. Im Leicht-Modus werden sie zusammengebacken (`einBacken`, `lwPart`, `trPart`), das Aussehen bleibt. Zeichenaufrufe im Schnitt 331 auf 242, Spitze 644 auf 376; Dreiecke 496.000 auf 420.000.

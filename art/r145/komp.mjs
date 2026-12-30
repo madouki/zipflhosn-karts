@@ -1,0 +1,6 @@
+// Zusammenhaengende Teile einer Nachtfron-Datei auflisten: node komp.mjs datei regex mindestgroesse
+import {NodeIO} from '@gltf-transform/core';const io=new NodeIO();const d=await io.read(process.argv[2]),X=new RegExp(process.argv[3]),mi=+process.argv[4];
+for(const n of d.getRoot().listNodes()){const m=n.getMesh();if(!m||!X.test(n.getName()))continue;for(const p of m.listPrimitives()){const P=p.getAttribute('POSITION'),I=p.getIndices().getArray(),N=P.getCount(),par=new Int32Array(N).map((_,i)=>i),f=a=>{while(par[a]!==a)a=par[a]=par[par[a]];return a;},K=new Map(),v=[];
+ for(let i=0;i<N;i++){P.getElement(i,v);const k=v.map(x=>Math.round(x*200)).join();if(K.has(k))par[f(i)]=f(K.get(k));else K.set(k,i);}for(let i=0;i<I.length;i+=3){par[f(I[i])]=f(I[i+1]);par[f(I[i+1])]=f(I[i+2]);}
+ const B=new Map();for(let i=0;i<N;i++){P.getElement(i,v);const r=f(i);let b=B.get(r);if(!b)B.set(r,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9]);for(let k=0;k<3;k++){b[k]=Math.min(b[k],v[k]);b[k+3]=Math.max(b[k+3],v[k]);}}
+ const L=[...B.values()].filter(b=>Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])>mi);console.log(n.getName(),p.getMaterial().getName(),p.getMaterial().getBaseColorFactor().map(x=>x.toFixed(2)).join(),'Ecken',N,'Attr',p.listSemantics().join());for(const b of L.slice(0,14))console.log('   ',b.map(x=>x.toFixed(1)).join(' '));}}

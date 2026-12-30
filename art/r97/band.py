@@ -22,18 +22,18 @@ ARR = {
  'lobby': dict(lead1=[TSAX], lead2=[TPT, TSAX], harm=TPT, ctr=TBN, comp=[(PIANO, 'boogie'), (BRASS, 'hits')], bass=(UPR, 'walk'), drums='swing', spark=XYLO),
  'gothic8': dict(lead1=[HARPSI], lead2=[STR, ORGAN], harm=HARPSI, ctr=CHOIR, comp=[(MUTEG, 'gallop'), (ORGAN, 'pad')], bass=(PBASS, 'drive'), drums='rock', spark=TUBULAR),
  'space': dict(lead1=[SAW], lead2=[OVER, SAW], harm=SAW, ctr=STR, comp=[(MUTEG, 'gallop'), (PAD, 'pad')], bass=(SYBASS, 'drive'), drums='rock', spark=SQUARE),
- 'beach': dict(lead1=[STEELD], lead2=[FLUTE, STEELD], harm=STEELD, ctr=TBN, comp=[(NYL, 'calypso'), (MARIMBA, 'calypso')], bass=(FBASS, 'calypso'), drums='calypso', spark=MARIMBA),
+ 'beach': dict(lead1=[STEELD, TPT], lead2=[TPT, TSAX], harm=TPT, ctr=TBN, comp=[(CLEAN, 'offsyn'), (BRASS, 'hits')], bass=(FBASS, 'walk'), drums='ska', spark=MARIMBA),   # R144
  'ice': dict(lead1=[XYLO, CLAR], lead2=[PICC, STR], harm=CLAR, ctr=HORN, comp=[(PIZZ, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='schlitten', spark=GLOCK),   # R143 Schnellpolka
- 'dome': dict(lead1=[ORGAN], lead2=[HORN, STR], harm=STR, ctr=CHOIR, comp=[(STR, 'arp'), (CHOIR, 'pad')], bass=(TUBA, 'long'), drums='epic', spark=TUBULAR),
+ 'dome': dict(lead1=[ORGAN, HARPSI], lead2=[TPT, ORGAN], harm=TPT, ctr=CHOIR, comp=[(HARPSI, 'gallop'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), bass2=(TUBA, 'polka'), drums='rock', spark=TUBULAR),   # R144
  'choco': dict(lead1=[CLAR], lead2=[VIBES, CLAR], harm=TPT, ctr=TBN, comp=[(PIANO, 'swingpah'), (NYL, 'swingpah')], bass=(UPR, 'walk'), drums='swing', spark=VIBES),
- 'lava': dict(lead1=[OVER], lead2=[BRASS, OVER], harm=OVER, ctr=STR, comp=[(DIST, 'power'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), drums='metal', spark=TIMP),
+ 'lava': dict(lead1=[BRASS, HORN], lead2=[TPT, STR], harm=TPT, ctr=CHOIR, comp=[(MUTEG, 'gallop'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), bass2=(TUBA, 'polka'), drums='schmiede', spark=TUBULAR),   # R144
  'uhr': dict(lead1=[CLAR, XYLO], lead2=[TPT, ACC], harm=TPT, ctr=HORN, comp=[(ACC, 'pah'), (PIZZ, 'pah')], bass=(TUBA, 'polka'), drums='polka', spark=GLOCK),   # R123 Kuckucks-Galopp
  'kirmes': dict(lead1=[TPT, REED], lead2=[PICC, BRASS, REED], harm=TPT, ctr=TBN, comp=[(ACC, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='rockpolka', spark=GLOCK),   # R143 Galopp
 }
 
 # Schneidiger (Nutzerwunsch): schnelleres Tempo, kuerzer gestossen; bei LIFT steigt der letzte Durchgang einen Ganzton
-TEMPO = dict(gothic8=160, polka=146, space=168, beach=126, ice=168, dome=108, choco=140, lava=178, kirmes=180, alm=164, canyon=154, neon=140, lobby=144)
-LIFT = {'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava', 'ice'}
+TEMPO = dict(gothic8=160, polka=146, space=168, beach=152, ice=168, dome=160, choco=140, lava=178, kirmes=180, alm=164, canyon=154, neon=140, lobby=144)
+LIFT = {'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava', 'ice', 'dome'}
 def build(key, S):
     S = dict(S, bpm=TEMPO.get(key, S['bpm']))
     A = ARR[key]; rnd = random.Random(key); per = S['meter']; e8 = 30 / S['bpm']; bar = per * e8; sec = 8 * bar
@@ -143,6 +143,19 @@ def build(key, S):
                 for e in (2, 6): D(at(tb, e), 38, 110)
                 for e in range(8): D(at(tb, e), 51 if big and s == 'B' else 42, 80 if e % 2 == 0 else 60)
                 D(at(tb, 7), 46, 62)
+            elif k == 'ska':
+                for e in (0, 4): D(at(tb, e), 36, 112)
+                for e in (2, 6): D(at(tb, e), 38, 108)
+                for e in range(1, 8, 2): D(at(tb, e), 42, 82)
+                if full:
+                    for e in range(8): D(at(tb, e), 70, 62 if e % 2 else 44)
+                if big: D(at(tb, 3), 63, 80); D(at(tb, 6), 64, 84); D(at(tb, 7), 63, 88)
+            elif k == 'schmiede':
+                for e in (0, 3, 4): D(at(tb, e), 36, 114 if e != 3 else 90)
+                for e in (2, 6): D(at(tb, e), 38, 112)
+                for e in range(8): D(at(tb, e), 42, 78 if e % 2 == 0 else 54)
+                for e in (0, 4) if not full else (0, 3, 4, 6): D(at(tb, e), 53, 116); D(at(tb, e), 56, 84)   # Amboss
+                if b % 2: D(at(tb, 6), 47, 92); D(at(tb, 7), 43, 100)
             elif k == 'metal':
                 for q in range(0, 8, 2): D(at(tb, q), 36, 112); D(at(tb, q + 1), 36, 88); D(at(tb, q + 1.5), 36, 94)
                 for e in (2, 6): D(at(tb, e), 38, 116)
@@ -223,7 +236,7 @@ def mix(key, S, out):
     tmp = f'{out}/tmp_{key}'; os.makedirs(tmp, exist_ok=True); st, total = build(key, S); T = {k: synth(v, total, k, tmp) for k, v in st.items() if v}
     lev = dict(lead=.105, harm=.05, ctr=.042, comp=.06, bass=.1, drums=.1, spark=.028); pan = dict(lead=0, harm=.35, ctr=-.4, comp=-.15, bass=0, drums=0, spark=.5); hpf = dict(lead=170, harm=200, ctr=140, comp=180, bass=32, drums=28, spark=60 if key in ('dome', 'lava') else 300)
     snd = dict(lead=.22, harm=.26, ctr=.34, comp=.16, bass=.02, drums=.1, spark=.35); wet = 0; bus = 0
-    long = key in ('dome', 'gothic8', 'canyon', 'space'); h = room(1.7 if long else .85)
+    long = key in ('gothic8', 'canyon', 'space'); h = room(1.7 if long else .85)
     for k, x in T.items():
         a = np.abs(x).max(1); act = x[a > a.max() * .02]; x = width(hp(x, hpf[k]), pan[k], 1.0 if k != 'bass' else .3) / rms(act) * lev[k] * BOOST.get(k, 1)
         if k == 'bass': x = np.tanh(x * 2.2) / 2.2 * 1.12

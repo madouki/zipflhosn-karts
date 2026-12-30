@@ -8,7 +8,7 @@
 //  - Herzerl-Schlacht (Wiesnland): jedes Kart hat drei Lebkuchenherzen, ein Treffer (Item, Stampfer ...) kostet eins,
 //    wer keine mehr hat, schaut zu; es gewinnt, wer zuletzt noch Herzen hat (oder nach Ablauf die meisten).
 // R60: Version 4 - Lobby-Welt (Wiesnland zwischen den Rennen, Portal-Abstimmung), offene Arena, Chat
-export const NET_VER = 4, MAX_PLAYERS = 8, SEND_HZ = 15, INTERP_MS = 110, EXTRAP_MS = 180, WRAP_JUMP = 200;
+export const NET_VER = 5, MAX_PLAYERS = 8, SEND_HZ = 15, INTERP_MS = 110, EXTRAP_MS = 180, WRAP_JUMP = 200;
 // Lobby-Welt: so lange wird zwischen den Rennen im Wiesnland gefahren (allein kuerzer); nach dem Rennen geht es BACK_SECS
 // nach dem letzten Menschen im Ziel zurueck in die Lobby, spaetestens BACK_MAX nach dem ersten
 export const LOBBY_SECS = 50, LOBBY_SOLO_SECS = 30, LOBBY_GO_SECS = 6, BACK_SECS = 7, BACK_MAX = 28;
