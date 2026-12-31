@@ -6,6 +6,13 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 169: Lindwurm in der Lava-Feste (1.0.72)
+
+- Aus dem Lavasee reckt ein riesiger Lindwurm mit Schnauzbart und Trachtenhut den Hals über die Fahrbahn (`lindwurm.mjs`, `assets/lindwurm.glb`, `art/r169/lindwurm.mjs`).
+- Er speit im Takt abwechselnd links und rechts einen Feuerstreifen auf die Straße. Rote Streifen warnen gut eine Sekunde vorher.
+- Wo es gebrannt hat, glüht die Straße nach: Pfeile zeigen die heiße Spur, sie gibt Turbo. Wer ins Feuer fährt, hüpft und verliert einen Taler.
+- Gute Gegner suchen sich die sichere Seite, am liebsten die glühende.
+
 ## Runde 168: Schildwächter im Riesendom (1.0.71)
 
 - Ein rund 50 m hoher gekrönter Wächter steht breitbeinig über der Fahrbahn (`waechter.mjs`, `assets/waechter.glb`, `art/r168/waechter.mjs`).
