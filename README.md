@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 154: Yeti beim Eisstockschießen (1.0.57)
+
+- **Eisstock-See**: Am Ende der großen Eisfläche sitzt ein 25 m hoher Yeti (Lederhose, Hut, Breze) und schiebt vier Riesenstöcke den Karts entgegen. Eine Gasse bleibt immer frei (geprüft im Test). Treffer: Dreher und Schubs. In der Mitte liegt eine Zielscheibe: wer durchs Gelbe fährt, bekommt Turbo und einen Taler.
+- Rechnung in `yeti.mjs` (mit Tests), Modelle `assets/yeti.glb` aus `art/r154/yeti.mjs`.
+- Eisboden auf Plätzen ohne sichtbare Kachelkanten.
+
+QA: 373 Tests; vier Rennen (Klasse 100 und 150) ohne hängende Karts, Zeit im Zeitfahren unverändert; Xbox-Profil 25 MB Grafikspeicher. Nicht geprüft: echte Xbox, echtes Handy, Online-Rennen.
+
 ## Runde 153: Riesenkrake in der Lagune (1.0.56)
 
 - **Fehler behoben**: Seit die Strecken Hügel haben, deckte das Gelände in der Schildkröten-Bucht den ganzen Fluss zu; die Boote fuhren im Sand. Unter Flüssen und Seen liegt der gezeichnete Boden jetzt am Grund (`umwBodenNetz`), die 68 m breite Lagune ist wieder Wasser.
