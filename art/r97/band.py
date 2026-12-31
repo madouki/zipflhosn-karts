@@ -18,13 +18,13 @@ ARR = {
  'alm': dict(lead1=[ACC], lead2=[TPT, ACC], harm=TPT, ctr=TBN, comp=[(STEEL, 'gallop'), (BRASS, 'hits')], bass=(PBASS, 'drive'), bass2=(TUBA, 'polka'), drums='rockpolka', spark=XYLO),
  'polka': dict(lead1=[TPT], lead2=[CLAR, ACC], harm=TPT, ctr=TBN, comp=[(ACC, 'pah'), (HORN, 'pah')], bass=(TUBA, 'polka'), drums='polka', spark=PICC),
  'canyon': dict(lead1=[WHISTLE], lead2=[TPT], harm=TPT, ctr=STR, comp=[(NYL, 'gallop'), (CLEAN, 'chop')], bass=(PBASS, 'gallop'), drums='rock', spark=TUBULAR),
- 'neon': dict(lead1=[SAW, ACC], lead2=[SQUARE, TPT], harm=SAW, ctr=PAD, comp=[(SAW, 'offsyn'), (BRASS, 'hits')], bass=(SYBASS, 'drive'), drums='dance', spark=GLOCK),
+ 'neon': dict(lead1=[TPT, ACC], lead2=[PICC, TPT, SQUARE], harm=TPT, ctr=TBN, comp=[(ACC, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(SYBASS, 'drive'), drums='rockpolka', spark=GLOCK),   # R157 Schnellpolka mit Neon-Bass statt Dance (Nutzerwunsch)
  'lobby': dict(lead1=[TSAX], lead2=[TPT, TSAX], harm=TPT, ctr=TBN, comp=[(PIANO, 'boogie'), (BRASS, 'hits')], bass=(UPR, 'walk'), drums='swing', spark=XYLO),
  'gothic8': dict(lead1=[HARPSI], lead2=[STR, ORGAN], harm=HARPSI, ctr=CHOIR, comp=[(MUTEG, 'gallop'), (ORGAN, 'pad')], bass=(PBASS, 'drive'), drums='rock', spark=TUBULAR),
  'space': dict(lead1=[SAW], lead2=[OVER, SAW], harm=SAW, ctr=STR, comp=[(MUTEG, 'gallop'), (PAD, 'pad')], bass=(SYBASS, 'drive'), drums='rock', spark=SQUARE),
  'beach': dict(lead1=[STEELD, TPT], lead2=[TPT, TSAX], harm=TPT, ctr=TBN, comp=[(CLEAN, 'offsyn'), (BRASS, 'hits')], bass=(FBASS, 'walk'), drums='ska', spark=MARIMBA),   # R144
  'ice': dict(lead1=[XYLO, CLAR], lead2=[PICC, STR], harm=CLAR, ctr=HORN, comp=[(PIZZ, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='schlitten', spark=GLOCK),   # R143 Schnellpolka
- 'dome': dict(lead1=[ORGAN, HARPSI], lead2=[TPT, ORGAN], harm=TPT, ctr=CHOIR, comp=[(HARPSI, 'gallop'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), bass2=(TUBA, 'polka'), drums='rock', spark=TUBULAR),   # R144
+ 'dome': dict(lead1=[TPT, ORGAN], lead2=[PICC, TPT, ORGAN], harm=TPT, ctr=CHOIR, comp=[(ACC, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='rockpolka', spark=TUBULAR),   # R157 Schnellpolka mit Orgel und Trompeten (Nutzerwunsch)
  'choco': dict(lead1=[TPT, CLAR], lead2=[PICC, TPT, ACC], harm=TPT, ctr=TBN, comp=[(ACC, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='rockpolka', spark=XYLO),   # R156 Schnellpolka statt Swing (Nutzerwunsch)
  'lava': dict(lead1=[BRASS, HORN], lead2=[TPT, STR], harm=TPT, ctr=CHOIR, comp=[(MUTEG, 'gallop'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), bass2=(TUBA, 'polka'), drums='schmiede', spark=TUBULAR),   # R144
  'uhr': dict(lead1=[CLAR, XYLO], lead2=[TPT, ACC], harm=TPT, ctr=HORN, comp=[(ACC, 'pah'), (PIZZ, 'pah')], bass=(TUBA, 'polka'), drums='polka', spark=GLOCK),   # R123 Kuckucks-Galopp
@@ -32,8 +32,8 @@ ARR = {
 }
 
 # Schneidiger (Nutzerwunsch): schnelleres Tempo, kuerzer gestossen; bei LIFT steigt der letzte Durchgang einen Ganzton
-TEMPO = dict(gothic8=160, polka=146, space=168, beach=152, ice=168, dome=160, choco=174, lava=178, kirmes=180, alm=164, canyon=154, neon=140, lobby=144)
-LIFT = {'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava', 'ice', 'dome'}
+TEMPO = dict(gothic8=160, polka=146, space=168, beach=152, ice=168, dome=176, choco=174, lava=178, kirmes=180, alm=164, canyon=154, neon=168, lobby=144)
+LIFT = {'neon', 'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava', 'ice', 'dome'}
 def build(key, S):
     S = dict(S, bpm=TEMPO.get(key, S['bpm']))
     A = ARR[key]; rnd = random.Random(key); per = S['meter']; e8 = 30 / S['bpm']; bar = per * e8; sec = 8 * bar

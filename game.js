@@ -393,7 +393,7 @@ const courses=[
  // Riesendom: Goetterstadt in ewiger Abendsonne - Fahrt durchs Kirchenschiff (Sonnen-Turbos aus den Fenstern),
  // Riesenwaechter mit Hellebarden (sentinels [cp, Seite, Phase]), Strebebogen-Bruecke, Dachsprung, Glockenturm-Looping.
  // dome:{statues,candles,banners,arches,spires,cypress,columns}
- {name:'Riesendom',mut:[[898,8],[1010,0]],minR:18,icon:'⛪',music:'dome',bgmRate:.94,theme:'dome',seed:243,himmel:true,
+ {name:'Riesendom',mut:[[898,8],[1010,0]],minR:18,icon:'⛪',music:'dome',theme:'dome',seed:243,himmel:true,
   look:{skyTop:0x2a7ff0,skyBottom:0xffe3c0,fog:0xf6ece4,fogNear:260,fogFar:900,exposure:.97,hemiSky:0xf4f8ff,hemiGround:0xa8b48c,hemiInt:1.2,sunCol:0xffe9c4,sunInt:3.05,sunPos:[-110,95,-80],fillCol:0xbcd6ff,fillInt:.5,grass:0x6cb84a,grassSpot:0x8fd060,skirt:0xcfc6bc,road:0x8d879c,roadSpot:0xa39db0,edge:0xffffff,curbA:'#f0b429',curbB:'#ffffff',line:'#ffffff',sea:0xf4f8ff,foam:0xffffff,pennants:[0x1f5fc4,0xffd45c],clouds:true,cloudCols:[0xffffff,0xffeedd],rockCol:0xf0e8dc,rockTop:0xf0c050,chasm:{c:0xf4f8ff,e:0x9ab8e0,i:.5,label:'WOLKENLOCH! SPRING!'}},
   
   
@@ -3788,7 +3788,7 @@ function desertHits(r,me,dt){if(!desert)return;
 // sich im Takt abwechselnd links/rechts, Turbo-Felder im Takt geben mehr Schub. Geisterhaus "Spuk": Geisterhaende
 // schiessen aus dem Boden (Riss als Warnung) und packen zu, dazu Gewitter mit Blitz und Donner. Sternenbahn
 // "Schwerelos": Mondschwerkraft-Zone (weite, lenkbare Spruenge) und Sternschnuppen mit Warnkreis.
-const BEAT=60/140; // Leuchtpilz-Beat: 140 Schlaege pro Minute, erster Schlag bei 0
+const BEAT=60/168; // Leuchtpilz-Beat: 168 Schlaege pro Minute (R157), erster Schlag bei 0
 // Zeit der laufenden Musik, damit Licht und Grillen wirklich auf dem Schlag sitzen; ohne Ton laeuft die Rennzeit
 function beatTime(t){const nm=bgm.current;if(nm!=='neon'&&nm!=='lava'&&nm!=='polka'&&nm!=='kirmes'&&nm!=='beach'&&nm!=='choco'&&nm!=='dome'&&nm!=='uhr'||TEST&&dbg.manual)return t;const tr=bgm.tracks[nm],l=tr?.loop;if(l){l.pos+=(ctx.currentTime-l.last)*(bgm.rate||1);l.last=ctx.currentTime;return l.pos;}const a=tr?.els[tr.active||0];return a&&!a.paused&&a.currentTime>0?a.currentTime:t;}
 // R59: huebschere Almkuh aus cow.glb (art/r59/create_cow.py), sonst die alte aus critters.glb
@@ -4018,7 +4018,7 @@ function xmasTree(){return r60Proto('christbaum',()=>{const p=[[new T.CylinderGe
  for(let i=0;i<5;i++)gl.push([new T.ConeGeometry(.2,.62,4).translate(0,.45,0).rotateZ(i/5*TAU).translate(0,7.45,0),0xffd84a]);
  [[1.9,.45,1.3,.9,0xd7263d],[-1.7,.38,1.5,.76,0x2f6bff],[.5,.32,2.3,.64,0x2fae5a]].forEach(([x,y,z,s,c])=>p.push([new T.BoxGeometry(s,s,s).translate(x,y,z),c],[new T.BoxGeometry(s*1.03,s*1.03,s*.2).translate(x,y,z),0xffe9b0],[new T.BoxGeometry(s*.2,s*1.03,s*1.03).translate(x,y,z),0xffe9b0]));
  return r60Group([[r60Bake(p),r60Mat({flatShading:true})],[r60Bake(gl),new T.MeshBasicMaterial({vertexColors:true}),false]]);});}
-function caneProto(){return r60Proto('zuckerstange',()=>{const p=[];let n=0;const seg=(a,b)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(.17,.17,d.length()*1.04,9);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));const c=a.clone().add(b).multiplyScalar(.5);p.push([g.translate(c.x,c.y,c.z),n++%2?0xd7263d:0xfaf7f2]);};
+function caneProto(){return r60Proto('zuckerstange',()=>{const p=[];let n=0;const seg=(a,b)=>{const d=b.clone().sub(a),rr=n%2?.184:.168,g=new T.CylinderGeometry(rr,rr,d.length()*(n%2?1.04:1),9);/* R157: rote Ringe sitzen aussen auf, sonst flimmern die Ueberlappungen */g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));const c=a.clone().add(b).multiplyScalar(.5);p.push([g.translate(c.x,c.y,c.z),n++%2?0xd7263d:0xfaf7f2]);};
  const pt=[];for(let y=0;y<=2.8;y+=.4)pt.push(new T.Vector3(0,y,0));for(let i=1;i<=7;i++){const a=i/7*Math.PI*1.1;pt.push(new T.Vector3(.62-Math.cos(a)*.62,2.8+Math.sin(a)*.62,0));}for(let i=1;i<pt.length;i++)seg(pt[i-1],pt[i]);
  return r60Group([[r60Bake(p),r60Mat({roughness:.35})]]);});}
 // Je Viertel der Karte ein Buendel: was hinter der Kamera liegt, faellt beim Zeichnen weg
@@ -4183,7 +4183,7 @@ function buildTakt(){const TX=canvasTex(64,96,(q,w,h)=>{q.fillStyle='#000';q.fil
    fragmentShader:'uniform float uBeat,uClock;uniform sampler2D map;varying vec2 vUv;varying vec3 vS;void main(){float k=texture2D(map,vUv).r;if(k<.05)discard;float run=.5+.5*sin(uClock*6.2832-vS.z*.8),hit=clamp(1.-(uClock-vS.y)*1.6,0.,1.);vec3 c=mix(vec3(.10,.85,.78),vec3(1.,.62,.22),.5+.5*sin(vS.z*.55));float on=vS.x*(.80+.12*run+.08*uBeat);vec3 q=mix(vec3(.46,.40,.78),c,vS.x)*(vS.x>.5?.85+.25*run+.55*uBeat:.8);q=mix(q,vec3(1.,.97,.85),hit);gl_FragColor=vec4(q*k,max(max(on,.22),hit)*smoothstep(.0,.35,k));\n#include <colorspace_fragment>\n}'}));
   m.renderOrder=1;world.add(m);waldFx.takt.push({d:d0,rows,m,at,seed:-1,i:waldFx.takt.length});}}
 function taktPaint(k,seed){k.seed=seed;for(let r=0,q=0;r<k.rows;r++)for(let l=0;l<TAKT.lanes;l++){const on=taktLit(r,l,seed)?1:0;for(let i=0;i<8;i++,q++)k.at.setXYZ(q,on,-9,r);}k.at.needsUpdate=true;}
-function updateWald(dt,t,live=true){const W=waldFx,pl=racers[0],bt=beatTime(t),b=1-beatPhase(bt),pulse=b*b;for(const g of W.glut)g.m.emissiveIntensity=g.e*(.72+.55*pulse);
+function updateWald(dt,t,live=true){const W=waldFx,pl=racers[0],bt=beatTime(t),b=1-beatPhase(bt),pulse=b*b,ruhe=.5+.5*Math.cos(Math.PI*bt/BEAT);/* R157: Leuchten atmet weich ueber zwei Schlaege, kein Blitzen */for(const g of W.glut)g.m.emissiveIntensity=g.e*(.8+.35*ruhe);
  for(const q of W.band){if(pl&&live&&Math.hypot(pl.x-q.x,pl.z-q.z)>130)continue;const h=Math.floor(bt/BEAT)+q.k,sw=Math.sin(Math.PI*bt/BEAT+q.k*.6);q.g.position.y=1.5+Math.abs(Math.sin(Math.PI*bt/BEAT+(q.k%2)*.4))*.2;q.g.rotation.z=sw*.09;q.g.rotation.x=(h%4===0?.1:0)*pulse;q.g.scale.set(1.35+.05*pulse,1.35-.09*pulse,1.35+.05*pulse);}
  for(const k of W.takt){k.m.material.uniforms.uClock.value=t;const seed=k.i*3+(pl&&live?Math.max(0,Math.floor((pl.distance-k.d-k.rows*TAKT.rowL-12)/length)+1):0);if(seed!==k.seed)taktPaint(k,seed);}
  if(!live)return;
@@ -5339,7 +5339,7 @@ function nfTraeger(d,H,art,W=12.6){const s=sample(d,0),g=new T.Group(),stein=art
  box(g,m,0,H+.6,0,W*2+3.4,1.7,1.8);box(g,au,0,H-.35,0,W*2+1,.28,1.95);for(const x of [-W,W])mesh(new T.ConeGeometry(1.5,3.4,stein?8:4),au,g,x,H+3.1,0);
  g.position.copy(s.p);g.rotation.y=s.angle;g.userData.umw=1;world.add(g);for(const x of [-W,W]){const p=samplePos(d,x,_uP);addObstacle(p.x,p.z,1.5,s.p.y+H);}return g;}
 function buildNacht(){const F=nfFx;if(!F)return;
- for(const q of F.gross){const g=nfPart(q.k);if(!g)continue;const c=sample(projectGlobal(q.x,q.z)).p;nfSetz(g,q.x,bodenH(q.x,q.z)-.6,q.z,Math.atan2(c.x-q.x,c.z-q.z),q.s);if(q.k==='NF_Orgel')F.orgel=q;}
+ for(const q of F.gross){const g=nfPart(q.k);if(!g)continue;if(q.k==='NF_Glasturm')g.traverse(o=>{if(o.isMesh&&o.material.name!=='NFGlas'){o.material=o.material.clone();o.material.side=T.FrontSide;}});const c=sample(projectGlobal(q.x,q.z)).p;nfSetz(g,q.x,bodenH(q.x,q.z)-.6,q.z,Math.atan2(c.x-q.x,c.z-q.z),q.s);if(q.k==='NF_Orgel')F.orgel=q;}
  // Pendel mit Sichel: schwingt quer ueber die Bahn
  for(const [v,ph=0] of course.nfPendel||[]){const d=cpDist(v),g=nfTraeger(d,20.4,'stein'),p=nfPart('NF_Pendel');if(!p)continue;p.scale.setScalar(1.72);p.position.y=20.2;g.add(p);F.pen.push({d,p,ph,x:0});}
  // Grosse Glocken ueber der Bahn, schlagen im Takt
@@ -5734,7 +5734,7 @@ function updateDizzy(now){let any=false;racers.forEach((r,i)=>{if(i*3+2>=DIZZY_N
    _e.set(0,-a*1.6,Math.sin(now*.01+j)*.3);_q.setFromEuler(_e);_m.compose(_v.set(p.x+Math.cos(a)*.62*sc,p.y+2.35*sc+Math.sin(now*.012+j*2)*.09,p.z+Math.sin(a)*.62*sc),_q,_s.set(f,f,f));dizzyMesh.setMatrixAt(i*3+j,_m);}});
  if(any||dizzyOn)dizzyMesh.instanceMatrix.needsUpdate=true;dizzyOn=any;}
 const CONFETTI=150,confettiGeo=new T.PlaneGeometry(.34,.24),confettiMesh=fxMesh(confettiGeo,new T.MeshBasicMaterial({side:T.DoubleSide}),CONFETTI),confettiPool=Array.from({length:CONFETTI},()=>({x:0,y:0,z:0,vy:0,ph:0,rv:0,sw:0,life:0}));let confettiIdx=0;
-function dropConfettiBit(x,y,z,col){const i=confettiIdx++%CONFETTI,c=confettiPool[i];c.x=x;c.y=y;c.z=z;c.vy=-1.4-Math.random()*1.1;c.ph=Math.random()*TAU;c.rv=(Math.random()-.5)*9;c.sw=.6+Math.random()*.9;c.life=2.6+Math.random()*1.2;confettiMesh.setColorAt(i,_col.setHex(col));confettiMesh.instanceColor.needsUpdate=true;}
+function dropConfettiBit(x,y,z,col){const i=confettiIdx++%CONFETTI,c=confettiPool[i];c.x=x;c.y=y;c.z=z;c.vy=-1.4-Math.random()*1.1;c.ph=Math.random()*TAU;c.rv=(Math.random()-.5)*4.5;c.sw=.6+Math.random()*.9;c.life=2.6+Math.random()*1.2;confettiMesh.setColorAt(i,_col.setHex(col));confettiMesh.instanceColor.needsUpdate=true;}
 function emit(x,y,z,color,vx,vy,vz,life=.5){const i=sparkIdx++%SPARKS,s=sparkPool[i];s.x=x;s.y=y;s.z=z;s.vx=vx;s.vy=vy;s.vz=vz;s.life=life;sparkMesh.setColorAt(i,_col.setHex(color));sparkMesh.instanceColor.needsUpdate=true;}
 function burst(r,color,n=5){const p=r.mesh.position;for(let i=0;i<n;i++){const a=Math.random()*TAU;emit(p.x,p.y+.5,p.z,color,Math.sin(a)*4,2+Math.random()*3,Math.cos(a)*4,.6);}}
 const marks=new T.Group();scene.add(marks);
@@ -6269,7 +6269,7 @@ for(const [name,ms] of Object.entries(FX_INTERVAL)){const play=SFX[name];SFX[nam
 // R65: eigene Chiptune-Stuecke auch fuer Menue, Pilz-Promenade, Sonnen-Canyon, Neon-Pilzwald und Lobby-Welt (art/r61/chiptune.mjs, ffmpeg-MP3)
 // R72: dreizehn Stuecke (alle Strecken und die Lobby) laufen als lokal erzeugte, gemasterte Mixe (assets/audio/drive/, art/audio-20261002/music-v3.mjs) mit exakt kopiertem Loop-Anfang
 const BGM_SRC={menu:typeof XMAS!=='undefined'&&XMAS?'drive/bgm_menu8_xmas.mp3':'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3',uhr:'drive/bgm_uhr.mp3',leise:'drive/bgm_leise.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
-const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":126.315789,"polka":78.90411,"canyon":129.72973,"neon":82.285714,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":75.789474,"ice":68.571429,"dome":72.0,"choco":66.206897,"lava":64.719101,"kirmes":64.0,"uhr":76.8,"leise":83.72093});
+const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":126.315789,"polka":78.90411,"canyon":129.72973,"neon":68.571429,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":75.789474,"ice":68.571429,"dome":65.454545,"choco":66.206897,"lava":64.719101,"kirmes":64.0,"uhr":76.8,"leise":83.72093});
 // R97: alle vierzehn Stuecke neu mit echten Instrumenten arrangiert (art/r97/band.py: FluidSynth, seit R100 MuseScore General, MIT). Die Pegel gleichen die gemessene Lautheit auf -14,3 LUFS an (Menue -15,5)
 const TRACK_GAIN={alm:0.989,beach:0.989,canyon:0.989,choco:0.989,dome:0.989,gothic8:0.989,ice:1.0,kirmes:0.989,uhr:0.989,lava:0.989,lobby:0.989,menu:0.861,neon:0.989,polka:1.0,leise:0.989,space:0.989,race:1};
 const bgm={current:null,ready:{},failed:{},tracks:{},rate:1};

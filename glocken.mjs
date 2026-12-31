@@ -1,5 +1,5 @@
-// R118 Riesendom: Glockensprung. Blasebalg-Platte wirft das Kart hoch, dort schwingt eine Glocke quer zur Bahn. Zeit in Schlaegen (Toccata-Galopp, 160). Rein, ohne Three.
-export const GL={bpm:160,cyc:12,aus:3.4,vor:14,r:3.2,unten:2.0,oben:8.5,platte:3.5,toene:[0,4,7]};
+// R118 Riesendom: Glockensprung. Blasebalg-Platte wirft das Kart hoch, dort schwingt eine Glocke quer zur Bahn. Zeit in Schlaegen (Toccata-Schnellpolka, 176). Rein, ohne Three.
+export const GL={bpm:176,cyc:14,aus:3.4,vor:14,r:3.2,unten:2.0,oben:8.5,platte:3.5,toene:[0,4,7]};
 /** Querlage der Glocke: ruhiges Pendeln, je Tor versetzt. */
 export const glockeX=(b,ph=0)=>GL.aus*Math.sin((b/GL.cyc+ph)*Math.PI*2);
 /** Ausschlag des Pendels in rad fuer Seillaenge l. */

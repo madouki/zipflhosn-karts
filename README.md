@@ -6,6 +6,17 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 157: Pilzwald und Riesendom ohne Flimmern, Musik schneidiger (1.0.60)
+
+Nutzerhinweise: Neon-Pilzwald flimmert ab der Ziellinie, Riesendom rund um Pendel und Ziellinie; Musik beider Strecken schneidiger.
+
+- **Ziellinie (alle Strecken)**: rote und weiße Ringe der Zuckerstangen lagen auf derselben Fläche. Die roten Ringe sitzen jetzt außen auf. Das Startkonfetti dreht sich halb so schnell.
+- **Riesendom, Pendel**: im Glasturm lagen Innen- und Außenwände deckungsgleich, jetzt wird nur die Außenseite gezeichnet.
+- **Pilzwald**: die Leuchtpilze atmen weich über zwei Schläge, statt im Takt zu blitzen.
+- Musik (`art/r97/band.py`): beide Stücke als Schnellpolka mit Trompeten, Akkordeon und Tuba. Pilzwald Tempo 168 statt 140 mit Synthesizer-Bass, Riesendom 176 statt 160 mit Orgel und ohne die bisherige Bremse auf 94 %. Leuchtpilze und Glocken laufen im neuen Takt.
+
+QA: Konfliktpixel bei leicht verschobener Tiefenebene (960 × 540): am Pendel vorher bis 4.060, jetzt höchstens 95; Ziellinie Pilzwald 333 bis 407, jetzt 19 bis 36. Nur mit Software-Grafik gemessen; Musik gemessen, nicht gehört; echtes Handy und Xbox nicht geprüft.
+
 ## Runde 156: Schoko-Matsch schneidiger (1.0.59)
 
 - Musik von Schoko-Matsch als Schnellpolka neu eingespielt (`art/r97/band.py`): Tempo 174 statt 140, gerade Achtel statt Swing, Trompete, Klarinette, Tuba und Polka-Schlagzeug.
