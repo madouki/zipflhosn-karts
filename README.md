@@ -6,6 +6,13 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 170: Riesenkuckuck (1.0.73)
+
+- Auf der Kuckucksuhr führt die Strecke jetzt durch das Tor einer rund 50 m hohen Kuckucksuhr (`kuckuck.mjs`, `assets/kuckuck.glb`, `art/r170/kuckuck.mjs`).
+- Zur vollen Stunde schießt ein Riesenkuckuck an der Schere heraus und pickt dreimal auf den Platz. Ein roter Kreis warnt vorher, daneben wirft die Stoßwelle hoch.
+- Wer unter dem ausgefahrenen Vogel durchfährt, bekommt Turbo und einen Taler.
+- Gute Gegner fahren außen am Schnabel vorbei und ziehen dann unter die Schere.
+
 ## Runde 169: Lindwurm in der Lava-Feste (1.0.72)
 
 - Aus dem Lavasee reckt ein riesiger Lindwurm mit Schnauzbart und Trachtenhut den Hals über die Fahrbahn (`lindwurm.mjs`, `assets/lindwurm.glb`, `art/r169/lindwurm.mjs`).
