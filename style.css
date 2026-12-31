@@ -2307,3 +2307,6 @@ body.konsole #vignette,body.konsole #speedlines,body.konsole #trapFlash,body.kon
 #knapp b{display:block;font-size:17px;font-style:italic;font-weight:900}#knapp small{font-size:12px;font-weight:700;opacity:.75}
 .kn-bar{position:relative;height:14px;margin:6px 0 4px;border:2px solid var(--wk-ink);border-right-width:6px;border-radius:8px;background:#fff}
 .kn-bar i{display:block;height:100%;border-radius:5px;background:var(--wk-red)}.kn-bar u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--wk-ink)}
+
+/* R158 Hochformat: ab Platz 10 rueckt die Rundenanzeige zur Seite, statt unter der Platzanzeige zu verschwinden */
+@media (max-width:520px) and (orientation:portrait){body.hudmin #hud.zz:not(.tt) .race-top{left:calc(50% + 36px)}body.hudmin #hud.zz .position strong{letter-spacing:-3px}}

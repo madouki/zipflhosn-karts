@@ -1946,7 +1946,7 @@ function computeFork(ca,cb,hk=.34){{const dA=cpDist(ca),span=lapDist(cpDist(cb)-
   const maxOff=offT.reduce((m,o)=>Math.abs(o)>Math.abs(m)?o:m,0);return {dA,span,pts,offT,vT,side:Math.sign(maxOff),maxOff:Math.abs(maxOff),minR,len};}}
 function forkAt(d,pad=0){if(!forks.length)return null;const dl=lapDist(d);for(const f of forks){const rel=lapDist(dl-f.dA+pad);if(rel<=f.span+pad*2){const m=clamp(Math.round(rel-pad),0,f.offT.length-1);return {f,off:f.offT[m],rel:m};}}return null;}
 function schleichTick(r){const fk=forkAt(r.distance);if(!fk||Math.abs(fk.off)<13||!forkBand(r.distance,r.offset)||r.schleichR===lapN(r))return;r.schleichR=lapN(r);SFX.whoosh();
- const da=store.get('schleich',[]);if(!da.includes(selected)){store.set('schleich',[...da,selected]);toast('SCHLEICHWEG GEFUNDEN!',1.8,'good');SFX.crown();}}
+ const da=store.get('schleich',[]);if(!da.includes(selected)){store.set('schleich',[...da,selected]);const n=courses.filter((c,i)=>c.schleich&&(i===selected||da.includes(i))).length,N=courses.filter(c=>c.schleich).length;toast(n>=N?`ALLE ${N} SCHLEICHWEGE GEFUNDEN!`:`SCHLEICHWEG ${n}/${N} GEFUNDEN!`,2,'good');SFX.crown();if(n>=N){SFX.cheer();confetti(r,110);}}}
 function forkRoadNear(d,off,w){const fk=forkAt(d);return !!fk&&Math.abs(off-fk.off)<w&&Math.abs(fk.off)>3;}
 // Fahrbahn der Abzweigung als Band: am Anfang/Ende verschmilzt sie keilfoermig mit der Hauptstrecke
 const FORK_HALF=3.4,MAIN_EDGE=8.0;
@@ -1972,8 +1972,13 @@ function polyStripVar(pts,i0,i1,fn,lift,uvLen){const n=i1-i0+1,v=new Float32Arra
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
 function polyStrip(pts,i0,i1,center,width,lift,uvLen){const n=i1-i0+1,v=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];let acc=0;for(let i=0;i<n;i++){const p=pts[i0+i];if(i)acc+=Math.hypot(p.x-pts[i0+i-1].x,p.z-pts[i0+i-1].z);const lx=p.tz,lz=-p.tx;for(let s=0;s<2;s++){const o=center+(s?1:-1)*width/2;v.set([p.x+lx*o,p.y+lift,p.z+lz*o],(i*2+s)*3);uv.set([s,acc/uvLen],(i*2+s)*2);}if(i<n-1){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
+// Trampelpfad: zwei ausgefahrene Spuren, Kiesel und ausgefranster Rand in der Wiesenfarbe
+function pfadTex(c,d){const rnd=rng(152),g='#'+new T.Color(theme.grass).getHexString(),a='#'+c.getHexString(),b='#'+d.getHexString(),h='#'+c.clone().lerp(new T.Color(0xffffff),.22).getHexString();
+ return canvasTex(128,256,q=>{q.fillStyle=a;q.fillRect(0,0,128,256);for(const x of [40,88]){q.globalAlpha=.5;q.fillStyle=b;q.fillRect(x-9,0,18,256);q.globalAlpha=.55;for(let y=0;y<256;y+=8)q.fillRect(x-8+(y%16?2:0),y,14,3);}
+  q.globalAlpha=.8;for(let i=0;i<90;i++){q.fillStyle=i%3?h:b;const r=1+rnd()*2.4;q.beginPath();q.ellipse(rnd()*128,4+rnd()*248,r*1.3,r,0,0,TAU);q.fill();}
+  q.globalAlpha=1;q.fillStyle=g;for(const s of [0,1])for(let y=0;y<256;y+=7){const w=3+rnd()*9;q.beginPath();q.ellipse(s*128,y+3,w,5,0,0,TAU);q.fill();}},true);}
 function buildSchleich(){const po={polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:3},c=new T.Color(theme.road).lerp(new T.Color(0x8a5c34),.7),d=c.clone().multiplyScalar(.72);
- const erde=stdMat({map:roadWornTexture('#'+c.getHexString(),'#'+d.getHexString(),500),roughness:1,...po}),hang=stdMat({color:theme.grass,roughness:1,side:T.DoubleSide});
+ const erde=stdMat({map:pfadTex(c,d),roughness:1,...po}),hang=stdMat({color:theme.grass,roughness:1,side:T.DoubleSide});
  for(const f of forks){const N=f.pts.length-1,s=f.side;let i0=0,i1=N;while(i0<N&&!forkEdges(f.pts[i0],s))i0++;while(i1>0&&!forkEdges(f.pts[i1],s))i1--;if(i1-i0<4)continue;
   // Raender quer zur Pfadmitte (p.off ist der Abstand der Mitte von der Strasse)
   const rand=(p,o)=>[p.x+p.tz*o,p.z-p.tx*o],streif=(m,A,uvL)=>{const v=[],uv=[],ix=[];let acc=0;for(let i=i0;i<=i1;i++){const p=f.pts[i],e=forkEdges(p,s)||{inner:MAIN_EDGE,outer:MAIN_EDGE};if(i>i0)acc+=Math.hypot(p.x-f.pts[i-1].x,p.z-f.pts[i-1].z);
@@ -5799,8 +5804,10 @@ function vertical(r,dt){let {y:ground,rh}=groundAt(r.distance,r.offset);const hg
  else{const sp=Math.max(0,r.speed);if(sp>12&&sp*sp*vcurv(r.distance)<-G_STICK&&!(worldMode&&Math.abs(r.offset)>11)){r.air=true;r.airT=0;r.y=ground+.02;r.vy=roadVy;}else{r.y=ground;r.vy=roadVy;}}
  r.rampY=rh&&!r.air?rh.y:0;r.onGapRamp=rh?rh.ramp.gap:false;if(r.trick>0)r.trick=Math.min(.45,r.trick+dt);
  if(r.y<-4&&!hasMag(r.distance)){if(worldMode&&!inGap(r.distance)){r.y=Math.max(0,ground);r.vy=0;r.air=false;}else respawn(r);}}
-function land(r,ground,roadVy){resetGlider(r);const impact=r.vy-roadVy,me=r.id===0;r.y=ground;r.vy=roadVy;r.air=false;r.airT=0;if(impact<-4)r.squash=clamp(-impact/40,.1,.3);
- if(r.trick>0){if(r.trick>=.42){r.boost=Math.max(r.boost,1.1);burst(r,0x7ceaff,14);if(me){stats.tricks++;SFX.trick();say('trick');toast('TRICK-TURBO!',1,'good');}}else{r.vx*=.7;r.vz*=.7;if(me)toast('WACKLIG!',.8,'bad');}r.trick=0;}
+// R158 Punktlandung: wer die Trick-Taste erst im letzten Moment vor dem Aufsetzen drueckt, bekommt den dicken Turbo; zu frueh ist es weiter wacklig
+const PUNKT={fenster:.13,luft:.4,schub:1.7};
+function land(r,ground,roadVy){resetGlider(r);const impact=r.vy-roadVy,me=r.id===0,luft=r.airT||0;r.y=ground;r.vy=roadVy;r.air=false;r.airT=0;if(impact<-4)r.squash=clamp(-impact/40,.1,.3);
+ if(r.trick>0){if(me&&r.trick<=PUNKT.fenster&&luft>=PUNKT.luft){r.boost=Math.max(r.boost,PUNKT.schub);stats.punkt=(stats.punkt||0)+1;stats.tricks++;burst(r,0xffd23f,26);SFX.ring(true);SFX.boost();shake=Math.max(shake,.16);toast('PUNKTLANDUNG!',1.1,'good');coachLearn('punkt');emote(r,'happy');}else if(r.trick>=.42){r.boost=Math.max(r.boost,1.1);burst(r,0x7ceaff,14);if(me){stats.tricks++;SFX.trick();say('trick');toast('TRICK-TURBO!',1,'good');if(!isTT()&&!worldMode&&stats.tricks>=2)setTimeout(()=>{if(state==='race')coachShow('punkt');},1200);}}else{r.vx*=.7;r.vz*=.7;if(me)toast('WACKLIG!',.8,'bad');}r.trick=0;}
  if(me&&impact<-9){shake=Math.max(shake,Math.min(.3,-impact*.012));dropPuff(r);dropPuff(r);SFX.land(clamp(-impact/25,.25,1));}}
 function startTrick(r){r.trick=.001;if(r.id===0)SFX.whoosh();}
 // Rettungspilz: nach einem Sturz in die Schlucht zurueck vor die Anlaufstrecke
@@ -6451,6 +6458,7 @@ const COACH={karte:{kb:'M = Karte · tippe auf eine Region und du bist da',touch
  aufgabe:{kb:'Goldene Kreise neben einer Figur starten eine Aufgabe',touch:'Goldene Kreise neben einer Figur starten eine Aufgabe',pad:'Goldene Kreise neben einer Figur starten eine Aufgabe'},gas:{kb:'⬆ / W = Gas geben · ⬅ ➡ / A D = lenken',touch:'GAS halten · ◀ ▶ lenken',pad:'A oder RT = Gas · Stick = lenken'},
  drift:{kb:'Kurve! SHIFT halten = Hopsen & Driften → Funken → loslassen = Turbo',touch:'Kurve! HOPS halten = Driften → loslassen = Turbo',pad:'Kurve! LB/RB halten = Driften → loslassen = Turbo'},
  item:{kb:'LEERTASTE = Item benutzen',touch:'Item-Blase antippen = Item benutzen',pad:'X = Item benutzen'},
+ punkt:{kb:'SHIFT kurz vor dem Aufsetzen = Punktlandung mit dickem Turbo',touch:'Kurz vor dem Aufsetzen tippen = Punktlandung mit dickem Turbo',pad:'LB/RB kurz vor dem Aufsetzen = Punktlandung mit dickem Turbo'},
  hold:{kb:'LEERTASTE halten = Banane hinten als Schutz · loslassen = ablegen',touch:'Item-Blase halten = Banane hinten als Schutz',pad:'X halten = Banane hinten als Schutz'}};
 let coachT=0,coachHold=0,coachSeen=null;
 function coachState(){return coachSeen||(coachSeen=store.get('coach',{}));}
@@ -7040,7 +7048,7 @@ function hud(){if(state==='menu'||state==='ceremony'||!racers.length)return;cons
  if(isTT()){const m=[0,1,2].find(i=>elapsed<=course.medals[i])??2;setText('ttMedalLabel',MEDALS[m]);setText('ttMedalTime',format(course.medals[m]));
   let dl='—',cls='';if(ghost&&isFinite(ghost.dist)&&state==='race'){const gap=(ghost.dist-p.distance)/Math.max(12,Math.abs(p.speed));dl=(gap>0?'+':'−')+Math.abs(gap).toFixed(1)+' s';cls=gap>0?'behind':'ahead';}setText('ttDelta',dl);if(HC.ttc!==cls){HC.ttc=cls;$('ttDelta').className=cls;}}
  {const pn=ranking(racers).indexOf(p)+1;if(HC.pn!==pn){const el=document.querySelector('.position'),up=HC.pn>pn;if(HC.pn&&state==='race'){el.classList.remove('up','dn');void el.offsetWidth;el.classList.add(up?'up':'dn');}el.dataset.m=pn<4?pn:'';HC.pn=pn;}}
- setText('place',String(ranking(racers).indexOf(p)+1));hudR103(p);setText('placeOf','/ '+racers.length);const lapHtml=`${lapN(p)} <em>/ 3</em>`;if(HC.lap!==lapHtml){HC.lap=lapHtml;$('lap').innerHTML=lapHtml;}
+ const plz=ranking(racers).indexOf(p)+1;setText('place',String(plz));if(HC.zz!==plz>9){HC.zz=plz>9;$('hud').classList.toggle('zz',plz>9);}hudR103(p);setText('placeOf','/ '+racers.length);const lapHtml=`${lapN(p)} <em>/ 3</em>`;if(HC.lap!==lapHtml){HC.lap=lapHtml;$('lap').innerHTML=lapHtml;}
  if(gp.active){const g=`${cupById(gp.cup||'alle').icon} ${gp.race+1} <em>/ ${gpN()}</em>`;if(HC.gp!==g){HC.gp=g;$('gpRace').innerHTML=g;}}
  setText('time',format(elapsed));setText('speed',String(Math.round(Math.abs(p.speed)*(p.czVis||1)*3.6)));setText('sporeCount',String(p.spores||0));
  {const on=rivalId!==null&&!!racers[rivalId];const tag=$('rivalTag');if(tag.hidden===on)tag.hidden=!on;

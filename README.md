@@ -6,6 +6,12 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 158: Punktlandung und Trampelpfade (1.0.61)
+
+- Punktlandung: Trick-Taste in den letzten 0,13 s vor dem Aufsetzen gibt 1,7 s Turbo (Trick-Turbo: 1,1 s). Zu frueh bleibt es wacklig. Tipp dazu nach dem zweiten Trick.
+- Schleichwege haben Fahrspuren, Kiesel und einen ausgefransten Rand; beim Finden zaehlt die Meldung mit (1/5 bis alle 5).
+- Hochformat: Ab Platz 10 ueberlappen Platz- und Rundenanzeige nicht mehr.
+
 ## Runde 157: Pilzwald und Riesendom ohne Flimmern, Musik schneidiger (1.0.60)
 
 Nutzerhinweise: Neon-Pilzwald flimmert ab der Ziellinie, Riesendom rund um Pendel und Ziellinie; Musik beider Strecken schneidiger.
