@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 151: Riesensaurier im Canyon (1.0.54)
+
+- **Goldrausch-Canyon**: Im leeren Flussbett liegt jetzt ein Saurierskelett. Der Schädel (26 m lang) steht mitten auf der Bahn und schnappt alle 5,2 s zu, kurz vorher zittert er. Durchs offene Maul gibt es Turbo, wer beim Zuschnappen drinsteckt, wird geplättet; außen vorbei geht immer. Dahinter führt die Bahn durch acht Rippenbögen (bis 29 m hoch), der Schwanz läuft ins Gelände aus. Drei Münzreihen im Brustkorb.
+- Rechnung in `saurier.mjs` (mit Tests), Modelle `assets/saurier.glb` aus `art/r151/saurier.mjs`.
+- Medaillenzeiten im Canyon um eine Sekunde gelockert.
+
+QA: 365 Tests; vier Rennen (Klasse 100 und 150) ohne hängende Karts; in drei Testrennen fuhren 25 Karts durchs Maul, 18 außen vorbei, 5 wurden geschnappt; Xbox-Profil 19 MB Grafikspeicher. Nicht geprüft: echte Xbox, echtes Handy, Online-Rennen.
+
 ## Runde 150: Geisterball (1.0.53)
 
 - **Geisterhaus**: Der leere Tanzplatz ist jetzt die Ruine eines riesigen Ballsaals: vier Spitzbögen (28 m hoch) über die ganze Breite, pendelnde Kronleuchter, auf jeder Drehscheibe kreisen zwei Geisterpaare (`kreis` in `swingers`). Auf dem Friedhof stehen drei Riesengrabsteine statt fünf kleiner. Modelle: `assets/ballsaal.glb` aus `art/r150/ballsaal.mjs`.

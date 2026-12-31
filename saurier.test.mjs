@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {MAUL,maulAuf,maulWarn,maulBeisst,maulSpur} from './saurier.mjs';
+test('R151 Maul: lange offen, kuendigt sich an, schnappt schnell zu',()=>{let offen=0;for(let i=0;i<520;i++)if(maulAuf(i/100)>.9)offen++;assert.ok(offen/520>.65);const s=MAUL.offen+MAUL.warn;assert.equal(maulAuf(s-.01),1);assert.ok(maulWarn(s-.05)>.8);assert.ok(maulAuf(s+.15)===0);assert.ok(Math.abs(maulAuf(MAUL.T-1e-6)-1)<.01);assert.equal(maulAuf(.5),maulAuf(.5+MAUL.T*3));});
+test('R151 Maul: beisst nur im Maul und nur beim Schliessen',()=>{const zu=MAUL.offen+MAUL.warn+.3;assert.ok(maulBeisst(zu,-12,0));assert.ok(!maulBeisst(zu,-12,12));assert.ok(!maulBeisst(zu,5,0));assert.ok(!maulBeisst(1,-12,0));});
+test('R151 Gegner: durchs offene Maul oder aussen vorbei, nie gegen den Kiefer',()=>{for(let t=0;t<MAUL.T;t+=.1)for(let l=-20;l<=20;l++){const s=Math.abs(maulSpur(l,t));assert.ok(s<=3.2||s>=14);}});
