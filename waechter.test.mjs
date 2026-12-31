@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {WA,hub,dauer,bereit,aufSchild,schildSpur} from './waechter.mjs';
+test('R168 Schild: reisst hoch, haelt, sinkt stetig zurueck und ist dann wieder scharf',()=>{assert.equal(hub(-1),0);assert.equal(hub(undefined),0);assert.ok(hub(.16)>.99);for(let u=.2;u<dauer;u+=.01)assert.ok(hub(u+.01)<=hub(u)+1e-9&&hub(u)-hub(u+.01)<.03);assert.ok(hub(dauer)<1e-6);assert.ok(!bereit(.5)&&bereit(dauer)&&bereit(undefined));});
+test('R168 Treffer: Mitte, Rand, daneben',()=>{assert.equal(aufSchild(WA.vor,0),2);assert.equal(aufSchild(WA.vor,5),1);assert.equal(aufSchild(WA.vor,7.5),0);assert.equal(aufSchild(WA.vor-3,0),0);});
+test('R168 kein Kart rutscht bei vollem Tempo zwischen zwei Bildern durch',()=>{for(const o of [0,5.5]){let n=0;for(let a=-30;a<0;a+=48/30)if(aufSchild(a,o))n++;assert.ok(n>=2,`${o} ${n}`);}});
+test('R168 Gegner bleiben zwischen den Beinen, gute treffen den Schild',()=>{for(let i=0;i<16;i++){assert.ok(aufSchild(WA.vor,schildSpur(6,-20,i)));assert.ok(Math.abs(schildSpur(12,-20,i,false))<WA.bein-4);}assert.equal(schildSpur(3,-90,1),3);});

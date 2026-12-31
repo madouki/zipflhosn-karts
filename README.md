@@ -6,6 +6,13 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 168: Schildwächter im Riesendom (1.0.71)
+
+- Ein rund 50 m hoher gekrönter Wächter steht breitbeinig über der Fahrbahn (`waechter.mjs`, `assets/waechter.glb`, `art/r168/waechter.mjs`).
+- Sein Schild liegt an zwei Ketten flach auf der Straße. Wer draufrollt, wird zwischen den Beinen hindurch nach vorn geworfen. Auf dem Stern in der Mitte gibt es mehr Turbo und einen Taler.
+- Solange der Schild oben ist, fahren die Nächsten darunter durch.
+- Der zweite Aufwind über der ersten Wolkenlücke ist breiter, damit der Wurf nicht in den Wolken endet.
+
 ## Runde 167: Rührgustl auf Schoko-Matsch (1.0.70)
 
 - Eine rund 40 m hohe Küchenmaschine mit Kochmütze und Schnurrbart rührt das Matschfeld (`ruehrer.mjs`, `assets/ruehrer.glb`, `art/r167/ruehrer.mjs`).
