@@ -6,6 +6,11 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 156: Schoko-Matsch schneidiger (1.0.59)
+
+- Musik von Schoko-Matsch als Schnellpolka neu eingespielt (`art/r97/band.py`): Tempo 174 statt 140, gerade Achtel statt Swing, Trompete, Klarinette, Tuba und Polka-Schlagzeug.
+- Neue Schleifenlaenge 66,2 s.
+
 ## Runde 155: Riesenkuh Resi auf der Alm (1.0.58)
 
 - **Almdorf-Galopp**: Auf der großen Wiese steht eine 38 m hohe Kuh mit Almabtrieb-Kranz und Glocke breitbeinig über der Strecke und schaut dem Spieler entgegen. Der Weg führt unter ihrem Bauch durch. Die vier Hufe stampfen reihum: wer darunter gerät, dreht sich, die Stoßwelle hebt Karts in der Nähe kurz an. Aus dem Euter spritzt abwechselnd links und rechts Milch: Durchfahren gibt Turbo und einen Taler.

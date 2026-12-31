@@ -25,21 +25,21 @@ ARR = {
  'beach': dict(lead1=[STEELD, TPT], lead2=[TPT, TSAX], harm=TPT, ctr=TBN, comp=[(CLEAN, 'offsyn'), (BRASS, 'hits')], bass=(FBASS, 'walk'), drums='ska', spark=MARIMBA),   # R144
  'ice': dict(lead1=[XYLO, CLAR], lead2=[PICC, STR], harm=CLAR, ctr=HORN, comp=[(PIZZ, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='schlitten', spark=GLOCK),   # R143 Schnellpolka
  'dome': dict(lead1=[ORGAN, HARPSI], lead2=[TPT, ORGAN], harm=TPT, ctr=CHOIR, comp=[(HARPSI, 'gallop'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), bass2=(TUBA, 'polka'), drums='rock', spark=TUBULAR),   # R144
- 'choco': dict(lead1=[CLAR], lead2=[VIBES, CLAR], harm=TPT, ctr=TBN, comp=[(PIANO, 'swingpah'), (NYL, 'swingpah')], bass=(UPR, 'walk'), drums='swing', spark=VIBES),
+ 'choco': dict(lead1=[TPT, CLAR], lead2=[PICC, TPT, ACC], harm=TPT, ctr=TBN, comp=[(ACC, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='rockpolka', spark=XYLO),   # R156 Schnellpolka statt Swing (Nutzerwunsch)
  'lava': dict(lead1=[BRASS, HORN], lead2=[TPT, STR], harm=TPT, ctr=CHOIR, comp=[(MUTEG, 'gallop'), (BRASS, 'hits')], bass=(PBASS, 'gallop'), bass2=(TUBA, 'polka'), drums='schmiede', spark=TUBULAR),   # R144
  'uhr': dict(lead1=[CLAR, XYLO], lead2=[TPT, ACC], harm=TPT, ctr=HORN, comp=[(ACC, 'pah'), (PIZZ, 'pah')], bass=(TUBA, 'polka'), drums='polka', spark=GLOCK),   # R123 Kuckucks-Galopp
  'kirmes': dict(lead1=[TPT, REED], lead2=[PICC, BRASS, REED], harm=TPT, ctr=TBN, comp=[(ACC, 'pah'), (BRASS, 'hits')], bass=(TUBA, 'polka'), bass2=(PBASS, 'drive'), drums='rockpolka', spark=GLOCK),   # R143 Galopp
 }
 
 # Schneidiger (Nutzerwunsch): schnelleres Tempo, kuerzer gestossen; bei LIFT steigt der letzte Durchgang einen Ganzton
-TEMPO = dict(gothic8=160, polka=146, space=168, beach=152, ice=168, dome=160, choco=140, lava=178, kirmes=180, alm=164, canyon=154, neon=140, lobby=144)
+TEMPO = dict(gothic8=160, polka=146, space=168, beach=152, ice=168, dome=160, choco=174, lava=178, kirmes=180, alm=164, canyon=154, neon=140, lobby=144)
 LIFT = {'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava', 'ice', 'dome'}
 def build(key, S):
     S = dict(S, bpm=TEMPO.get(key, S['bpm']))
     A = ARR[key]; rnd = random.Random(key); per = S['meter']; e8 = 30 / S['bpm']; bar = per * e8; sec = 8 * bar
     reps = max(2, int(np.ceil(56 / (sec * 2)))); order = [(s, i) for i in range(reps) for s in 'AB']; total = len(order) * sec
     st = {k: [] for k in ('lead', 'harm', 'ctr', 'comp', 'bass', 'drums', 'spark')}   # (t, dauer, note, vel, prog)
-    sw = S.get('swing') or 0
+    sw = 0 if key == 'choco' else S.get('swing') or 0   # R156: gerade Achtel
     def at(t0, e):
         i = int(np.floor(e)); return t0 + i * e8 + ((sw - .5) * 2 * e8 if sw and i % 2 else 0) + (e - i) * e8
     def N(g, t, d, m, v, p, hum=.005): st[g].append((max(0, t + rnd.uniform(-hum, hum)), d, int(m), int(np.clip(v + rnd.randint(-5, 5), 1, 127)), p))
