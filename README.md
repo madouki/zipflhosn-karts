@@ -6,6 +6,13 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 167: Rührgustl auf Schoko-Matsch (1.0.70)
+
+- Eine rund 40 m hohe Küchenmaschine mit Kochmütze und Schnurrbart rührt das Matschfeld (`ruehrer.mjs`, `assets/ruehrer.glb`, `art/r167/ruehrer.mjs`).
+- Der Strudel zieht mit: links gibt es Schub und einen Turbo, rechts bremst er. Der Schneebesen kreist im Takt mittendurch und schleudert weg, wen er erwischt.
+- Drei Törtchen und Makronen mitten im Strudel sind dafür weg.
+- Gute Gegner fahren auf der Schubseite und weichen dem Besen aus.
+
 ## Runde 166: Riesenraupe im Neon-Pilzwald (1.0.69)
 
 - Nach der zweiten Schlucht kriecht eine rund 70 m lange Raupe mit Trachtenhut und Haferlschuhen quer über die Fahrbahn (`raupe.mjs`, `assets/raupe.glb`, `art/r166/raupe.mjs`).

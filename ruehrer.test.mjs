@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {RU,besenAt,sog,trifft,ruehrSpur} from './ruehrer.mjs';
+test('R167 Besen kreist stetig und in Stroemungsrichtung',()=>{for(let b=0;b<40;b+=.1){const p=besenAt(b),q=besenAt(b+.1);assert.ok(Math.hypot(p.a-q.a,p.o-q.o)<.5);const s=sog(p.a,p.o);assert.ok(s.a*(q.a-p.a)+s.o*(q.o-p.o)>0);}});
+test('R167 Strudel: Schub auf der Plusseite, schwaecherer Gegenstrom, am Rand still',()=>{assert.ok(sog(0,13).a>9);const g=sog(0,-13).a;assert.ok(g<-2&&g>-6);for(let w=0;w<6.3;w+=.1){const s=sog(Math.sin(w)*21.95,Math.cos(w)*21.95);assert.ok(Math.hypot(s.a,s.o)<.2);}});
+test('R167 Gegner auf der Aussenspur werden nie vom Besen getroffen',()=>{for(let b0=0;b0<RU.takt;b0+=.5){let o=RU.spur;for(let a=-60;a<20;a+=.5){const b=b0+(a+60)/26*RU.bpm/60,z=ruehrSpur(0,a,b,26);o+=Math.max(-.12,Math.min(.12,z-o));assert.ok(!trifft(a,o,b),`${b0} ${a} ${o}`);}}});
+test('R167 schwache Fahrer und Ferne: Spur bleibt',()=>{assert.equal(ruehrSpur(3,-20,1,25,false),3);assert.equal(ruehrSpur(3,-90,1,25),3);assert.equal(ruehrSpur(3,40,1,25),3);});
