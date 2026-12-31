@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {GR,kralle,hub,weite,greifSpur} from './greifer.mjs';
+test('R162 Kralle: stetig, scharf nur unten und erst nach der Warnung',()=>{let v=kralle(0),warnSeit=0;for(let b=0;b<160;b+=.02){const k=kralle(b);assert.ok(Math.abs(k.x-v.x)<.12,`x ${b}`);assert.ok(Math.abs(k.h-v.h)<.05,`h ${b}`);assert.ok(k.auf>=0&&k.auf<=1&&Math.abs(k.auf-v.auf)<.08,`auf ${b}`);warnSeit=k.warn?warnSeit+.02:0;if(k.fang){assert.ok(k.h>.9);assert.ok(warnSeit/3>1.4);assert.equal(k.x,k.ziel);}v=k;}});
+test('R162 Kralle kommt an alle drei Stellen',()=>{const s=new Set();for(let b=0;b<80;b++)s.add(kralle(b).ziel);assert.deepEqual([...s].sort((a,b)=>a-b),[-8,0,8]);});
+test('R162 Hub und Wurf',()=>{assert.equal(hub(0).y,0);assert.ok(hub(GR.hebT).fertig);assert.equal(hub(2).y,GR.hebH);assert.ok(weite(24)>45&&weite(24)<75);});
+test('R162 Gegner lassen sich nur greifen, wenn die Kralle steht',()=>{assert.equal(greifSpur(3,33),8);assert.equal(greifSpur(3,22),3);assert.equal(greifSpur(3,33,false),3);});

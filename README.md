@@ -6,6 +6,13 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 162: Greifautomat auf der Magnet-Kirmes (1.0.65)
+
+- **Magnet-Kirmes**: Über dem Festplatz steht ein 41 m hoher Greifautomat, daneben Riesen-Teddy und Riesen-Ente als Hauptgewinn. Ein Leuchtkreis zeigt gut eineinhalb Sekunden vorher, wo die Kralle herunterkommt (Mitte, links, rechts). Wer hineinfährt, wird gegriffen, hochgehoben und rund 65 m weit über das zweite Karussell geworfen, mit zwei Talern und Turbo. Gegner nutzen ihn auch.
+- Rechnung in `greifer.mjs` (mit Tests), Modelle `assets/greifer.glb` aus `art/r162/greifer.mjs`.
+- **Fehler behoben**: Gegner blieben noch an runden Hindernissen hängen (Brunnen und Stände in Kaisersleise, Karussellmast). Wer 0,7 Sekunden kaum vorankommt, weicht jetzt eine Sekunde lang zu einer festen Seite aus.
+
+QA: 381 Tests; Magnet-Kirmes und Kaisersleise je vier Rennen, Almdorf, Geisterhaus und Riesendom je eins, ohne hängende Karts; alle Würfe ohne Rettung gelandet. Nicht geprüft: echtes Handy, echte Xbox, Online-Rennen.
 ## Runde 161: Riskante zweite Linie (1.0.64)
 
 - Wagnis-Steg (`steg.mjs`, `course.steg:[[Meter,Laenge,Seite,Art]]`) auf Bierstrasse (Biertisch) und Eisstock-See (Eisgrat): 3,5 m schmal, 1,7 m hoch, Taler obendrauf. Wer ihn ganz schafft, springt mit Turbo ab; wer herunterfaellt, faehrt unten weiter. Computer-Fahrer bleiben daneben.
