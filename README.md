@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 164: Riesen-Quetschkommode in der Bierstraße (1.0.67)
+
+- **Bierstraße**: Kurz vor dem Ziel führt die Strecke durch eine 36 m hohe Quetschkommode mit Schnurrbart und Gamsbarthut, der Mund ist die Einfahrt. Der Balg geht im Takt der Polka auf und zu: Beim Zusammendrücken schiebt der Wind, beim Aufziehen bremst er leicht. Auf der Fahrbahn liegen sieben Tasten in einem Schwung, jede spielt ihren Ton; ab fünf gibt es Turbo und einen Taler.
+- Rechnung in `quetsch.mjs` (mit Tests), Modelle `assets/quetsch.glb` aus `art/r164/quetsch.mjs`.
+- **Magnet-Kirmes und Alm**: Die Kamera fährt nicht mehr durch Greiffinger und Milchstrahl.
+
+QA: 388 Tests; Bierstraße und Magnet-Kirmes je vier Rennen in Klasse 100 und 150 ohne hängende Gegner. Nicht geprüft: echtes Handy, echte Xbox, Online-Rennen.
+
 ## Runde 163: Wandritt wirklich an der Wand (1.0.66)
 
 - **Kuckucksuhr-Flug**: An den drei Wandritt-Stellen geht die Flugbahn jetzt bis kurz vor die Hauswand auf (vorher blieben gut fünf Meter Luft). Die Bahnmagnetik lässt dort auf dieser Seite locker und führt am Ende weich zurück (`wandWeit`). Talerreihe und Mut-Taler liegen auf der neuen Linie.
