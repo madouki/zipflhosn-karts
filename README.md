@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 152: Schleichwege und Mut-Taler (1.0.55)
+
+- Schleichwege (`course.schleich`) auf Almdorf-Galopp, Goldrausch-Canyon, Neon-Pilzwald, Magnet-Kirmes und Schoko-Matsch: schmal, ohne Schild, nur ein Taler am Rand verraet sie. Computer-Fahrer nutzen sie nicht.
+- Mut-Taler (`course.mut`, dazu Haemmer, Glocken, Schildkroeten): grosse Muenze neben der Gefahr, zaehlt wie drei und schiebt kurz an.
+- Neustart ohne Kamerafahrt mit 1,2 s Countdown: Pause-Menue, Taste N, im Ergebnis auch R. Nicht im Cup, online oder im Ueberland.
+- "So knapp!": Leiste mit echtem Rueckstand zum Vordermann oder zur naechsten Medaille.
+- Items richten sich nach dem Abstand zur Spitze (`itemPlace`), nicht mehr nur nach dem Platz.
+
 ## Runde 151: Riesensaurier im Canyon (1.0.54)
 
 - **Goldrausch-Canyon**: Im leeren Flussbett liegt jetzt ein Saurierskelett. Der Schädel (26 m lang) steht mitten auf der Bahn und schnappt alle 5,2 s zu, kurz vorher zittert er. Durchs offene Maul gibt es Turbo, wer beim Zuschnappen drinsteckt, wird geplättet; außen vorbei geht immer. Dahinter führt die Bahn durch acht Rippenbögen (bis 29 m hoch), der Schwanz läuft ins Gelände aus. Drei Münzreihen im Brustkorb.

@@ -2301,3 +2301,9 @@ body.standbild #game{visibility:hidden}
 body.standbild{background:#14264a url(assets/menue.jpg) center/cover no-repeat}
 /* R142 Konsole: jede bildschirmfuellende Ebene kostet Grafikspeicher - im Rennen reicht das Spielbild */
 body.konsole #vignette,body.konsole #speedlines,body.konsole #trapFlash,body.konsole.racing .shade,body.konsole.cer .shade{display:none!important}
+
+/* R152 So knapp */
+#knapp{margin:4px auto 10px;max-width:440px;font-family:var(--wk-font);color:var(--wk-ink)}#knapp[hidden]{display:none}
+#knapp b{display:block;font-size:17px;font-style:italic;font-weight:900}#knapp small{font-size:12px;font-weight:700;opacity:.75}
+.kn-bar{position:relative;height:14px;margin:6px 0 4px;border:2px solid var(--wk-ink);border-right-width:6px;border-radius:8px;background:#fff}
+.kn-bar i{display:block;height:100%;border-radius:5px;background:var(--wk-red)}.kn-bar u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--wk-ink)}

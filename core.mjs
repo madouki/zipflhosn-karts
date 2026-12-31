@@ -122,6 +122,8 @@ export function blastHit(k,dx,dz,radius=6.5){if(Math.hypot(dx,dz)>radius)return 
 // Drift-Combo: Drift-Turbos in kurzer Folge ohne Fehler zaehlen hoch; Fehler (Treffer, Wand, Wiese) setzen auf 0
 export const COMBO_WINDOW=4.5;
 export function comboStep(k,time){k.combo=(k.combo>0&&time-(k.comboT??-99)<=COMBO_WINDOW)?k.combo+1:1;k.comboT=time;return k.combo;}
+// R152 Aufholhilfe nach echtem Abstand: wer dicht an der Spitze haengt, bekommt weniger Hilfe als sein Platz verspricht; ab 200 m Rueckstand volle
+export function itemPlace(place,count,gap){return 1+(place-1)*(.45+.55*clamp((gap||0)/200,0,1));}
 export function rollItem(place,count,rnd=Math.random){const w=itemWeights(place,count);let x=rnd()*Object.values(w).reduce((a,b)=>a+b,0);for(const [k,v] of Object.entries(w)){if((x-=v)<0)return k;}return 'boost';}
 export function loseSpores(r,n=3){const lost=Math.min(r.spores||0,n);r.spores=(r.spores||0)-lost;return lost;}
 export function addGpPoints(table,order){order.forEach((r,i)=>{table[r.id]=(table[r.id]||0)+gpPoints(i,order.length);});return table;}
