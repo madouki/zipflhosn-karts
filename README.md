@@ -6,6 +6,12 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 163: Wandritt wirklich an der Wand (1.0.66)
+
+- **Kuckucksuhr-Flug**: An den drei Wandritt-Stellen geht die Flugbahn jetzt bis kurz vor die Hauswand auf (vorher blieben gut fünf Meter Luft). Die Bahnmagnetik lässt dort auf dieser Seite locker und führt am Ende weich zurück (`wandWeit`). Talerreihe und Mut-Taler liegen auf der neuen Linie.
+
+QA: 384 Tests; alle drei Stellen mit je vier Lenklinien (dicht dran löst aus, in die Wand drücken nicht), ein ganzes Rennen auf der Strecke. Nicht geprüft: echtes Handy, echte Xbox, Online-Rennen.
+
 ## Runde 162: Greifautomat auf der Magnet-Kirmes (1.0.65)
 
 - **Magnet-Kirmes**: Über dem Festplatz steht ein 41 m hoher Greifautomat, daneben Riesen-Teddy und Riesen-Ente als Hauptgewinn. Ein Leuchtkreis zeigt gut eineinhalb Sekunden vorher, wo die Kralle herunterkommt (Mitte, links, rechts). Wer hineinfährt, wird gegriffen, hochgehoben und rund 65 m weit über das zweite Karussell geworfen, mit zwei Talern und Turbo. Gegner nutzen ihn auch.

@@ -305,7 +305,7 @@ const courses=[
   stands:[[.35,18]]},
  // R56 Graben-Flug (Nutzerwunsch: reine Flugstrecke durch einen Graben einer Weltraum-Festung): fast die ganze Runde
  // ist Flugschneise in 9 m Hoehe zwischen 24 m hohen Stahlwaenden; oben die Stationsoberflaeche mit Tuermen
- {name:'Kuckucksuhr-Flug',wandritt:[[504,-1],[622,1],[728,-1]],mut:[[116,12],[116,-12],[546,-5.9],[664,5.9],[770,-5.9]],icon:'🕰️',uhr:true,
+ {name:'Kuckucksuhr-Flug',wandritt:[[504,-1],[622,1],[728,-1]],mut:[[116,12],[116,-12],[546,-9.5],[664,9.5],[770,-9.5]],icon:'🕰️',uhr:true,
   look:{skyTop:0x2b4fae,skyBottom:0xffc58a,fog:0xe2cfb4,fogNear:190,fogFar:640,exposure:1.12,hemiSky:0xfff0dc,hemiGround:0x5f6a3a,hemiInt:1.75,sunCol:0xffdca8,sunInt:3.1,sunPos:[-80,150,40],fillCol:0x9ab4ff,fillInt:.6,head:22,grass:0x4f8a3a,grassSpot:0x7fae4a,skirt:0x587c36,road:0x6d4c36,roadSpot:0x83603f,edge:0xf0c050,curbA:'#e0a030',curbB:'#7a2a1c',line:'#ffe2a0',glow:0,sea:0x3f86b0,foam:0xdff2f6,caps:[0xe0a030,0xd23a2a],leaves:[0x2f6b34,0x3f7f3a],hills:[0x3f7436,0x568a44],pennants:[0xd23a2a,0xffe2a0],chev:'#ffe2a0',space:false,stars:false,clouds:true,cloudCols:[0xfff0dc,0xffcf9a],magnetCol:0xf0b030},medals:[90,96,105],music:'uhr',theme:'fortress',seed:202,
   
   
@@ -3308,7 +3308,7 @@ function buildSpores(){const add=(d,off,lift)=>{if(inGap(d))return;const p=sampl
  if(umw)for(const z of umw.pl)for(const [u,off] of z.o.muenzen||[])for(let i=-2;i<=2;i++)add(z.s+u*z.span+i*4,off,1);
  for(const r of ramps)if(!r.gap)[[5,2.4],[9,3.3],[13,3]].forEach(([dd,l])=>add(r.end+dd,r.off,l+RAMP_H));
  for(const f of forks){const sch=!!course.schleich,q=sch?f.offT.findIndex(o=>Math.abs(o)>9.5):f.span*.3;for(let rel=q;rel<f.span*(sch?.8:.7);rel+=sch?9:5)add(f.dA+rel,f.offT[Math.round(rel)],1);}
- for(const [d,sd] of course.wandritt||[])for(let x=0;x<36;x+=9)add(d+x,sd*5.5,1);
+ for(const [d,sd] of course.wandritt||[])for(let x=0;x<36;x+=9)add(d+x,sd*9.1,1);
  for(const s of stege)for(let x=STEG.auf+4;x<s.len-6;x+=8)add(s.d+x,s.off,1+STEG.hoch);
  // R152 Mut-Taler: grosse Muenze dort, wo es wehtun kann. Zaehlt wie drei. course.mut:[[Meter,Versatz]], dazu unter Haemmern, Glocken und bei den Riesenschildkroeten
  for(const [d,off] of [...course.mut||[],...(schmFx?.ham||[]).filter((h,i)=>i%4===1).map(h=>[h.d,h.off]),...(doFx?.gl||[]).filter(g=>!platzAt(g.d)).map(g=>[g.d,0]),...(buFx?.kr||[]).filter((k,i)=>i%3===1).map(k=>[k.d,0])]){const n=spores.length;add(d,off,1.7);if(spores.length>n)spores[n].mut=true;}
@@ -5851,7 +5851,9 @@ function stegTick(r,ground){const k=stegAt(r.distance),h=k?stegHoehe(k.s,k.x,r.o
   if(ende){armGlider(r,'ramp');if(me)SFX.ramp(1);if(r.stegVon<STEG.auf+8){r.boost=Math.max(r.boost,STEG.turbo);if(me){stats.steg=(stats.steg||0)+1;toast('STEG GEMEISTERT!',1.2,'good');SFX.boost();burst(r,0xffd23f,22);}}}}
  if(h&&!r.air){if(!r.stegH){r.stegVon=k.x;r.stegS=k.s;}r.stegH=h;}else r.stegH=0;}
 // Wandritt (Kuckucksuhr): im Flug knapp an der Hauswand entlang laedt Turbo, Beruehren verliert die Ladung
-const WAND={nah:4.7,fest:6.92,voll:.9,turbo:1.2};
+const WAND={nah:8.2,fest:9.95,voll:.9,turbo:1.2,frei:3.2,rand:2.45};
+// Im Wandritt-Fenster geht die Flugbahn fuer den Spieler bis kurz vor die Hauswand auf; an den Enden laeuft die Breite weich aus
+function wandWeit(r,me){if(!me||!course.wandritt||worldMode||r.mesh?.userData.tf?.cur!=='plane')return 0;for(const [d,sd] of course.wandritt)if(sd*r.offset>0){const x=lapDist(r.distance-d+26);if(x<100)return clamp(Math.min(x,100-x)/18,0,1);}return 0;}
 function wandTick(r,dt){const o=Math.abs(r.offset);if(r.mesh?.userData.tf?.cur!=='plane'||!course.wandritt.some(([d,sd])=>sd*r.offset>0&&lapDist(r.distance-d+26)<100)||o<WAND.nah||r.speed<16){r.wandT=Math.max(0,(r.wandT||0)-dt*2);return;}
  if(o>WAND.fest){if(r.wandT>.4)toast('ZU NAH!',.7,'bad');r.wandT=0;return;}
  r.wandT=(r.wandT||0)+dt;const sd=Math.sign(r.offset),t=tanAt(r.distance);if(frame%2===0)emit(r.x+sd*t.z*1.7,(r.mesh.position.y||0)+.8,r.z-sd*t.x*1.7,r.wandT>.7?0xffd23f:0xffffff,-t.x*7,1+Math.random()*2,-t.z*7,.35);
@@ -6844,7 +6846,7 @@ function update(dt){
    // Elemente-Parcours (R39): See und Flug fuehren wie eine Steilkurve - sonst glitt das Kart neben
    // die Bootsspur oder in der Luft neben die Flugbahn (bis 28 m Versatz)
    const elZ=elems.length&&!lp&&!farOff?elemAt(r.distance):null,inElem=!!elZ&&!(elZ.kind==='bach'&&worldMode&&soloWelt()),soft=!!(czn&&!czn.spec.hills.length)||inElem;
-   if(inRoll||inElem){const tn=tanAt(r.distance),free=lp?6.2:soft?5.8:rollFree(r.distance,3.2),ao=Math.abs(r.offset),ex=ao-free;
+   if(inRoll||inElem){const ww=inElem?wandWeit(r,me):0,tn=tanAt(r.distance),free=lp?6.2:soft?5.8+WAND.frei*ww:rollFree(r.distance,3.2),ao=Math.abs(r.offset),ex=ao-free;
     const sg=Math.sign(r.offset)||1,ox=tn.z*sg,oz=-tn.x*sg,vn=r.vx*ox+r.vz*oz;
     if(ex>0){
      // Haltekraft waechst mit dem Abstand: im freien Band nur der sanfte Grundzug (siehe unten),
@@ -6858,7 +6860,7 @@ function update(dt){
      r.x-=ox*pull;r.z-=oz*pull;r.offset=sg*(Math.abs(r.offset)-pull);
      // Harte Grenze an der sichtbaren Energiewand (8.75): bis knapp davor haengen, aber nie
      // durch sie durch - und immer noch auf der Fahrbahn (onRoad greift unter 8.6).
-     const cap=Math.min(free+6,8.45),ab=Math.abs(r.offset);
+     const cap=Math.min(free+6,8.45+WAND.rand*ww),ab=Math.abs(r.offset);
      if(ab>cap){const back=worldMode?Math.min(ab-cap,dt*13):ab-cap;r.x-=ox*back;r.z-=oz*back;r.offset=sg*(ab-back);}
      // Fahrtrichtung zurueckfuehren, je weiter aussen desto deutlicher
      r.h+=angleDiff(Math.atan2(tn.x,tn.z),r.h)*Math.min(1,dt*(1.0+ex*.9));}
@@ -6875,7 +6877,7 @@ function update(dt){
       if(vn>vcap){const exv=vn-vcap,sp0=Math.hypot(r.vx,r.vz);
        r.vx-=ox*exv;r.vz-=oz*exv;
        const sp1=Math.hypot(r.vx,r.vz);if(sp1>.01&&sp0>.01){const f=sp0/sp1;r.vx*=f;r.vz*=f;}}
-      const pull=Math.min(ao*.5,dt*(2.2+g*2.6));
+      const pull=Math.min(ao*.5,dt*(2.2+g*2.6)*(1-.92*ww));
       r.x-=ox*pull;r.z-=oz*pull;r.offset=sg*(ao-pull);
       // Winkel-Klemme: maximal ~20 Grad schraeg zur Bahn. Die Lenkrate einer Rollzone
       // (Grip 2,3) schlaegt jede weiche Nachfuehrung - ohne Klemme stand das Kart quer zur
