@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 166: Riesenraupe im Neon-Pilzwald (1.0.69)
+
+- Nach der zweiten Schlucht kriecht eine rund 70 m lange Raupe mit Trachtenhut und Haferlschuhen quer über die Fahrbahn (`raupe.mjs`, `assets/raupe.glb`, `art/r166/raupe.mjs`).
+- Durch den Leib läuft im Takt eine Welle. Unterm Buckel geht es mit Turbo durch, mitten drunter gibt es mehr Schub und einen Taler.
+- Wo der Leib auf der Straße liegt, federt er: Er wird platt gedrückt und wirft das Kart drüber. Er bleibt platt, bis auch die Kamera vorbei ist.
+- Gegner zielen auf den höchsten Buckel bei ihrer Ankunft, schwache Fahrer halten ihre Spur.
+- Riesenfiguren und Laternen halten Abstand zur Raupe.
+
 ## Runde 165: Jetskis, Wellen und Schneespuren (1.0.68)
 
 - **Jetski statt Boot**: Auf dem Wasser wird jedes Kart zum Jetski (`jetski.mjs`, mit Tests). Er legt sich in die Kurve und zieht Ringe hinter sich her. Der Drache behaelt sein altes Boot.
