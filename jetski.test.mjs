@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {RUMPF,DECK,SITZ,schale,wellen,WELLE,wellenSprung,lage} from './jetski.mjs';
+test('Schale: geschlossen und Normalen zeigen nach aussen',()=>{for(const s of [RUMPF,DECK,SITZ]){const {pos,idx}=schale(s),K=new Map();let V=0;const P=i=>pos.slice(i*3,i*3+3);for(let i=0;i<idx.length;i+=3){const t=idx.slice(i,i+3),[a,b,c]=t.map(P);V+=(a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;for(let j=0;j<3;j++){const k=[t[j],t[(j+1)%3]].sort((x,y)=>x-y).join();K.set(k,(K.get(k)||0)+1);}}assert.ok(V>0,'Volumen '+V);assert.ok([...K.values()].every(n=>n===2));}});
+test('Wellen bleiben vom Ufer weg und kommen im festen Abstand',()=>{const w=wellen(10,200);assert.ok(w.length>=4&&w[0]>=10+WELLE.rand&&w.at(-1)<=200-WELLE.rand+1e-9);for(let i=1;i<w.length;i++)assert.equal(Math.round(w[i]-w[i-1]),WELLE.abstand);assert.deepEqual(wellen(0,30),[]);});
+test('Sprung landet vor der naechsten Welle',()=>{for(const v of [16,24,32,40])for(const g of [18,24,30]){const vy=wellenSprung(v,g);assert.ok(2*vy/g*v<WELLE.abstand*1.25||vy===5,`${v} ${g}`);}});
+test('Lage: rechts lenken legt nach rechts, Bug hebt sich mit Tempo',()=>{assert.ok(lage(1,30).z<0&&lage(-1,30).z>0&&lage(0,30).x<lage(0,0).x);});

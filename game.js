@@ -47,6 +47,7 @@ import {CUPS,TRACK_ORDER,cupTracks,cupOf,trophyKey,trophyIcon,cupById,weekCup} f
 import {QU,zug,balg,wind,falteAt,tasteAt,taste,quetschSpur} from './quetsch.mjs';
 import {GR as GRF,kralle,hub,greifSpur} from './greifer.mjs';
 import {KUH,hufH,hufSeit,wellenR,hufSperrt,milch,kuhSpur} from './kuh.mjs';
+import {RUMPF,DECK,SITZ,schale,wellen,WELLE,wellenSprung,lage} from './jetski.mjs';
 import {YETI,stockAt,schwung,stockTrifft,inDaube,yetiSpur} from './yeti.mjs';
 import {KRAKE,armK,armWarn,gliedWinkel,armTrifft,armWelle,krakeSpur} from './krake.mjs';
 import {MAUL,maulAuf,maulWarn,imMaul,maulBeisst,maulSpur} from './saurier.mjs';
@@ -1257,7 +1258,7 @@ function syncGlider(r,dt,spin){const g=r.mesh.userData.glider;if(!g)return;
  g.rotation.order='YXZ';g.rotation.set(-r.mesh.rotation.x*.75,-spin,-r.mesh.rotation.z*.65-(r.steerS||0)*.09+Math.sin(elapsed*3+r.id)*.025*open);
  g.scale.set(.09+.91*open,.17+.83*open,.28+.72*open);g.position.y=-1.1*(1-open)+Math.sin(elapsed*4+r.id)*.045*open;
  if(r.id===0&&r.gliding&&!r.gliderSeen&&state==='race'){r.gliderSeen=true;toast('PILZGLEITER!  DRIFT = TRICK',1.3,'good');}}
-function kart(color,goldLook=false,dtype=0,style){let g;if(P.kart){g=new T.Group();const body=cloneProto(kartProto(dtype,style));applyTint(body,'BodyPaint',color,goldLook?{metalness:.65,roughness:.28}:null);g.add(body);
+function kart(color,goldLook=false,dtype=0,style){let g;if(P.kart){g=new T.Group();const body=cloneProto(kartProto(dtype,style));applyTint(body,'BodyPaint',color,goldLook?{metalness:.65,roughness:.28}:null);g.add(body);g.userData.koerper=body;
   const wheels=[];if(P.kartwheel&&style!=='drache'&&style!=='schlitten')for(const [x,y,z,s,w] of [[-1,.42,1,1,1],[1,.42,1,1,1],[-1.05,.48,-.9,1.14,1.3],[1.05,.48,-.9,1.14,1.3]]){const piv=new T.Group(),wh=cloneProto(P.kartwheel);piv.position.set(x,y,z);wh.scale.set(w*(x>0?-1:1),s,s);piv.add(wh);g.add(piv);wheels.push({piv,wh,front:z>0,r:y,dir:1});}
   const dproto=P[(DRIVERS[dtype]||DRIVERS[0]).k]||P.driver;
   let driver=null;if(dproto){driver=cloneProto(dproto);applyTint(driver,'CapPaint',goldLook?0xffd23f:color);driver.position.set(0,.95,-.35);g.add(driver);}
@@ -1381,7 +1382,7 @@ function syncKartInstances(){if(!kartInst)return;for(const r of racers){const u=
  if(!u.tail){const mk=(c,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));r.mesh.add(m);return m;};u.tail=mk(0xffa53d,.44,.2);u.tail.position.set(0,.42,-1.02);u.brk=mk(0xff2222,.4,.16);u.brk.position.set(0,.28,-1.04);}
  u.tail.visible=state==='race'&&r.boost>0;if(u.tail.visible)u.tail.scale.setScalar(1+Math.sin(elapsed*22+r.id)*.12);
  u.brk.visible=state==='race'&&r===racers[0]&&r.speed>2&&(held('ArrowDown')||held('KeyS'));
-  const bm=kartInst.bmap[i];if(bm)for(const p of bm.g.meshes)p.im.setMatrixAt(bm.i,r.mesh.matrixWorld);const dm=kartInst.dmap[i];if(dm){for(const p of dm.g.meshes)p.im.setMatrixAt(dm.i,u.parts.driver.matrixWorld);if(dm.g.pose&&r.mood)for(let a=0;a<4;a++){dm.g.pose[a].array.set(r.mood.pose.slice(a*4,a*4+4),dm.i*4);dm.g.pose[a].needsUpdate=true;}}u.parts.wheels.forEach((w,k)=>{for(const p of kartInst.wheel)p.im.setMatrixAt(i*4+k,w.wh.matrixWorld);});}
+  const bm=kartInst.bmap[i];if(bm){const weg=u.tf?.jet&&u.tf.k.boat>=.45;for(const p of bm.g.meshes)p.im.setMatrixAt(bm.i,weg?_zeroM:r.mesh.matrixWorld);}const dm=kartInst.dmap[i];if(dm){for(const p of dm.g.meshes)p.im.setMatrixAt(dm.i,u.parts.driver.matrixWorld);if(dm.g.pose&&r.mood)for(let a=0;a<4;a++){dm.g.pose[a].array.set(r.mood.pose.slice(a*4,a*4+4),dm.i*4);dm.g.pose[a].needsUpdate=true;}}u.parts.wheels.forEach((w,k)=>{for(const p of kartInst.wheel)p.im.setMatrixAt(i*4+k,w.wh.matrixWorld);});}
  for(const p of kartInst.wheel)p.im.instanceMatrix.needsUpdate=true;
  for(const gr of kartInst.groups.concat(kartInst.bodies))for(const p of gr.meshes)p.im.instanceMatrix.needsUpdate=true;}
 // R108: glaenzende Pfeile mit Verlauf und heller Kante auf dunklem Glas (Rollzonen, Achterbahn-Abschuss)
@@ -1766,7 +1767,7 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
  {const lm=label('?','#ed6350','#fff9df',128,128),geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(boxes.length*3),3));boxQ=new T.Points(geo,new T.PointsMaterial({map:lm.map,size:1.1,transparent:true,depthWrite:false}));boxQ.frustumCulled=false;world.add(boxQ);lm.dispose();}
  umwHeben();riesigBau();taschenWeg();schleichFrei();bm('boxes');}
 // Neues Rennen auf derselben Strecke: Welt bleibt stehen, nur Fahrer & Zustand werden zurueckgesetzt (kein Ruckler beim Start)
-function resetRace(){arcadeReset();ridePhoto=null;photoPending=false;clearGroup(actors,kartsG);orbitFx.clear();topFx.clear();trailFx.clear();{const th=course?.theme;skidMesh.material.color.setHex(th==='ice'?0xdff2ff:th==='canyon'||th==='beach'?0x6e4a2a:th==='choco'?0x2e1a0c:0x14181f);skidMesh.material.opacity=th==='ice'?.5:.36;}hazards=[];shots=[];bombs=[];stormFx=[];fworks=[];for(const sh of shocks){sh.t=9;sh.m.visible=false;}roulette=null;cer=null;shake=0;lastPlace=8;leadAt=-99;wrongT=0;
+function resetRace(){arcadeReset();ridePhoto=null;photoPending=false;clearGroup(actors,kartsG);orbitFx.clear();topFx.clear();trailFx.clear();{const th=course?.theme;spurArt(th);}hazards=[];shots=[];bombs=[];stormFx=[];fworks=[];for(const sh of shocks){sh.t=9;sh.m.visible=false;}roulette=null;cer=null;shake=0;lastPlace=8;leadAt=-99;wrongT=0;
  for(let i=0;i<SKIDS;i++){skids[i].life=0;skidMesh.setMatrixAt(i,_zeroM);}skidMesh.instanceMatrix.needsUpdate=true;for(let i=0;i<SPARKS;i++){sparkPool[i].life=0;sparkMesh.setMatrixAt(i,_zeroM);}sparkMesh.instanceMatrix.needsUpdate=true;for(let i=0;i<PUFFS;i++){puffPool[i].life=0;puffMesh.setMatrixAt(i,_zeroM);}puffMesh.instanceMatrix.needsUpdate=true;
  for(const b of boxes)b.cooldown=0;for(const s of spores)s.cd=0;for(const r of rings)r.flash=0;for(const p of pads)p.squash=0;lightState=-2;setLights(0);
  placeRacers();drawMap();}
@@ -2331,6 +2332,7 @@ function buildElems(){const pal=WATER[course.theme]||WATER.forest,glow=!!theme.g
  const wallMat=stdMat({color:course.theme==='haunted'?0x3a3830:0x6b5a48,roughness:1,side:T.DoubleSide});
  const sandMat=stdMat({color:glow?0x3a4a7a:0xe6d3a0,roughness:1});
  const ringCol=course.theme==='lava'?0xff6a1a:theme.space?0xff4fd8:0x7cf3ff;
+ buildWellen(fx,pal);
  for(const z of elems){
   if(z.lake){const yF=z.water-z.plan.depth-2.5,H=x=>lakeHalf(z,x);
    lakeRibbon(z,(x,o)=>lakePt(z,x,-H(x),z.water,o),(x,o)=>lakePt(z,x,H(x),z.water,o),waterMat).castShadow=false;
@@ -2365,7 +2367,7 @@ function buildElems(){const pal=WATER[course.theme]||WATER.forest,glow=!!theme.g
 function buildBuoyInst(){const fx=elemFx;if(!fx||!fx.buoys.length)return;fx.buoyParts=elemInst('EL_Buoy',fx.buoys.map(()=>new T.Matrix4()));for(const p of fx.buoyParts){p.im.frustumCulled=false;p.im.castShadow=true;}}
 const _fp=new T.Vector3(),_fq=new T.Quaternion(),_fs=new T.Vector3(),_fe=new T.Euler(),_fm=new T.Matrix4(),_fm2=new T.Matrix4();
 // Wasser, Fische, Bojen und die Unterwasser-Sicht (animateWorld)
-function updateElems(dt,now){const fx=elemFx;if(!fx)return;
+function updateElems(dt,now){const fx=elemFx;if(!fx)return;ringeTick(dt);
  fx.shimmer.offset.set((now*.00002)%1,(now*.00005)%1);fx.caustic.offset.set((now*.00004)%1,(-now*.00003)%1);
  if(fx.buoyParts&&frame%2===0){fx.buoys.forEach((b,i)=>{_fp.set(b.x,b.y0+Math.sin(now*.0021+b.ph)*.18,b.z);_fq.setFromEuler(_fe.set(0,b.ph,Math.sin(now*.0017+b.ph)*.08));_fm.compose(_fp,_fq,_fs.setScalar(b.s));
    for(const p of fx.buoyParts)p.im.setMatrixAt(i,_fm2.multiplyMatrices(_fm,p.local));});for(const p of fx.buoyParts)p.im.instanceMatrix.needsUpdate=true;}
@@ -2380,13 +2382,34 @@ function updateElems(dt,now){const fx=elemFx;if(!fx)return;
  if(fx.uw>.5&&!fx.uwOn){fx.bg0=scene.background;scene.background=fx.uwCol;fx.uwOn=true;}else if(fx.uw<=.5&&fx.uwOn){scene.background=fx.bg0;fx.uwOn=false;}
  if(fx.uw>.5&&frame%3===0)emit(c.x+(Math.random()-.5)*6,c.y-1.5-Math.random()*2,c.z+(Math.random()-.5)*6,0xcff6ff,0,5+Math.random()*2,0,.5);}
 // ---------- Verwandlung: Rennboot, Tauchboot, Flugzeug (Blender-Teile am Kart, je nach Element)
-const TF_FORMS=['boat','dive','plane'],TF_TOAST={boat:'RENNBOOT!',dive:'TAUCHGANG!',plane:'FLUGZEUG!'};
+const TF_FORMS=['boat','dive','plane'],TF_TOAST={boat:'JETSKI!',dive:'TAUCHGANG!',plane:'FLUGZEUG!'};
 function tfPart(name){const src=P.transform;if(!src)return null;let hit=null;src.traverse(o=>{if(!hit&&o.name===name)hit=o;});return hit?cloneProto(hit):null;}
+// Jetski (jetski.mjs): Rumpf, Lackdeck, Sitzbank und Lenker - ersetzt auf dem Wasser das ganze Kart, die Fahrerfigur bleibt sitzen
+function jetskiProto(){if(P._jetski)return P._jetski;const S=st=>{const q=schale(st),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setIndex(q.idx);g.computeVertexNormals();return g.toNonIndexed();},
+ st=(a,b,r,r2=r)=>{const A=new T.Vector3(...a),d=new T.Vector3(...b).sub(A),l=d.length(),g=new T.CylinderGeometry(r2,r,l,8);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));g.translate(...A.add(d.multiplyScalar(l/2)).toArray());return g.toNonIndexed();},
+ bx=(w,h,d,x,y,z,rx=0)=>new T.BoxGeometry(w,h,d).rotateX(rx).translate(x,y,z).toNonIndexed(),F=[];
+ const f=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3);_col.setHex(c);for(let i=0;i<n;i++)a.set([_col.r,_col.g,_col.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');F.push(g);};
+ f(S(RUMPF),0xfff6e6);f(S(SITZ),0x20262c);f(bx(1.1,.07,.4,0,.78,-2.08),0xffc81e);f(st([0,.12,-2.2],[0,.1,-2.6],.2,.16),0x59636a);f(st([0,1.15,1.05],[0,1.62,.62],.1),0x59636a);f(bx(.86,.42,.06,0,1.55,1.12,-.5),0x9fdcf0);
+ for(const q of [-1,1]){f(st([q*1.05,.62,-1.9],[q*.98,.76,1.1],.075),0x20262c);f(st([q*.98,.76,1.1],[q*.2,1.04,2.45],.075,.05),0x20262c);f(st([0,1.58,.66],[q*.66,1.72,.48],.05),0x20262c);f(st([q*.42,1.68,.55],[q*.72,1.74,.46],.08),0xffc81e);f(new T.SphereGeometry(.13,10,8).translate(q*.34,1.1,1.95).toNonIndexed(),0xfff3c0);f(st([q*.72,.98,-1.9],[q*.84,1,.5],.045),0xffffff);}
+ const root=new T.Group(),deck=S(DECK),a=new T.Mesh(deck,stdMat({name:'BoatPaint',color:0xffffff,roughness:.32,metalness:.1})),b=new T.Mesh(mergeGeometries(F),stdMat({name:'JetskiRest',vertexColors:true,roughness:.45}));root.add(a,b);markShared(root);return P._jetski=root;}
+// Wellen auf jeder Bootsstrecke: drueberfahren hebt ab, in der Luft ist Zeit fuer einen Trick
+// Ringe im Wasser hinter den Jetskis: ein gemeinsames Netz, jeder Ring waechst und verblasst
+const RINGE=72,_riM=new T.Matrix4(),_riC=new T.Color();
+function buildRinge(fx){if(!P._ring){const g=new T.RingGeometry(.84,1,28,4);g.setAttribute('color',new T.Float32BufferAttribute(Array.from({length:5*29},(_,i)=>[0,.6,1,.45,0][i/29|0]).flatMap(v=>[v,v,v]),3));g.rotateX(-Math.PI/2);P._ring=g;sharedGeo.add(g);}
+ const m=new T.InstancedMesh(P._ring,new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}),RINGE);m.frustumCulled=false;m.renderOrder=3;_riM.makeScale(0,0,0);for(let i=0;i<RINGE;i++){m.setMatrixAt(i,_riM);m.setColorAt(i,_riC.setScalar(0));}world.add(m);fx.ringe={m,i:0,l:Array.from({length:RINGE},()=>({t:9,x:0,y:0,z:0,s:1}))};}
+function ringSetzen(r){const R=elemFx?.ringe;if(!R||r.air||(r.riT||0)>elapsed||Math.abs(r.speed)<5)return;r.riT=elapsed+(r.id===0?.08:.22);_fp.set(0,0,-1.7);r.mesh.localToWorld(_fp);const q=R.l[R.i=(R.i+1)%RINGE];q.t=0;q.x=_fp.x;q.y=_fp.y+.07;q.z=_fp.z;q.s=.8+Math.min(1.2,Math.abs(r.speed)/30);}
+function ringeTick(dt){const R=elemFx?.ringe;if(!R)return;let da=false;R.l.forEach((q,i)=>{if(q.t>1.5)return;da=true;q.t+=dt;const k=Math.min(1,q.t/1.4),g=k>=1?0:q.s*(.35+1.9*Math.sqrt(k));_riM.makeScale(g,1,g).setPosition(q.x,q.y,q.z);R.m.setMatrixAt(i,_riM);R.m.setColorAt(i,_riC.setScalar(.07*(1-k)*(1-k)));});if(da){R.m.instanceMatrix.needsUpdate=true;R.m.instanceColor.needsUpdate=true;}}
+function buildWellen(fx,pal){fx.wellen=[];if(elems.some(z=>z.lake))buildRinge(fx);if(!P._welle){const w=WELLE.breite,n=30,m=14,pos=[],col=[],ix=[];for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const u=i/n*2-1,v=j/m*2-1,e=Math.pow(Math.max(0,1-u*u),.6),k=v+.12,y=WELLE.hoch*e*Math.pow(Math.cos(Math.max(-1,Math.min(1,k))*Math.PI/2),1.5);pos.push(u*w/2,y,v*2.5+u*u*2.4);const c=Math.min(1,Math.max(0,(y/WELLE.hoch-.8)*5+Math.sin(i*2.7+j*1.9)*.3*(y>WELLE.hoch*.5?1:0)));col.push(.2+.8*c,.62+.38*c,.72+.28*c);}
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+m+1;ix.push(a,a+1,b,b,a+1,b+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();P._welle=g;sharedGeo.add(g);}
+ const mt=stdMat({color:new T.Color(pal[0]).lerp(new T.Color(0xffffff),.7),vertexColors:true,roughness:.2,side:T.DoubleSide});
+ for(const z of elems)if(z.lake)for(const pc of z.plan.pieces)if(pc.type==='boat')for(const x of wellen(pc.x0,pc.x1)){const p=lakePt(z,x,0,z.water-.06),q=lakePt(z,x+1,0,z.water),o=new T.Mesh(P._welle,mt);o.position.copy(p);o.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);o.receiveShadow=true;world.add(o);fx.wellen.push({d:lapDist(z.s+x),o,ph:x*.6});}}
+function wellenTick(r,me){if(r.air||r.speed<WELLE.min||(r.weT||0)>elapsed||r.mesh?.userData.tf?.cur!=='boat')return;for(const w of elemFx.wellen){const q=wrapDiff(r.distance,w.d);if(q<-1.2||q>1.4||Math.abs(r.offset)>WELLE.breite*.47)continue;
+  r.weT=elapsed+.5;r.air=true;r.airT=0;r.trick=0;r.vy=wellenSprung(r.speed,G);r.y=(r.y||0)+.35;r.boost=Math.max(r.boost,.22);if(nearPlayer(r,60))elemBurst(r,[0xffffff,0xcff6ff,0x9fe6ff],me?16:8,1);if(me){SFX.splash();if(!r.weSeen){r.weSeen=true;toast('WELLE!  DRIFT = TRICK',1.2,'good');}}return;}}
 function attachTransform(g,color){if(!P.transform)return;const tf={cur:'kart',k:{boat:0,dive:0,plane:0}};
  const mk=names=>{const grp=new T.Group();for(const n of names){const q=tfPart(n);if(q)grp.add(q);}for(const m of ['BoatPaint','DivePaint','WingPaint'])applyTint(grp,m,color);grp.traverse(o=>{if(o.isMesh)o.castShadow=true;});grp.visible=false;g.add(grp);return grp;};
- tf.boat=mk(['TF_Boat']);tf.dive=mk(['TF_Dive','TF_DiveProp']);tf.plane=mk(['TF_Plane','TF_PlaneProp']);
+ const drache=!!g.userData.parts?.dino;if(drache)tf.boat=mk(['TF_Boat']);else{tf.jet=true;const j=cloneProto(jetskiProto());applyTint(j,'BoatPaint',color);j.traverse(o=>{if(o.isMesh)o.castShadow=true;});j.visible=false;g.add(j);tf.boat=j;}tf.dive=mk(['TF_Dive','TF_DiveProp']);tf.plane=mk(['TF_Plane','TF_PlaneProp']);
  tf.dprop=tf.dive.getObjectByName('TF_DiveProp');tf.pprop=tf.plane.getObjectByName('TF_PlaneProp');g.userData.tf=tf;}
-function resetTransform(u){const tf=u.tf;if(!tf)return;tf.cur='kart';for(const f of TF_FORMS){tf.k[f]=0;tf[f].visible=false;}if(u.parts)for(const w of u.parts.wheels)w.piv.scale.setScalar(1);}
+function resetTransform(u){const tf=u.tf;if(!tf)return;tf.cur='kart';for(const f of TF_FORMS){tf.k[f]=0;tf[f].visible=false;}if(u.koerper)u.koerper.visible=true;if(u.parts)for(const w of u.parts.wheels)w.piv.scale.setScalar(1);}
 function elemBurst(r,cols,n,up){const p=r.mesh.position;for(let i=0;i<n;i++)emit(p.x+(Math.random()-.5)*2.4,p.y+.4+Math.random(),p.z+(Math.random()-.5)*2.4,cols[i%cols.length],(Math.random()-.5)*9,up*(3+Math.random()*6),(Math.random()-.5)*9,.45+Math.random()*.4);}
 function syncTransform(r,dt){const u=r.mesh.userData,tf=u.tf;if(!tf)return;let form='kart',z=null;
  if(elems.length){const st=elemSt(r.distance);z=st.z;form=st.form;
@@ -2402,15 +2425,16 @@ function syncTransform(r,dt){const u=r.mesh.userData,tf=u.tf;if(!tf)return;let f
  for(const f of TF_FORMS){const g=tf[f],want=tf.cur===f?1:0;tf.k[f]+=(want-tf.k[f])*Math.min(1,dt*9);if(!want&&tf.k[f]<.004)tf.k[f]=0;
   const k=tf.k[f];g.visible=k>0;if(k>0)g.scale.setScalar(.12+.88*k);if(f!=='dive')wheels=Math.min(wheels,1-k);}
  if(u.parts)for(const w of u.parts.wheels)w.piv.scale.setScalar(Math.max(.001,wheels));
+ if(tf.jet&&u.koerper)u.koerper.visible=tf.k.boat<.45;
  if(tf.k.dive>0&&tf.dprop)tf.dprop.rotation.z+=dt*(6+Math.abs(r.speed)*.9);
  if(tf.k.plane>0&&tf.pprop)tf.pprop.rotation.z+=dt*(30+Math.abs(r.speed));
  if(tf.cur!=='kart'&&u.underglow)u.underglow.visible=false;
  // Boot schaukelt, Flugzeug legt sich in die Kurve und schwebt
- if(tf.k.boat>0){const k=tf.k.boat;r.mesh.position.y+=Math.sin(elapsed*5.2+r.id)*.12*k;r.mesh.rotateZ(Math.sin(elapsed*3.1+r.id*2)*.05*k);r.mesh.rotateX(-.07*k*Math.min(1,Math.abs(r.speed)/30));}
+ if(tf.k.boat>0){const k=tf.k.boat;r.mesh.position.y+=Math.sin(elapsed*5.2+r.id)*.12*k;r.mesh.rotateZ(Math.sin(elapsed*3.1+r.id*2)*.05*k);if(tf.jet){const l=lage(r.steerS||0,r.speed);r.mesh.rotateZ(l.z*k);r.mesh.rotateX((l.x+(r.air?-Math.max(-.3,Math.min(.35,(r.vy||0)*.03)):0))*k);}else r.mesh.rotateX(-.07*k*Math.min(1,Math.abs(r.speed)/30));}
  if(tf.k.plane>0){const k=tf.k.plane;r.mesh.rotateZ(-(r.steerS||0)*.5*k);r.mesh.position.y+=Math.sin(elapsed*2.3+r.id)*.22*k;}
  // Spuren: Gischt am Boot, Blasen beim Tauchen, Kondensstreifen an den Fluegelspitzen
  if(tf.cur!=='kart'&&frame%2===0&&Math.abs(r.speed)>6&&nearPlayer(r,70)){
-  if(tf.cur==='boat')for(const sx of [-1.3,1.3]){_fp.set(sx,.2,-1.9);r.mesh.localToWorld(_fp);emit(_fp.x,_fp.y,_fp.z,0xffffff,(Math.random()-.5)*3+sx*1.5,3+Math.random()*3,(Math.random()-.5)*3,.35);}
+  if(tf.cur==='boat')ringSetzen(r);if(tf.cur==='boat')for(const sx of [-1.3,1.3]){_fp.set(sx,.2,-1.9);r.mesh.localToWorld(_fp);emit(_fp.x,_fp.y,_fp.z,0xffffff,(Math.random()-.5)*3+sx*1.5,3+Math.random()*3,(Math.random()-.5)*3,.35);}
   else if(tf.cur==='dive'){_fp.set((Math.random()-.5)*1.6,.9,-2.1);r.mesh.localToWorld(_fp);emit(_fp.x,_fp.y,_fp.z,0xcff6ff,(Math.random()-.5)*1.5,6+Math.random()*3,(Math.random()-.5)*1.5,.55);}
   else for(const sx of [-2.9,2.9]){_fp.set(sx,.85,-.1);r.mesh.localToWorld(_fp);emit(_fp.x,_fp.y,_fp.z,0xf4fbff,0,4,0,.5);}}}
 // ---------------------------------------------------------------- R60 Wiesnland-Herausforderungen (challenge.mjs)
@@ -5800,9 +5824,13 @@ function dropConfettiBit(x,y,z,col){const i=confettiIdx++%CONFETTI,c=confettiPoo
 function emit(x,y,z,color,vx,vy,vz,life=.5){const i=sparkIdx++%SPARKS,s=sparkPool[i];s.x=x;s.y=y;s.z=z;s.vx=vx;s.vy=vy;s.vz=vz;s.life=life;sparkMesh.setColorAt(i,_col.setHex(color));sparkMesh.instanceColor.needsUpdate=true;}
 function burst(r,color,n=5){const p=r.mesh.position;for(let i=0;i<n;i++){const a=Math.random()*TAU;emit(p.x,p.y+.5,p.z,color,Math.sin(a)*4,2+Math.random()*3,Math.cos(a)*4,.6);}}
 const marks=new T.Group();scene.add(marks);
-const markGeo=new T.PlaneGeometry(.32,.95);markGeo.rotateX(-Math.PI/2);sharedGeo.add(markGeo);
+const markGeo=new T.PlaneGeometry(.46,1.15);markGeo.rotateX(-Math.PI/2);sharedGeo.add(markGeo);
 // R67: mehr und laenger liegende Spuren, Farbe je Untergrund (Eis hell, Sand/Schoko braun), auch beim Dreher
-const SKIDS=LITE?160:420,skidMesh=fxMesh(markGeo,new T.MeshBasicMaterial({color:0x14181f,transparent:true,opacity:.36,depthWrite:false}),SKIDS),skids=Array.from({length:SKIDS},()=>({x:0,y:0,z:0,a:0,life:0}));let skidIdx=0;
+// Karte "Make Snow React": in weichem Boden (Schnee, Sand, Matsch) dunkle Rinne mit hellem Wulst links und rechts, auf Asphalt weicher Abrieb mit Profil
+function spurTex(weich){const k='_spur'+weich;if(P[k])return P[k];const c=document.createElement('canvas');c.width=64;c.height=128;const q=c.getContext('2d'),im=q.createImageData(64,128),d=im.data;for(let y=0;y<128;y++)for(let x=0;x<64;x++){const u=Math.abs(x/63*2-1),e=Math.min(1,Math.min(y,127-y)/22),n=.86+.14*Math.sin(x*1.7+y*.9)*Math.sin(y*.37),pr=(Math.floor(y/8+u*1.4)%2)*.25+.75;let v,a;if(weich){const wulst=Math.exp(-(((u-.8)/.13)**2)),rinne=u<.62?1:Math.max(0,1-(u-.62)/.12);v=wulst>rinne*.6?255:Math.round(255*(.34+.16*(pr-.75)*4*(u<.55?1:0)));a=Math.max(wulst*.85,rinne*.8)*e*n;}else{v=255;a=(u<.6?1:Math.max(0,1-(u-.6)/.22))*e*n*pr;}const i=(y*64+x)*4;if(weich){d[i]=d[i+1]=d[i+2]=v;d[i+3]=Math.round(255*a);}else{d[i]=d[i+1]=d[i+2]=Math.round(255*a);d[i+3]=255;}}
+ q.putImageData(im,0,0);const t=new T.CanvasTexture(c);if(weich)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return P[k]=t;}
+function spurArt(th){const w=th==='ice'||th==='canyon'||th==='beach'||th==='choco',m=skidMesh.material;if(!!m.map!==w){m.map=w?spurTex(1):null;m.alphaMap=w?null:spurTex(0);m.needsUpdate=true;}m.color.setHex(th==='ice'?0xeaf4ff:th==='canyon'||th==='beach'?0xd9b184:th==='choco'?0x7a4a2a:0x14181f);m.opacity=w?.8:.4;}
+const SKIDS=LITE?160:420,skidMesh=fxMesh(markGeo,new T.MeshBasicMaterial({color:0x14181f,transparent:true,opacity:.36,depthWrite:false,alphaMap:spurTex(0)}),SKIDS),skids=Array.from({length:SKIDS},()=>({x:0,y:0,z:0,a:0,life:0}));let skidIdx=0;
 function setSkid(i,s){if(s.life<=0){skidMesh.setMatrixAt(i,_zeroM);return;}_e.set(0,s.a,0);_q.setFromEuler(_e);_m.compose(_v.set(s.x,s.y,s.z),_q,_s.set(Math.min(1,s.life*.4),1,1));skidMesh.setMatrixAt(i,_m);}
 function dropSkid(x,y,z,angle){const i=skidIdx++%SKIDS,s=skids[i];s.x=x;s.y=y+.08;s.z=z;s.a=angle;s.life=9;setSkid(i,s);skidMesh.instanceMatrix.needsUpdate=true;}
 // R101: weicher Rauch - Billboards mit bauschiger Textur statt durchsichtiger Kugeln
@@ -6907,7 +6935,7 @@ function update(dt){
       if(!soft&&Math.abs(dh)>.35)r.h=th+Math.sign(dh)*.35;}
      if(lp)r.h+=angleDiff(Math.atan2(tn.x,tn.z),r.h)*(1-Math.exp(-dt*1.4));}}}
   if(hpipes.length)halfpipeStep(r,dt,me);
-  vertical(r,dt);
+  vertical(r,dt);if(elemFx?.wellen?.length)wellenTick(r,me);
   if(!r.air&&!inRoll&&Math.abs(r.offset)<ROAD_HALF&&!r.rampY){const toGap=gaps.find(g=>{const a=wrapDiff(g.start,r.distance);return a>0&&a<95;});if(!toGap)r.safeD=lapDist(r.distance);}
   if(r.lastMT){r.mts=(r.mts||0)+(r.lastMT==='ultra'?100:r.lastMT==='super'?10:1);if(me){stats.mt[r.lastMT]++;SFX.mt(r.lastMT);const combo=comboStep(r,elapsed);if(combo>=2){stats.maxCombo=Math.max(stats.maxCombo||0,combo);if(r.spores<MAX_SPORES)r.spores++;SFX.combo(combo);toast(`${MT_LABEL[r.lastMT]} · COMBO ×${combo}`,1,'mt-'+r.lastMT);}else toast(MT_LABEL[r.lastMT]+'!',.8,'mt-'+r.lastMT);const p=r.mesh.position;for(let i=0;i<14;i++){const a=Math.random()*TAU;emit(p.x,p.y+.4,p.z,MT_COLORS[r.lastMT],Math.sin(a)*3-Math.sin(r.h)*6,1+Math.random()*2,Math.cos(a)*3-Math.cos(r.h)*6,.5);}}r.lastMT=null;}
   // R52: Aufladen, dann seitlich ausscheren; Bruecken/Kreuzungen werden ausgeschlossen.
@@ -6938,7 +6966,7 @@ function update(dt){
   if(!r.air&&Math.abs(r.speed)>11&&nearPlayer(r,60)){if((r.driftDir||Math.abs(r.slide)>3)&&frame%2===0){const dust=offroad;for(const side of [-1,1])dropSmoke(r.x-sx*1.05+cz*side*.85,(r.y||0)+.25,r.z-cz*1.05-sx*side*.85,-sx*1.4+(Math.random()-.5)*1.6,-cz*1.4+(Math.random()-.5)*1.6,dust?dustColOf():0xeef2f5,dust?1.1:.85);}else if(offroad&&frame%3===0)dropSmoke(r.x-sx*1.2,(r.y||0)+.2,r.z-cz*1.2,-sx*1.8+(Math.random()-.5)*1.4,-cz*1.8+(Math.random()-.5)*1.4,dustColOf(),.9);}
   if(r.driftDir&&!r.air&&frame%2===0&&nearPlayer(r,90)){const lvl=miniTurbo(r.drift)?.[2]||null;if(lvl)for(const side of [-1,1])emit(r.x-sx*1.3+cz*side*.9,r.y+.25,r.z-cz*1.3-sx*side*.9,MT_COLORS[lvl],-sx*3+(Math.random()-.5)*3,1.5+Math.random()*2,-cz*3+(Math.random()-.5)*3,.3);}
   // Reifenspuren liegen flach am Boden - an der Halfpipe-Wand landeten sie sonst hinter der Pipe im Gras (R52)
-  if(!r.air&&!(r.hpOn&&Math.abs(r.offset)>HP.flat-.6)&&(r.driftDir||Math.abs(r.slide)>2.2||(r.spinO>0&&Math.abs(r.speed)>3))&&(Math.abs(r.speed)>8||r.spinO>0)&&frame%3===0&&nearPlayer(r,70))for(const side of [-1,1])dropSkid(r.x-sx*.9+cz*side*.85,r.y,r.z-cz*.9-sx*side*.85,r.h);
+  if(!r.air&&!(r.hpOn&&Math.abs(r.offset)>HP.flat-.6)&&(r.driftDir||Math.abs(r.slide)>2.2||(r.spinO>0&&Math.abs(r.speed)>3))&&(Math.abs(r.speed)>8||r.spinO>0)&&frame%2===0&&r.mesh.userData.tf?.cur!=='boat'&&nearPlayer(r,70)||!r.air&&offroad&&skidMesh.material.map&&Math.abs(r.speed)>6&&frame%2===0&&nearPlayer(r,me?70:26))for(const side of [-1,1])dropSkid(r.x-sx*.9+cz*side*.85,r.y,r.z-cz*.9-sx*side*.85,r.h);
   if(me&&offroad&&r.combo){if(r.combo>=2)toast('COMBO WEG',.7,'bad');r.combo=0;}
  // Ueberkopf: kopfueber zieht das Kart eine Funkenspur
  {const lq3=loops.length?loopAt(r.distance):null;

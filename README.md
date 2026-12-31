@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 165: Jetskis, Wellen und Schneespuren (1.0.68)
+
+- **Jetski statt Boot**: Auf dem Wasser wird jedes Kart zum Jetski (`jetski.mjs`, mit Tests). Er legt sich in die Kurve und zieht Ringe hinter sich her. Der Drache behaelt sein altes Boot.
+- **Wellen zum Abspringen**: Auf den Wasserstuecken stehen Wellen quer zur Spur. Mit Schwung daruebergefahren heben sie ab, in der Luft ist Zeit fuer einen Trick.
+- **Spuren im Schnee und Sand**: Breiter, mit aufgeworfenem Rand, auch neben der Strecke.
+
+QA: 388 Tests; je ein Rennen auf Bucht und Eisstock-See bis ins Ziel, ohne haengende Karts; Leichtfassung nur auf dem Wasserstueck der Bucht. Nur mit Software-Grafik. Nicht geprueft: Schneespuren im Bild, echtes Handy, echte Xbox, Online-Rennen.
+
 ## Runde 164: Riesen-Quetschkommode in der Bierstraße (1.0.67)
 
 - **Bierstraße**: Kurz vor dem Ziel führt die Strecke durch eine 36 m hohe Quetschkommode mit Schnurrbart und Gamsbarthut, der Mund ist die Einfahrt. Der Balg geht im Takt der Polka auf und zu: Beim Zusammendrücken schiebt der Wind, beim Aufziehen bremst er leicht. Auf der Fahrbahn liegen sieben Tasten in einem Schwung, jede spielt ihren Ton; ab fünf gibt es Turbo und einen Taler.
