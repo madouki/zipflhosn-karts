@@ -6,6 +6,11 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 161: Riskante zweite Linie (1.0.64)
+
+- Wagnis-Steg (`steg.mjs`, `course.steg:[[Meter,Laenge,Seite,Art]]`) auf Bierstrasse (Biertisch) und Eisstock-See (Eisgrat): 3,5 m schmal, 1,7 m hoch, Taler obendrauf. Wer ihn ganz schafft, springt mit Turbo ab; wer herunterfaellt, faehrt unten weiter. Computer-Fahrer bleiben daneben.
+- Wandritt auf Kuckucksuhr-Flug (`course.wandritt`): im Flug knapp eine Sekunde dicht an der Hauswand laedt Turbo, Beruehren verliert die Ladung. Talerreihen zeigen die Linie.
+
 ## Runde 160: Alle Strecken auf Flächenkonflikte abgesucht, drei Stücke schneidiger (1.0.63)
 
 - Alle 13 Strecken alle 14 m links und rechts abgefahren und mit leicht verschobener Tiefenebene verglichen. Konfliktpixel vorher und nachher: Canyon Wasserbecken 1.063 auf 23, Bank 521 auf 14; Pilzgruppen 1.270 auf 19; Ballsaal-Bögen 560 auf 23; Strand der Bucht 1.241 auf 33; Stiftskirche Kaisersleise 1.474 auf 34.

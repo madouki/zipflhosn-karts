@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.js';
+import {STEG,stegHoehe,stegWand,stegLinie} from './steg.mjs';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
 import {armGlider,resetGlider,stepGlider} from './glider.mjs';
@@ -256,7 +257,7 @@ const courses=[
   boost:[4.6,8.4,14.0],
   boxes:[1.7,4.6,7.6,11.6,14.2],
   stands:[[16.6,18]]},
- {name:'Bierstraße',mut:[[119,0],[790,0]],minR:24,icon:'🍺',music:'polka',bgmRate:1.04,theme:'rainbow',seed:101,braeu:true,
+ {name:'Bierstraße',steg:[[512,60,1,'tisch']],mut:[[119,0],[790,0]],minR:24,icon:'🍺',music:'polka',bgmRate:1.04,theme:'rainbow',seed:101,braeu:true,
   look:{skyTop:0x160f4c,skyBottom:0xc8624a,fog:0x9a5560,fogNear:170,fogFar:760,exposure:1.2,hemiSky:0xffe2cc,hemiGround:0xb07050,hemiInt:1.75,sunCol:0xffd9a8,sunInt:2.7,sunPos:[80,90,70],fillCol:0x9a8cff,fillInt:.8,head:26},
   
   
@@ -303,7 +304,7 @@ const courses=[
   stands:[[.35,18]]},
  // R56 Graben-Flug (Nutzerwunsch: reine Flugstrecke durch einen Graben einer Weltraum-Festung): fast die ganze Runde
  // ist Flugschneise in 9 m Hoehe zwischen 24 m hohen Stahlwaenden; oben die Stationsoberflaeche mit Tuermen
- {name:'Kuckucksuhr-Flug',mut:[[116,12],[116,-12]],icon:'🕰️',uhr:true,
+ {name:'Kuckucksuhr-Flug',wandritt:[[504,-1],[622,1],[728,-1]],mut:[[116,12],[116,-12],[546,-5.9],[664,5.9],[770,-5.9]],icon:'🕰️',uhr:true,
   look:{skyTop:0x2b4fae,skyBottom:0xffc58a,fog:0xe2cfb4,fogNear:190,fogFar:640,exposure:1.12,hemiSky:0xfff0dc,hemiGround:0x5f6a3a,hemiInt:1.75,sunCol:0xffdca8,sunInt:3.1,sunPos:[-80,150,40],fillCol:0x9ab4ff,fillInt:.6,head:22,grass:0x4f8a3a,grassSpot:0x7fae4a,skirt:0x587c36,road:0x6d4c36,roadSpot:0x83603f,edge:0xf0c050,curbA:'#e0a030',curbB:'#7a2a1c',line:'#ffe2a0',glow:0,sea:0x3f86b0,foam:0xdff2f6,caps:[0xe0a030,0xd23a2a],leaves:[0x2f6b34,0x3f7f3a],hills:[0x3f7436,0x568a44],pennants:[0xd23a2a,0xffe2a0],chev:'#ffe2a0',space:false,stars:false,clouds:true,cloudCols:[0xfff0dc,0xffcf9a],magnetCol:0xf0b030},medals:[90,96,105],music:'uhr',theme:'fortress',seed:202,
   
   
@@ -356,7 +357,7 @@ const courses=[
   kroeten:[330,578]},
  // Eisstock-See: zugefrorener Bergsee - Glatteis (weniger Seitenhalt, Drift laedt schneller), Eisstoecke gleiten quer,
  // Eisbloecke zerspringen, Gletscherspalte, Eishoehle, Bobbahn (Halfpipe). snow:{firs,men,huts,cabin,chapel,lane}
- {name:'Eisstock-See',mut:[[640,7],[1977,3.5]],icon:'❄',music:'ice',bgmRate:.97,theme:'ice',seed:211,eisig:true,
+ {name:'Eisstock-See',steg:[[668,62,1,'eis']],mut:[[640,7],[1977,3.5]],icon:'❄',music:'ice',bgmRate:.97,theme:'ice',seed:211,eisig:true,
   look:{skyTop:0x2374e0,skyBottom:0xe2f4ff,fog:0xe4f0fb,fogNear:260,fogFar:820,exposure:1.1,hemiSky:0xe8f2ff,hemiGround:0x8a9cc8,hemiInt:1.55,sunCol:0xffe6c8,sunInt:3.4,road:0x7488ae,roadSpot:0x90a4c8,grass:0xeef4fc,grassSpot:0xd2e0f4},
   
   
@@ -1181,7 +1182,10 @@ function raiseH(d){let h=0;for(const q of raises){const span=lapDist(q.e-q.s),re
 // Bezugshoehe fuer posAt: die Fahrbahnebene selbst. groundAt taugt dafuer nicht, weil es
 // neben der Bahn die Boeschung mitrechnet - das Bild wuerde an der Zonengrenze springen.
 function roadRef(d,off){const [i,j,k]=tIdx(d);return TP.h[i]+(TP.h[j]-TP.h[i])*k-off*(TP.b[i]+(TP.b[j]-TP.b[i])*k);}
-function groundAt(d,off){const tr=trackAt(d);let base=tr.h-off*tr.b;
+let stege=[];
+const stegAt=(d,pad=0)=>{for(const s of stege){const x=lapDist(d-s.d+pad)-pad;if(x<=s.len+pad)return {s,x};}return null;};
+function groundAt(d,off){const g=grundAt(d,off);if(stege.length){const k=stegAt(d);if(k)g.y+=stegHoehe(k.s,k.x,off-k.s.off);}return g;}
+function grundAt(d,off){const tr=trackAt(d);let base=tr.h-off*tr.b;
  if(umw){const pw=platzW(d,off);if(pw&&Math.abs(off)<=pw+.3)return {y:base,rh:rampAt(d,off)};if(umw.berg&&!theme.space&&!inGap(d)){const e=Math.abs(off)-(shoulderOk(d,off)?SHOULDER+.3:8.9);if(e>0&&!(umw.G&&forkBand(d,off,1))&&umw.G){flatPt(d,off,_uP);base=Math.max(Math.min(base,tr.h)-e/1.5,bodenH(_uP.x,_uP.z)-.3);}else if(e>0)base=tr.h-clamp(off,-8.9,8.9)*tr.b;return {y:base,rh:rampAt(d,off)};}}
  // In der Halfpipe traegt die Wand (Bild) - flach gerechnet gibt es dort keine Boeschung, die abfaellt
  if(hpipes.length&&Math.abs(off)<HP.outer&&hpAt(d))return {y:base,rh:rampAt(d,off)};const edge=Math.abs(off)-(Math.abs(off)>8.6&&shoulderOk(d,off)?SHOULDER+.3:8.9);
@@ -1402,8 +1406,8 @@ const bprof=[];let bprofT=0;const bm=l=>{const n=performance.now();bprof.push([l
 let bauJetzt=false,builtSel=-1,worldDirty=true,boxInst=[],boxQ=null,mapBase=null,agravWalls=[],agravGates=[],UG_MAT=null,UG_GEO=null;
 // Jede gebaute Strecke bleibt als eigene Szenengruppe im Speicher: Zurueckwechseln = Gruppe tauschen (kein Neubau, kein Upload)
 const worldCache=new Map();
-const courseState=()=>({umw,leiFx,nfFx,saFx,krFx,yeFx,kuFx,riesen,braeuFx,kmFx,buFx,esFx,suFx,doFx,uhFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,bg:scene.background,fog:scene.fog,revealed:true,modSpot,talerSpots});
-function loadCourse(c){({umw,leiFx,nfFx,saFx,krFx,yeFx,kuFx,riesen,braeuFx,kmFx,buFx,esFx,suFx,doFx,uhFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,modSpot,talerSpots}=c);scene.background=c.bg;scene.fog=c.fog;applyTheme();regionen=c.world?.userData.regionen||[];if(SPAR)regTex?.dispose();regTex=null;}
+const courseState=()=>({stege,umw,leiFx,nfFx,saFx,krFx,yeFx,kuFx,riesen,braeuFx,kmFx,buFx,esFx,suFx,doFx,uhFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,bg:scene.background,fog:scene.fog,revealed:true,modSpot,talerSpots});
+function loadCourse(c){({stege,umw,leiFx,nfFx,saFx,krFx,yeFx,kuFx,riesen,braeuFx,kmFx,buFx,esFx,suFx,doFx,uhFx,owHg,schmFx,spukFx,world,course,theme,curve,length,TP,cpU,gaps,zones,bats,mapInfo,obsGrid,flags,balloons,ramps,pads,rings,spores,swingers,boostPads,sunPads,sporeMesh,crowd,fireflies,foamRing,boostTex,startLights,boxes,boxInst,boxQ,mapBase,rails,forks,raises,tunnels,agrav,loops,crystals,coasters,coasterGlow,agravWalls,agravGates,ferris,dragon,elems,elemFx,lakeMask,owFx,hz,trainFx,desert,chr,hpipes,deco,r60,owCh,SHT,WK,AK,modSpot,talerSpots}=c);scene.background=c.bg;scene.fog=c.fog;applyTheme();regionen=c.world?.userData.regionen||[];if(SPAR)regTex?.dispose();regTex=null;}
 function disposeCourse(i){const c=worldCache.get(i);if(!c)return;if(c.world.parent)c.world.parent.remove(c.world);clearGroup(c.world);worldCache.delete(i);}
 let revealQueue=null;
 function startReveal(){const kids=world.children.slice();for(const k of kids)k.visible=false;world.visible=true;revealQueue=kids;}
@@ -1467,7 +1471,7 @@ function smoothCurve(points,minR=24,sharp=[]){const S=TRACK_SCALE,n0=points.leng
  for(let it=0;it<400;it++){let bad=false;const tight=new Uint8Array(n);for(let i=0;i<n;i++){const r=rad(p[(i-3+n)%n],p[i],p[(i+3)%n]);if(r<lim[i])bad=true;if(r<lim[i]*1.25)for(let k=-8;k<=8;k++)tight[(i+k+n)%n]=1;}if(!bad)break;p=p.map((b,i)=>{if(!tight[i])return b;const a=p[(i-1+n)%n],c=p[(i+1)%n];return [b[0]+((a[0]+c[0])/2-b[0])*.5,b[1]+((a[1]+c[1])/2-b[1])*.5];});}
  const c=new T.CatmullRomCurve3(p.map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal');c.arcLengthDivisions=4000;return c;}
 function buildWorld(){mapBase=null;bprof.length=0;bprofT=performance.now();world=new T.Group();obsGrid=new Map();TP=newTP();swayCache=new Map();
- flags=[];balloons=[];ramps=[];pads=[];rings=[];spores=[];swingers=[];gaps=[];zones=[];bats=null;boostPads=[];sunPads=[];sporeMesh=null;crowd=null;fireflies=null;rails=[];forks=[];raises=[];tunnels=[];agrav=[];loops=[];crystals=[];coasters=[];hpipes=[];ferris=null;dragon=null;elems=[];elemFx=null;owFx=null;hz=null;deco=null;r60=null;owCh=null;
+ stege=[];flags=[];balloons=[];ramps=[];pads=[];rings=[];spores=[];swingers=[];gaps=[];zones=[];bats=null;boostPads=[];sunPads=[];sporeMesh=null;crowd=null;fireflies=null;rails=[];forks=[];raises=[];tunnels=[];agrav=[];loops=[];crystals=[];coasters=[];hpipes=[];ferris=null;dragon=null;elems=[];elemFx=null;owFx=null;hz=null;deco=null;r60=null;owCh=null;
  course=courseAt(selected);theme=course.look?{...THEMES[course.theme],...course.look}:THEMES[course.theme];almFx=null;waldFx=null;leiFx=null;nfFx=null;saFx=null;krFx=null;yeFx=null;kuFx=null;spukFx=null;schmFx=null;owHg=null;braeuFx=null;kmFx=null;buFx=null;esFx=null;suFx=null;doFx=null;uhFx=null;WK=(course.worldR||210)/210;AK=Math.min(WK*WK,4)*DENS;
  scene.background=skyTexture(hex(theme.skyTop),hex(theme.skyBottom));scene.fog=new T.Fog(theme.fog,theme.fogNear,theme.fogFar);applyTheme();
  curve=smoothCurve(course.points,course.minR||FLOW_MIN_R,course.sharp||[]);length=curve.getLength();bm('clear+theme');buildTable();bm('table');
@@ -1751,7 +1755,7 @@ const curbTex=canvasTex(8,64,(q)=>{q.fillStyle=theme.curbA;q.fillRect(0,0,8,32);
   festAb();buildTunnels();buildBridges();buildRails();buildForkVisuals();if(hpipes.length)buildHalfpipes();buildR60Late();festZu();
  bm('flags+fences');buildChevrons();bm('chevrons');
  standPlan();buildScenery(random);bm('scenery');
- buildRamps();buildPads();buildSwingers();buildSpores();festAb();buildStands();festZu();buildChallenges();buildVoxDeco();bm('ramps..stands');
+ stege=worldMode?[]:(course.steg||[]).map(([d,len,side,art])=>({d,len,side,art,zu:true,off:side*6}));buildStege();buildRamps();buildPads();buildSwingers();buildSpores();festAb();buildStands();festZu();buildChallenges();buildVoxDeco();bm('ramps..stands');
  boxes=[];for(const v of course.boxes){let d=cpDist(v);if(lapDist(d+52)<66)d=lapDist(d+72);for(const k of [-4,0,4]){const s=sample(d,k);boxes.push({distance:d,offset:k,x:s.p.x,z:s.p.z,baseY:s.p.y+1.6,cooldown:0});}}
  for(const f of forks){const rel=Math.round(f.span*.55),d=f.dA+rel,o=f.offT[rel];for(const k of [-2.6,2.6]){const s=sample(d,o+k);boxes.push({distance:lapDist(d),offset:o+k,x:s.p.x,z:s.p.z,baseY:Math.max(0,s.p.y)+1.6,cooldown:0});}}
  // R65: Itemboxen als Retro-Pixel-"?"-Bloecke (voxel.mjs) - der Fake-Block sieht genauso aus, nur mit kopfstehendem "¿"
@@ -3303,6 +3307,8 @@ function buildSpores(){const add=(d,off,lift)=>{if(inGap(d))return;const p=sampl
  if(umw)for(const z of umw.pl)for(const [u,off] of z.o.muenzen||[])for(let i=-2;i<=2;i++)add(z.s+u*z.span+i*4,off,1);
  for(const r of ramps)if(!r.gap)[[5,2.4],[9,3.3],[13,3]].forEach(([dd,l])=>add(r.end+dd,r.off,l+RAMP_H));
  for(const f of forks){const sch=!!course.schleich,q=sch?f.offT.findIndex(o=>Math.abs(o)>9.5):f.span*.3;for(let rel=q;rel<f.span*(sch?.8:.7);rel+=sch?9:5)add(f.dA+rel,f.offT[Math.round(rel)],1);}
+ for(const [d,sd] of course.wandritt||[])for(let x=0;x<36;x+=9)add(d+x,sd*5.5,1);
+ for(const s of stege)for(let x=STEG.auf+4;x<s.len-6;x+=8)add(s.d+x,s.off,1+STEG.hoch);
  // R152 Mut-Taler: grosse Muenze dort, wo es wehtun kann. Zaehlt wie drei. course.mut:[[Meter,Versatz]], dazu unter Haemmern, Glocken und bei den Riesenschildkroeten
  for(const [d,off] of [...course.mut||[],...(schmFx?.ham||[]).filter((h,i)=>i%4===1).map(h=>[h.d,h.off]),...(doFx?.gl||[]).filter(g=>!platzAt(g.d)).map(g=>[g.d,0]),...(buFx?.kr||[]).filter((k,i)=>i%3===1).map(k=>[k.d,0])]){const n=spores.length;add(d,off,1.7);if(spores.length>n)spores[n].mut=true;}
  // R52 Halfpipe: eine Reihe Sporen 2,4 m ueber jeder Lippe - nur wer wirklich abhebt, sammelt sie (auf dem Weg hinauf
@@ -5783,7 +5789,7 @@ function vertical(r,dt){let {y:ground,rh}=groundAt(r.distance,r.offset);const hg
   if(r.air&&!r.hpAir)land(r,ground,roadVy);r.y=ground;r.vy=roadVy;r.rampY=0;r.onGapRamp=false;
   if(r.air)r.airT+=dt;if(r.trick>0)r.trick=Math.min(.45,r.trick+dt);return;}
  if(r.y===undefined){r.y=ground;r.vy=0;r.air=false;r.airT=0;r.trick=0;r.lastGround=ground;r.rampY=0;r.padCd=0;r.ringCd=0;r.stall=0;r.driftVis=0;}
- const roadVy=clamp((ground-r.lastGround)/Math.max(dt,1e-3),-45,45);r.lastGround=ground;
+ if(stege.length)stegTick(r,ground);const roadVy=clamp((ground-r.lastGround)/Math.max(dt,1e-3),-45,45);r.lastGround=ground;
  // Anti-Grav: in der Rollzone haelt die Bahn bedingungslos fest. Aus JEDER
  // Hoehe wird das Kart eingeholt (Anflug ueber der Zone, Absprung, Treffer) - das alte Fenster
  // (nur unter ground+3.4) liess jeden fallen, der hoch hineinflog. Einholen mit festem Zug,
@@ -5817,6 +5823,36 @@ const PUNKT={fenster:.13,luft:.4,schub:1.7};
 function land(r,ground,roadVy){resetGlider(r);const impact=r.vy-roadVy,me=r.id===0,luft=r.airT||0;r.y=ground;r.vy=roadVy;r.air=false;r.airT=0;if(impact<-4)r.squash=clamp(-impact/40,.1,.3);
  if(r.trick>0){if(me&&r.trick<=PUNKT.fenster&&luft>=PUNKT.luft){r.boost=Math.max(r.boost,PUNKT.schub);stats.punkt=(stats.punkt||0)+1;stats.tricks++;burst(r,0xffd23f,26);SFX.ring(true);SFX.boost();shake=Math.max(shake,.16);toast('PUNKTLANDUNG!',1.1,'good');coachLearn('punkt');emote(r,'happy');}else if(r.trick>=.42){r.boost=Math.max(r.boost,1.1);burst(r,0x7ceaff,14);if(me){stats.tricks++;SFX.trick();say('trick');toast('TRICK-TURBO!',1,'good');if(!isTT()&&!worldMode&&stats.tricks>=2)setTimeout(()=>{if(state==='race')coachShow('punkt');},1200);}}else{r.vx*=.7;r.vz*=.7;if(me)toast('WACKLIG!',.8,'bad');}r.trick=0;}
  if(me&&impact<-9){shake=Math.max(shake,Math.min(.3,-impact*.012));dropPuff(r);dropPuff(r);SFX.land(clamp(-impact/25,.25,1));}}
+function stegTick(r,ground){const k=stegAt(r.distance),h=k?stegHoehe(k.s,k.x,r.offset-k.s.off):0,me=r.id===0;
+ if(r.stegH>.5&&!h&&!r.air){const s=r.stegS,x=lapDist(r.distance-s.d),ende=x>=s.len-.5&&x<s.len+12&&Math.abs(r.offset-s.off)<STEG.halb+.6;r.air=true;r.airT=0;r.trick=0;r.lastGround=ground;r.vy=ende?STEG.sprung:0;
+  if(ende){armGlider(r,'ramp');if(me)SFX.ramp(1);if(r.stegVon<STEG.auf+8){r.boost=Math.max(r.boost,STEG.turbo);if(me){stats.steg=(stats.steg||0)+1;toast('STEG GEMEISTERT!',1.2,'good');SFX.boost();burst(r,0xffd23f,22);}}}}
+ if(h&&!r.air){if(!r.stegH){r.stegVon=k.x;r.stegS=k.s;}r.stegH=h;}else r.stegH=0;}
+// Wandritt (Kuckucksuhr): im Flug knapp an der Hauswand entlang laedt Turbo, Beruehren verliert die Ladung
+const WAND={nah:4.7,fest:6.92,voll:.9,turbo:1.2};
+function wandTick(r,dt){const o=Math.abs(r.offset);if(r.mesh?.userData.tf?.cur!=='plane'||!course.wandritt.some(([d,sd])=>sd*r.offset>0&&lapDist(r.distance-d+26)<100)||o<WAND.nah||r.speed<16){r.wandT=Math.max(0,(r.wandT||0)-dt*2);return;}
+ if(o>WAND.fest){if(r.wandT>.4)toast('ZU NAH!',.7,'bad');r.wandT=0;return;}
+ r.wandT=(r.wandT||0)+dt;const sd=Math.sign(r.offset),t=tanAt(r.distance);if(frame%2===0)emit(r.x+sd*t.z*1.7,(r.mesh.position.y||0)+.8,r.z-sd*t.x*1.7,r.wandT>.7?0xffd23f:0xffffff,-t.x*7,1+Math.random()*2,-t.z*7,.35);
+ if(r.wandT>=WAND.voll){r.wandT=0;r.boost=Math.max(r.boost,WAND.turbo);stats.wand=(stats.wand||0)+1;toast('WANDRITT!',1.1,'good');SFX.boost();burst(r,0xffd23f,18);}}
+function stegKante(r){const k=stegAt(r.distance);if(!k)return;const q=r.offset-k.s.off,n=stegWand(k.s,k.x,q,(r.y??0)-grundAt(r.distance,r.offset).y);if(n===null)return;const t=tanAt(r.distance),e=n-q,nx=t.z,nz=-t.x;
+ r.x+=nx*e;r.z+=nz*e;r.offset+=e;const vl=r.vx*nx+r.vz*nz;if(vl*e<0){r.vx-=nx*vl;r.vz-=nz*vl;}}
+// Bild: Platte als Band mit eigener Zeichnung, Seitenwangen, Stuetzen, goldene Pfeile auf der Auffahrt
+function buildStege(){if(!stege.length)return;const L=STEG,po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2};
+ for(const s of stege){const A=s.art,F={tisch:['#d98a35','#a55f1f','#fff4dc','#3f7fd0',0x8a5a2c],holz:['#8a5a34','#5e3a20','#f0c050','#7a2a1c',0x4a2c18],eis:['#8fd0f6','#5aa9e0','#ffffff','#1f5fc0',0x7fbfe8]}[A];
+  const tex=canvasTex(128,256,q=>{q.fillStyle=F[0];q.fillRect(0,0,128,256);q.fillStyle=F[1];if(A==='eis'){q.globalAlpha=.5;for(let i=0;i<9;i++){q.beginPath();q.moveTo(10+i*13,0);q.lineTo(30+i*11,120+i*9);q.lineTo(26+i*11,120+i*9);q.lineTo(4+i*13,0);q.fill();}q.globalAlpha=1;}else for(let i=1;i<4;i++)q.fillRect(i*32-1,0,3,256);
+   if(A==='tisch')for(let y=0;y<8;y++)for(let x=0;x<2;x++){q.fillStyle=(x+y)%2?F[3]:F[2];q.fillRect(40+x*24,y*32,24,32);}
+   q.fillStyle=F[2];q.fillRect(0,0,9,256);q.fillRect(119,0,9,256);q.fillStyle=F[3];for(let y=0;y<256;y+=64){q.fillRect(0,y,9,32);q.fillRect(119,y,9,32);}},true);
+  const pf=canvasTex(128,128,q=>{q.fillStyle='#d8352a';q.fillRect(0,0,128,128);q.fillStyle='#ffd23f';for(const y of [4,68]){q.beginPath();q.moveTo(14,y+44);q.lineTo(64,y);q.lineTo(114,y+44);q.lineTo(114,y+62);q.lineTo(64,y+20);q.lineTo(14,y+62);q.fill();}},true);
+  const top=stdMat({map:tex,roughness:A==='eis'?.25:.8}),wang=stdMat({color:F[4],roughness:.85,side:T.DoubleSide}),n=30,xs=[0,3,6,9,L.auf];for(let i=1;i<=n;i++)xs.push(L.auf+(s.len-L.auf)*i/n);
+  const pt=(x,o,dy)=>{const p=samplePos(s.d+x,s.off+o,_sp);return [p.x,p.y+dy,p.z];},H=x=>L.hoch*Math.min(1,x/L.auf);
+  const netz=(m,f)=>{const v=[],uv=[],ix=[];xs.forEach((x,i)=>{const [a,b]=f(x);v.push(...a,...b);uv.push(0,x/7,1,x/7);if(i){const k=i*2;ix.push(k-2,k,k-1,k-1,k,k+1);}});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const h=addStrip(g,m);h.castShadow=!LITE;h.userData.umw=1;return h;};
+  const W=L.halb;netz(top,x=>[pt(x,-W,H(x)+.04),pt(x,W,H(x)+.04)]);
+  // Wangen: vorn bis zum Boden (Auffahrt), hinten nur die Plattendicke
+  const tief=x=>x<=L.auf+.01?0:H(x)-.42;for(const o of [W,-W])netz(wang,x=>[pt(x,o,H(x)+.03),pt(x,o,tief(x))]);netz(wang,x=>[pt(x,W,tief(x)),pt(x,-W,tief(x))]);
+  const e=s.len,E=new T.BufferGeometry();E.setAttribute('position',new T.Float32BufferAttribute([...pt(e,W,L.hoch+.03),...pt(e,-W,L.hoch+.03),...pt(e,W,L.hoch-.42),...pt(e,-W,L.hoch-.42)],3));E.setIndex([0,1,2,2,1,3]);E.computeVertexNormals();addStrip(E,wang).userData.umw=1;
+  const pg=new T.PlaneGeometry(2.9,4.7);const M=new T.MeshBasicMaterial({map:pf,transparent:true,depthWrite:false,side:T.DoubleSide,...po}),ang=Math.atan(L.hoch/L.auf);
+  for(const x of [2.7,7.5]){const q=sample(s.d+x,s.off),m=new T.Mesh(pg,M);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2-ang-Math.atan(slopeAt(s.d+x))*0,q.angle+Math.PI,0);const a=pt(x,0,H(x)+.1);m.position.set(...a);const g=pt(x+1,0,H(x+1)+.1),b=pt(x-1,0,H(x-1)+.1);m.rotation.x=-Math.PI/2+Math.atan2(g[1]-b[1],Math.hypot(g[0]-b[0],g[2]-b[2]));m.userData.umw=1;world.add(m);}
+  const N=Math.floor((s.len-L.auf-2)/7)+1,sg=A==='tisch'?new T.BoxGeometry(2.6,L.hoch-.3,.28):A==='eis'?new T.CylinderGeometry(.55,.85,L.hoch-.3,7):new T.CylinderGeometry(.42,.42,L.hoch-.3,10),im=new T.InstancedMesh(sg,wang,N),D=new T.Object3D();
+  for(let i=0;i<N;i++){const x=L.auf+2+i*7,q=sample(s.d+x,s.off);D.position.set(...pt(x,0,(L.hoch-.3)/2));D.rotation.set(0,q.angle,0);D.updateMatrix();im.setMatrixAt(i,D.matrix);}im.castShadow=!LITE;im.userData.umw=1;world.add(im);}}
 function startTrick(r){r.trick=.001;if(r.id===0)SFX.whoosh();}
 // Rettungspilz: nach einem Sturz in die Schlucht zurueck vor die Anlaufstrecke
 // Die Hoehe kommt aus groundAt, nicht aus sample: in einer Rollzone schwebt die sichtbare Bahn
@@ -5981,6 +6017,7 @@ function aiInput(r,dt){const sk=r.skill,sp=Math.max(0,r.speed),look=5+sp*.38;
  // die KI jedes Bild zwischen "ausweichen" und "zurueck auf die Linie", sichtbar als Zittern im Pulk
  if(!onFork&&r.sepQ&&(r.sepT>elapsed||Math.abs(wrapDiff(r.sepQ.distance,r.distance))<3.5)&&Math.abs(wrapDiff(r.sepQ.distance,r.distance))<6)line=clamp(r.sepQ.offset+r.sepSide*3.1,-LR,LR);else r.sepQ=null;
  if(onFork){const fa=forkAt(r.distance+look);if(fa)line=fa.off;}else line=clamp(line,-LR,LR);
+ if(stege.length){const k=stegAt(r.distance,STEG.vor);if(k)line=stegLinie(k.s,k.x,line);}
  // Halfpipe (R52): je nach Koennen sucht sich ein KI-Fahrer eine Wand und zielt ueber die Lippe; nach dem Air
  // wechselt er die Seite oder bleibt unten (halfpipeStep). Ziel flach gerechnet - im Bild liegt die Wand woanders.
  const hzA=hpipes.length?hpAt(r.distance+look):null;
@@ -6770,7 +6807,7 @@ function update(dt){
   let pr=project(r.x,r.z,r.distance),skipped=false;
   // Weit neben der lokalen Projektion (Kurve abgeschnitten): global neu zuordnen; grosse Abkuerzungen setzen zurueck.
   if(Math.abs(pr.off)>14&&!(umw&&platzW(pr.d,pr.off)>Math.abs(pr.off)-5)&&!forkBand(pr.d,pr.off,4)&&!nearLoop(r.distance)&&!hpAt(r.distance,6)){const g2=project(r.x,r.z,projectGlobal(r.x,r.z,r.y||0));if(Math.abs(g2.off)<9){const jump=wrapDiff(g2.d,lapDist(r.distance));if(jump>60&&!worldMode){respawn(r);if(me)toast('ABKÜRZUNG ZÄHLT NICHT!',1.6,'bad');skipped=true;}else{r.distance+=jump;pr=g2;}}}
-  if(!skipped){advanceProgress(r,pr.d,length);r.offset=pr.off;if(me&&course.schleich&&!worldMode)schleichTick(r);railCollide(r,me);if(umw&&umw.pl.length)platzKante(r,me);
+  if(!skipped){advanceProgress(r,pr.d,length);r.offset=pr.off;if(me&&course.schleich&&!worldMode)schleichTick(r);railCollide(r,me);if(umw&&umw.pl.length)platzKante(r,me);if(stege.length)stegKante(r);if(me&&course.wandritt&&!worldMode)wandTick(r,dt);
    // Anti-Grav-Seitenmagnet: in Rollzonen stehen keine Leitplanken – die Magnetbahn haelt das Kart
    // seitlich fest (wie vertikal). Weicher exponentieller Pull statt hartem Snap: kein Ruck im Bild,
    // denn bei ~90 Grad Roll wird seitliche Korrektur als vertikale Bewegung sichtbar.
