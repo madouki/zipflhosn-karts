@@ -1720,7 +1720,6 @@ body #menu #season .sn-bar s{display:block;height:100%;border-radius:99px;backgr
 @media (max-width:620px),(max-height:520px){body.menu-simple #menu #qHint{display:none}}
 /* R69: Garagen-Vorschau in der Fahrer-Karte */
 #menu #garage{display:block;width:220px;max-width:70%;aspect-ratio:360/220;height:auto;margin:-4px auto 4px;object-fit:contain;filter:drop-shadow(0 8px 6px #0003);pointer-events:none}
-#menu #garage:not([src]){display:none}
 @media (max-height:520px),(pointer:coarse) and (orientation:landscape){#menu #garage{width:150px}}
 
 /* R70: 16-BIT-Knopf wie CRT */
@@ -2018,8 +2017,11 @@ html body #menu .menu-picks .pick>small{width:fit-content}
 html body #menu .m-opts .gfx-pick>small{flex:0 0 auto;margin-right:50%}
 @media (prefers-reduced-motion:reduce){.m-rays{animation:none}}
 /* Ergebnis: jubelnder oder geknickter Fahrer rechts oben */
-#resultFace{float:right;width:min(34%,176px);height:auto;margin:-4px -6px -34px 6px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe48a,#ffc83a 62%,#ff9d2e);border:4px solid #fff;box-shadow:0 0 0 3px var(--wk-ink),0 5px 0 2px #14264a55}
+#resultFace{float:right;width:min(34%,176px);aspect-ratio:1;box-sizing:border-box;overflow:hidden;contain:paint;margin:-4px -6px 8px 10px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe48a,#ffc83a 62%,#ff9d2e);border:4px solid #fff;box-shadow:0 0 0 3px var(--wk-ink),0 5px 0 2px #14264a55}
 @media (max-width:480px){#resultFace{width:100px;margin:0 0 4px 4px}}
+#resultFace canvas{display:block;height:100%;width:auto;max-width:none}#resultFace.laeuft canvas{will-change:transform;animation:rfLauf 1.08s steps(13,jump-none) infinite alternate}
+@keyframes rfLauf{to{transform:translateX(-92.3077%)}}
+body #result{backdrop-filter:none;-webkit-backdrop-filter:none;background:#15133ab0}#knapp:not([hidden]){display:flow-root}
 /* R97b: noch weniger auf einmal (Nutzerwunsch: Einsteiger nicht abschrecken) */
 #mTitle{align-self:center;font:italic 900 clamp(20px,3.4vw,28px)/1 var(--wk-font);color:#fff;-webkit-text-stroke:5px var(--wk-ink);paint-order:stroke fill;white-space:nowrap}
 .m-corner{display:none;position:absolute;right:16px;top:16px;gap:9px;z-index:7}.menu-simple .m-corner{display:flex}

@@ -6,6 +6,15 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 159: Rückmeldungen vom Handy (1.0.62)
+
+- **Flimmern** (Lava-Feste, Goldrausch-Canyon ab dem Skelett, Kuckucksuhr ab Ziellinie): Fugen, Kiesel und Schachfelder quer zur Fahrt sprangen je Bild weiter, als sie breit sind. Der Bodenbelag wird jetzt längs über den Weg eines Bildes gemittelt (`wischShader`, `uWi`), auch die Ziellinie. Am Handy ist die Kantenglättung an, solange die Grafik nicht herabgestuft wurde. Gemessen (Pixel, die für ein Bild aufblitzen): Canyon-Platz etwa -85 %, Lava und Kuckuck-Start etwa -60 %.
+- **Zielbild**: Der Fahrer im Ergebnis läuft als fertiger Bildstreifen, den nur der Compositor verschiebt. Kein Weichzeichner mehr hinter der Ergebnistafel.
+- **Garage**: Ein Klick auf Fahrer, Farbe oder Karosserie baute das ganze Kartfeld neu. Jetzt entsteht nur das Vorschaubild, und es wird gemerkt.
+- **Kuckucksuhr-Flug**: bewegliche Tore, Laservorhang und Lasertürme entfernt.
+- **Vollgas Kaisersleise**: Wahrzeichen stehen in den Straßenachsen, Häuser sind niedriger, die Blickachsen bleiben frei von Häusern und Bäumen.
+
+QA: 377 Tests; Kaisersleise, Kuckucksuhr und Canyon je ein Rennen in Klasse 100 und 150 ohne hängende Karts. Nicht geprüft: echtes Handy, echte Xbox, Online-Rennen.
 ## Runde 158: Punktlandung und Trampelpfade (1.0.61)
 
 - Punktlandung: Trick-Taste in den letzten 0,13 s vor dem Aufsetzen gibt 1,7 s Turbo (Trick-Turbo: 1,1 s). Zu frueh bleibt es wacklig. Tipp dazu nach dem zweiten Trick.
