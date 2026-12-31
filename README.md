@@ -6,6 +6,14 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 155: Riesenkuh Resi auf der Alm (1.0.58)
+
+- **Almdorf-Galopp**: Auf der großen Wiese steht eine 38 m hohe Kuh mit Almabtrieb-Kranz und Glocke breitbeinig über der Strecke und schaut dem Spieler entgegen. Der Weg führt unter ihrem Bauch durch. Die vier Hufe stampfen reihum: wer darunter gerät, dreht sich, die Stoßwelle hebt Karts in der Nähe kurz an. Aus dem Euter spritzt abwechselnd links und rechts Milch: Durchfahren gibt Turbo und einen Taler.
+- Rechnung in `kuh.mjs` (mit Tests), Modelle `assets/kuh.glb` aus `art/r155/kuh.mjs`.
+- **Fehler behoben**: Computer-Fahrer blieben manchmal bis zu vier Sekunden vor dem Brunnen oder Kürbis in der Mitte einer Drehscheibe stehen (Almdorf, Geisterhaus). Sie rutschen jetzt nach einer halben Sekunde seitlich daran vorbei.
+
+QA: 377 Tests; je vier Rennen (Klasse 100 und 150) auf Almdorf, Geisterhaus, Canyon und Eisstock-See ohne hängende Karts; Xbox-Profil 23 MB Grafikspeicher. Nicht geprüft: echte Xbox, echtes Handy, Online-Rennen.
+
 ## Runde 154: Yeti beim Eisstockschießen (1.0.57)
 
 - **Eisstock-See**: Am Ende der großen Eisfläche sitzt ein 25 m hoher Yeti (Lederhose, Hut, Breze) und schiebt vier Riesenstöcke den Karts entgegen. Eine Gasse bleibt immer frei (geprüft im Test). Treffer: Dreher und Schubs. In der Mitte liegt eine Zielscheibe: wer durchs Gelbe fährt, bekommt Turbo und einen Taler.
