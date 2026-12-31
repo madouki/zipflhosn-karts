@@ -6,6 +6,15 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 153: Riesenkrake in der Lagune (1.0.56)
+
+- **Fehler behoben**: Seit die Strecken Hügel haben, deckte das Gelände in der Schildkröten-Bucht den ganzen Fluss zu; die Boote fuhren im Sand. Unter Flüssen und Seen liegt der gezeichnete Boden jetzt am Grund (`umwBodenNetz`), die 68 m breite Lagune ist wieder Wasser.
+- **Riesenkrake** (21 m hoch, Trachtenhut, Maßkrug) sitzt mitten in der Lagune. Fünf Arme holen aus und klatschen abwechselnd von links und rechts bis zur Mitte der Fahrrinne, eine Seite bleibt immer frei. Treffer: Dreher. Wer knapp davor ist, reitet auf der Welle (Turbo).
+- Rechnung in `krake.mjs` (mit Tests), Modelle `assets/krake.glb` aus `art/r152/krake.mjs`. Alle 55 Armglieder sind ein Zeichenaufruf.
+- Medaillenzeiten der Bucht um drei Sekunden gelockert.
+
+QA: 369 Tests; vier Rennen (Klasse 100 und 150) ohne hängende Karts; Xbox-Profil 18 MB Grafikspeicher. Nicht geprüft: echte Xbox, echtes Handy, Online-Rennen.
+
 ## Runde 152: Schleichwege und Mut-Taler (1.0.55)
 
 - Schleichwege (`course.schleich`) auf Almdorf-Galopp, Goldrausch-Canyon, Neon-Pilzwald, Magnet-Kirmes und Schoko-Matsch: schmal, ohne Schild, nur ein Taler am Rand verraet sie. Computer-Fahrer nutzen sie nicht.

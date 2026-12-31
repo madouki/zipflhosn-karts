@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {KRAKE,armK,armWarn,armTrifft,gliedWinkel,krakeSpur} from './krake.mjs';
+test('R152 Krake: Arme sind meist oben, holen aus und schlagen schnell',()=>{for(let i=0;i<5;i++){let oben=0;for(let q=0;q<460;q++){const k=armK(q/100,i);assert.ok(k>=0&&k<=1);if(k<.05)oben++;}assert.ok(oben/460>.6);}const a=KRAKE.hoch+KRAKE.warn;assert.ok(armWarn(a-.05,0)>.9);assert.equal(armK(a+.3,0),1);});
+test('R152 Krake: die andere Seite bleibt immer frei',()=>{for(const s of [-1,1]){assert.ok(armTrifft(1,s,0,s*6));assert.ok(!armTrifft(1,s,0,-s*6));assert.ok(!armTrifft(0,s,0,s*6));assert.ok(!armTrifft(1,s,6,s*6));}});
+test('R152 Krake: der liegende Arm erreicht die Mitte, der erhobene nicht',()=>{const w=k=>{let x=0;for(let j=0;j<KRAKE.glieder;j++)x+=Math.sin(gliedWinkel(j,k,0,0,0))*KRAKE.lang;return x;};assert.ok(w(1)>15.5,String(w(1)));assert.ok(w(0)<8);});
+test('R152 Gegner weichen nur aus, wenn geschlagen wird',()=>{assert.equal(krakeSpur(3,1,.5,0),3);assert.equal(krakeSpur(3,1,KRAKE.hoch+KRAKE.warn+.3,0),-6);});
