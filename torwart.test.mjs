@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {TW,haltung,haelt,torSpur} from './torwart.mjs';
+test('R172 Torwart bewegt sich ohne Spruenge, auch am Taktende',()=>{for(let b=0;b<130;b+=.02){const p=haltung(b),q=haltung(b+.02);assert.ok(Math.abs(p.x-q.x)<.25&&Math.abs(p.wurf-q.wurf)<.12&&Math.abs(p.holt-q.holt)<.12,`${b}`);}});
+test('R172 eine Ecke ist immer frei, beide Ecken kommen vor',()=>{const s=new Set();for(let b=0;b<120;b+=.05){const h=haltung(b);if(h.wurf>.9)s.add(h.s);assert.ok(!(haelt(-7,b)&&haelt(7,b)),`${b}`);}assert.equal(s.size,2);assert.ok((TW.wirft-TW.holt)/TW.bpm*60>.5);});
+test('R172 gute Gegner treffen fast immer',()=>{let n=0,h=0;for(const v of [22,28,36])for(let b0=0;b0<120;b0+=.7){let o=2;for(let a=-64;a<4;a+=v/30){const b=b0+(a+64)/v*TW.bpm/60,z=torSpur(o,a,b,v,b0*10|0);o+=Math.max(-.3,Math.min(.3,z-o));if(Math.abs(a)<1.5&&haelt(o,b)){h++;break;}}n++;}assert.ok(h/n<.12,`${h/n}`);});

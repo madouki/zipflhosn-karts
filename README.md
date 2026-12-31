@@ -6,6 +6,12 @@ Alle Figuren, Modelle, Musik und Namen sind eigene Entwuerfe.
 
 Live: https://madouki.github.io/zipflhosn-karts/ (frueher `wiesnkart`, davor `mushroom-rally`)
 
+## Runde 171/172: Riesengespenst und Riesentorwart (1.0.74)
+
+- **Geisterhaus**: Ein über 30 m hohes Gespenst mit Trachtenhut schwebt mit offenem Maul über der Straße (`gespenst.mjs`, `assets/gespenst.glb`). Wer hindurchfährt, ist sieben Sekunden selber ein Geist: Treffer, Rempler und die zugesperrten Türen halten ihn nicht auf. Wer nur das Leintuch streift, wird langsamer.
+- **Vollgas Kaisersleise**: Am Ausgang des Stadions steht ein Tor, davor ein haushoher Teufel als Torwart (`torwart.mjs`, `assets/torwart.glb`). Er holt Schwung und hechtet in eine Ecke. In die andere fahren gibt ein Tor mit Turbo und Taler, sonst wird man gehalten.
+- Gute Gegner treffen das Maul und lesen die Ecke.
+
 ## Runde 170: Riesenkuckuck (1.0.73)
 
 - Auf der Kuckucksuhr führt die Strecke jetzt durch das Tor einer rund 50 m hohen Kuckucksuhr (`kuckuck.mjs`, `assets/kuckuck.glb`, `art/r170/kuckuck.mjs`).
