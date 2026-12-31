@@ -32,8 +32,8 @@ ARR = {
 }
 
 # Schneidiger (Nutzerwunsch): schnelleres Tempo, kuerzer gestossen; bei LIFT steigt der letzte Durchgang einen Ganzton
-TEMPO = dict(gothic8=160, polka=146, space=168, beach=152, ice=168, dome=176, choco=174, lava=178, kirmes=180, alm=164, canyon=154, neon=168, lobby=144)
-LIFT = {'neon', 'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava', 'ice', 'dome'}
+TEMPO = dict(gothic8=168, polka=162, space=168, beach=152, ice=168, dome=176, choco=174, lava=178, kirmes=180, alm=164, canyon=168, neon=168, lobby=144)
+LIFT = {'neon', 'gothic8', 'canyon', 'polka', 'alm', 'kirmes', 'lobby', 'choco', 'beach', 'space', 'lava', 'ice', 'dome'}
 def build(key, S):
     S = dict(S, bpm=TEMPO.get(key, S['bpm']))
     A = ARR[key]; rnd = random.Random(key); per = S['meter']; e8 = 30 / S['bpm']; bar = per * e8; sec = 8 * bar

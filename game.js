@@ -206,7 +206,7 @@ const courses=[
   boxes:[3.0,6.2,9.2,12.6,16.4],
   stands:[[.15,-18]]},
  // R108: Ballvilla - Kuerbistor, Gruft-Tunnel, Mondsee, Villa mit tanzenden Gspenstern, Irrlichter-Ketten (create_spuk.py, spuk.mjs)
- {name:'Geisterhaus',mut:[[84,0],[691,7]],minR:16,icon:'👻',music:'gothic8',bgmRate:.9,theme:'haunted',seed:66,spuk:true,
+ {name:'Geisterhaus',mut:[[84,0],[691,7]],minR:16,icon:'👻',music:'gothic8',theme:'haunted',seed:66,spuk:true,
   look:{skyTop:0x0d1440,skyBottom:0x6a6fc4,fog:0x4a5098,fogNear:120,fogFar:520,exposure:1.36,hemiSky:0xb4bcff,hemiGround:0x2c4a4a,hemiInt:1.75,sunCol:0xdce6ff,sunInt:2.7,sunPos:[95,105,55],fillCol:0xffa860,fillInt:.42,noMoon:1,
    grass:0x2f6a55,grassSpot:0x4b8a62,skirt:0x20443f,road:0x4c4a68,roadSpot:0x69668a,edge:0xd8d4f0,curbA:'#6a4fd0',curbB:'#f1ecff',line:'#ffc46a',sea:0x26407a,foam:0xa9c4ff,leaves:[0xc0561c,0x8f2a22,0xd98a24],caps:[0x8a5cff,0xff8a3d,0x5fc8b0]},
   
@@ -2302,7 +2302,7 @@ function buildLakeGround(grassMat){const W=course.openWorld&&!SPAR?1536:1024,cv=
  if(SPAR){const a=q.getImageData(0,0,W,W).data,d=new Uint8Array(W*W*2);for(let i=0;i<W*W;i++)d[i*2]=d[i*2+1]=a[i*4];cv.width=cv.height=1;mask=new T.DataTexture(d,W,W,T.RGFormat);mask.flipY=true;mask.minFilter=mask.magFilter=T.LinearFilter;mask.needsUpdate=true;lakeMask={data:d,W,S:2};}   // R141: zwei Byte je Punkt statt acht, ohne Verkleinerungsstufen
  else lakeMask={data:q.getImageData(0,0,W,W).data,W};
  const cap=grassMat.clone();cap.alphaMap=mask||new T.CanvasTexture(cv);cap.alphaTest=.5;cap.onBeforeCompile=grassMat.onBeforeCompile;const ck=grassMat.customProgramCacheKey()+'a';/* je Strecke eigener Schluessel, sonst teilen sich Bucht und Eis einen Shader */cap.customProgramCacheKey=()=>ck;
- const g=mesh(new T.CylinderGeometry(210*WK,210*WK-15,12,Math.round(96*Math.sqrt(WK))),[grassMat,cap,grassMat],world,0,-6.3,0);g.castShadow=false;g.receiveShadow=true;}
+ const g=mesh(new T.CylinderGeometry(210*WK,210*WK-15,12,Math.round(96*Math.sqrt(WK))),[grassMat,cap,grassMat],world,0,course.music==='beach'?-6.65:-6.3,0);/* R160: am Strand lag der Sockel auf Hoehe des Sandes */g.castShadow=false;g.receiveShadow=true;}
 // Band entlang der Zone zwischen zwei Randkurven
 function lakeRibbon(z,fa,fb,mat,step=1.5,uvL=10){const n=Math.ceil(z.span/step),v=[],uv=[],idx=[],pa=new T.Vector3(),pb=new T.Vector3();
  for(let i=0;i<=n;i++){const x=Math.min(z.span,i*step);fa(x,pa);fb(x,pb);v.push(pa.x,pa.y,pa.z,pb.x,pb.y,pb.z);uv.push(0,x/uvL,1,x/uvL);if(i<n){const o=i*2;idx.push(o,o+2,o+1,o+1,o+2,o+3);}}
@@ -6284,7 +6284,7 @@ for(const [name,ms] of Object.entries(FX_INTERVAL)){const play=SFX[name];SFX[nam
 // R65: eigene Chiptune-Stuecke auch fuer Menue, Pilz-Promenade, Sonnen-Canyon, Neon-Pilzwald und Lobby-Welt (art/r61/chiptune.mjs, ffmpeg-MP3)
 // R72: dreizehn Stuecke (alle Strecken und die Lobby) laufen als lokal erzeugte, gemasterte Mixe (assets/audio/drive/, art/audio-20261002/music-v3.mjs) mit exakt kopiertem Loop-Anfang
 const BGM_SRC={menu:typeof XMAS!=='undefined'&&XMAS?'drive/bgm_menu8_xmas.mp3':'drive/bgm_menu8.mp3',alm:'drive/bgm_alm.mp3',canyon:'drive/bgm_canyon.mp3',neon:'drive/bgm_neon.mp3',lobby:'drive/bgm_lobby.mp3',race:'bgm_race.mp3',gothic8:'drive/bgm_gothic8.mp3',polka:'drive/bgm_polka.mp3',space:'drive/bgm_space.mp3',beach:'drive/bgm_beach.mp3',ice:'drive/bgm_ice.mp3',dome:'drive/bgm_dome.mp3',choco:'drive/bgm_choco.mp3',lava:'drive/bgm_lava.mp3',kirmes:'drive/bgm_kirmes.mp3',uhr:'drive/bgm_uhr.mp3',leise:'drive/bgm_leise.mp3'},BGM_VOL=AUDIO_MIX.music,BGM_XF=2.2;
-const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":126.315789,"polka":78.90411,"canyon":129.72973,"neon":68.571429,"lobby":80.0,"gothic8":72.0,"space":68.571429,"beach":75.789474,"ice":68.571429,"dome":65.454545,"choco":66.206897,"lava":64.719101,"kirmes":64.0,"uhr":76.8,"leise":83.72093});
+const BGM_LOOP=Object.freeze({"menu":57.464789,"alm":126.315789,"polka":71.111111,"canyon":68.571429,"neon":68.571429,"lobby":80.0,"gothic8":68.571429,"space":68.571429,"beach":75.789474,"ice":68.571429,"dome":65.454545,"choco":66.206897,"lava":64.719101,"kirmes":64.0,"uhr":76.8,"leise":83.72093});
 // R97: alle vierzehn Stuecke neu mit echten Instrumenten arrangiert (art/r97/band.py: FluidSynth, seit R100 MuseScore General, MIT). Die Pegel gleichen die gemessene Lautheit auf -14,3 LUFS an (Menue -15,5)
 const TRACK_GAIN={alm:0.989,beach:0.989,canyon:0.989,choco:0.989,dome:0.989,gothic8:0.989,ice:1.0,kirmes:0.989,uhr:0.989,lava:0.989,lobby:0.989,menu:0.861,neon:0.989,polka:1.0,leise:0.989,space:0.989,race:1};
 const bgm={current:null,ready:{},failed:{},tracks:{},rate:1};
